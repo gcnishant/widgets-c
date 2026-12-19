@@ -72,6 +72,8 @@ widgets-c/
   docs/
     install.md         how to get a widget onto your Home Screen
     data-sources.md    every outside source used, its terms and why it was picked
+    checks.md          the automatic privacy and structure checks, and how to run them
+  .github/             the checks: a workflow, its script and the allowlists
   widgets/
     001-coding-streak/
       README.md        what it does, the request to paste, permissions, sources

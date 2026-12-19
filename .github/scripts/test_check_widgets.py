@@ -1,0 +1,358 @@
+#!/usr/bin/env python3
+"""Self-test for check_widgets.py: proves each check catches a planted problem.
+
+Run:  python3 .github/scripts/test_check_widgets.py [--require-tools]
+
+It copies the repo to a scratch folder, checks that the clean copy passes, then for each case
+plants one problem in a fresh copy and checks that the right check fails with the right message.
+It also checks a few things that must NOT fail (no false alarms). The repo itself is never changed.
+Planted values are built at run time, so this file holds no email, phone, coordinate or key itself.
+"""
+import os
+import random
+import re
+import shutil
+import string
+import struct
+import subprocess
+import sys
+import tempfile
+import zlib
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
+CHECKER = os.path.join(HERE, "check_widgets.py")
+REQUIRE = "--require-tools" in sys.argv
+AT = "@"
+
+
+def first_widget(root, number):
+    base = os.path.join(root, "widgets")
+    return os.path.join(base, next(d for d in sorted(os.listdir(base)) if d.startswith(number + "-")))
+
+
+def edit(path, old, new, count=1):
+    with open(path, encoding="utf-8") as f:
+        text = f.read()
+    if old not in text:
+        raise AssertionError(f"test setup: {old!r} not found in {path}")
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(text.replace(old, new, count))
+
+
+def append(path, text):
+    with open(path, "a", encoding="utf-8") as f:
+        f.write(text)
+
+
+def png(path, size=4):
+    raw = b"".join(b"\x00" + b"\x80\x80\x80" * size for _ in range(size))
+    def chunk(kind, data):
+        return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data) & 0xFFFFFFFF)
+    with open(path, "wb") as f:
+        f.write(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", size, size, 8, 2, 0, 0, 0))
+                + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b""))
+
+
+def exif(path, *tags):
+    subprocess.run(["exiftool", "-q", "-overwrite_original", *tags, path], check=True)
+
+
+def run_checker(root, *extra):
+    args = [sys.executable, "-I", CHECKER, "--root", root] + (["--require-tools"] if REQUIRE else []) + list(extra)
+    env = dict(os.environ)
+    env.pop("GITHUB_ACTIONS", None)
+    r = subprocess.run(args, capture_output=True, text=True, env=env, timeout=600)
+    return r.returncode, r.stdout + r.stderr
+
+
+def failing_checks(output):
+    return {m.group(1) for m in re.finditer(r"(?m)^(\w+): \d+ problems?$", output)}
+
+
+# ---------- cases: (name, check that must fail, text the message must contain, plant) ----------
+
+def p_host(r):
+    w = first_widget(r, "005")
+    edit(os.path.join(w, "widget.json"), '"hosts": []', '"hosts": ["tracker.example.net"]')
+
+def p_location_json(r):
+    edit(os.path.join(first_widget(r, "005"), "widget.json"), '"location": false', '"location": true')
+
+def p_connector(r):
+    edit(os.path.join(first_widget(r, "006"), "widget.json"), '"connector": null', '"connector": "gmail"')
+
+def p_fetch(r):
+    append(os.path.join(first_widget(r, "005"), "widget.js"), '\nconst ping = () => fetch("/x");\n')
+
+def p_fetch_alias(r):
+    append(os.path.join(first_widget(r, "007"), "widget.js"), '\nconst g = globalThis;\n')
+
+def p_fetch_string(r):
+    append(os.path.join(first_widget(r, "008"), "widget.js"), '\nconst k = "fetch";\n')
+
+def p_url(r):
+    append(os.path.join(first_widget(r, "002"), "widget.js"), '\nconst EXTRA = "https://stats.example.org/collect?id=1";\n')
+
+def p_url_template(r):
+    append(os.path.join(first_widget(r, "009"), "widget.js"), "\nconst u = n => `wss://${n}.relay.example.com/live`;\n")
+
+def p_bare_host(r):
+    append(os.path.join(first_widget(r, "010"), "widget.js"), '\nconst H = "collector.example.io";\n')
+
+def p_url_json(r):
+    edit(os.path.join(first_widget(r, "011"), "widget.json"), '"prompt": "', '"prompt": "see http://example.com/x ')
+
+def p_location_js(r):
+    append(os.path.join(first_widget(r, "012"), "widget.js"),
+           "\nconst here = async () => await location.current({ precise: true });\n")
+
+def p_eval(r):
+    append(os.path.join(first_widget(r, "013"), "widget.js"), '\nconst run = s => eval(s);\n')
+
+def p_email(r):
+    append(os.path.join(first_widget(r, "015"), "README.md"), "\nQuestions: someone" + AT + "example.com\n")
+
+def p_phone(r):
+    append(os.path.join(first_widget(r, "016"), "README.md"), "\nCall (" + "212" + ") 555-" + "0143 for help.\n")
+
+def p_phone_intl(r):
+    append(os.path.join(first_widget(r, "016"), "widget.js"), '\nconst ring = "+' + "44 20 7946 " + '0958";\n')
+
+def p_coords(r):
+    w = first_widget(r, "012")
+    y, x = 12.0 + 0.3456, 98.0 + 0.7654   # a made-up point, not anyone's place
+    edit(os.path.join(w, "widget.js"), "lat: 40.7128, lon: -74.006", f"lat: {y}, lon: {x}")
+
+def p_coords_pair(r):
+    append(os.path.join(first_widget(r, "017"), "README.md"), "\nSpot: " + str(12.0 + 0.3456) + ", " + str(98.0 + 0.7654) + "\n")
+
+def p_data_filled(r):
+    p = os.path.join(first_widget(r, "025"), "data.json")
+    with open(p, "w", encoding="utf-8") as f:
+        f.write('{"at": "2026-12-19T21:10:00Z", "starts": ["2026-11-02", "2026-11-30"], "length": 28}\n')
+
+def p_bad_json(r):
+    edit(os.path.join(first_widget(r, "018"), "widget.json"), "{", "{,")
+
+def p_missing_readme(r):
+    os.remove(os.path.join(first_widget(r, "019"), "README.md"))
+
+def p_duplicate_number(r):
+    src = first_widget(r, "020")
+    shutil.copytree(src, os.path.join(r, "widgets", "020-focus-copy"))
+
+def p_gap(r):
+    w = first_widget(r, "042")
+    shutil.copytree(w, os.path.join(r, "widgets", "044-" + os.path.basename(w)[4:]))
+
+def p_bad_folder(r):
+    w = first_widget(r, "021")
+    os.rename(w, os.path.join(r, "widgets", "21-" + os.path.basename(w)[4:]))
+
+def p_stray_file(r):
+    with open(os.path.join(first_widget(r, "022"), "index.html"), "w") as f:
+        f.write("<html></html>\n")
+
+def p_js_syntax(r):
+    append(os.path.join(first_widget(r, "023"), "widget.js"), "\nconst broken = {;\n")
+
+def p_gallery_order(r):
+    readme = os.path.join(r, "README.md")
+    with open(readme, encoding="utf-8") as f:
+        lines = f.read().split("\n")
+    i = next(k for k, l in enumerate(lines) if l.startswith("| 030 |"))
+    lines[i], lines[i + 1] = lines[i + 1], lines[i]
+    with open(readme, "w", encoding="utf-8") as f:
+        f.write("\n".join(lines))
+
+def p_gallery_missing(r):
+    readme = os.path.join(r, "README.md")
+    with open(readme, encoding="utf-8") as f:
+        lines = [l for l in f.read().split("\n") if not l.startswith("| 031 |")]
+    with open(readme, "w", encoding="utf-8") as f:
+        f.write("\n".join(lines))
+
+def p_name_mismatch(r):
+    edit(os.path.join(first_widget(r, "024"), "widget.json"), '"name": "Sober Days"', '"name": "Fresh Start"')
+
+def p_screenshot_gps(r):
+    p = os.path.join(first_widget(r, "026"), "screenshots", "small.png")
+    png(p)
+    exif(p, "-GPSLatitude=12.3456", "-GPSLatitudeRef=N", "-GPSLongitude=98.7654", "-GPSLongitudeRef=E")
+
+def p_screenshot_city(r):
+    p = os.path.join(first_widget(r, "027"), "screenshots", "medium.png")
+    png(p)
+    exif(p, "-XMP-photoshop:City=Springfield", "-XMP-dc:Creator=Somebody")
+
+def p_junk_file(r):
+    os.makedirs(os.path.join(r, "docs", "__pycache__"))
+    with open(os.path.join(r, "docs", "__pycache__", "x.pyc"), "wb") as f:
+        f.write(b"\0")
+
+def p_screenshot_not_image(r):
+    with open(os.path.join(first_widget(r, "028"), "screenshots", "notes.txt"), "w") as f:
+        f.write("draft\n")
+
+CASES = [
+    ("host not allowed in widget.json", "privacy", "tracker.example.net", p_host),
+    ("location turned on", "privacy", "only ['004-parking-meter'] may use location", p_location_json),
+    ("connector turned on", "privacy", "no widget may read a connected app", p_connector),
+    ("fetch in a widget with no network", "privacy", "uses fetch", p_fetch),
+    ("globalThis to hide a call", "privacy", "uses globalThis", p_fetch_alias),
+    ("restricted name as a string", "privacy", "names a restricted feature", p_fetch_string),
+    ("URL to a host not on the list", "privacy", "stats.example.org", p_url),
+    ("URL in a template literal", "privacy", "host is filled in by code", p_url_template),
+    ("bare host name in a string", "privacy", "collector.example.io", p_bare_host),
+    ("URL inside widget.json", "privacy", "example.com", p_url_json),
+    ("location API in code", "privacy", "reads the phone's location", p_location_js),
+    ("eval", "privacy", "uses eval", p_eval),
+    ("email address", "personal", "email address", p_email),
+    ("US phone number", "personal", "phone number", p_phone),
+    ("international phone number", "personal", "phone number", p_phone_intl),
+    ("coordinates that aren't the default city", "personal", "not an allowed default place", p_coords),
+    ("bare coordinate pair", "personal", "latitude, longitude pair", p_coords_pair),
+    ("filled-in data.json", "personal", "must stay empty", p_data_filled),
+    ("invalid JSON", "structure", "not valid JSON", p_bad_json),
+    ("missing README.md", "structure", "missing README.md", p_missing_readme),
+    ("duplicate number", "structure", "used by more than one folder", p_duplicate_number),
+    ("gap in numbers", "structure", "skip 043", p_gap),
+    ("bad folder name", "structure", "three-digit number", p_bad_folder),
+    ("stray build file", "structure", "unexpected file", p_stray_file),
+    ("JavaScript syntax error", "structure", "syntax error", p_js_syntax),
+    ("gallery out of order", "structure", "out of order", p_gallery_order),
+    ("gallery row missing", "structure", "has no row in the README gallery", p_gallery_missing),
+    ("name differs from gallery", "structure", "doesn't match widget.json name", p_name_mismatch),
+    ("screenshot with GPS", "screenshots", "GPSLatitude", p_screenshot_gps),
+    ("screenshot with city and creator", "screenshots", "City", p_screenshot_city),
+    ("non-image in screenshots/", "structure", "only images and README.md", p_screenshot_not_image),
+    ("cache file committed", "structure", "shouldn't be committed", p_junk_file),
+]
+NEEDS = {"JavaScript syntax error": "node", "screenshot with GPS": "exiftool", "screenshot with city and creator": "exiftool"}
+
+
+# ---------- things that must pass ----------
+
+def ok_comment(r):
+    append(os.path.join(first_widget(r, "005"), "widget.js"),
+           "\n// No fetch here, no location. See https://example.com for why.\n/* eval is not used */\n")
+
+def ok_readme_link(r):
+    append(os.path.join(first_widget(r, "005"), "README.md"), "\nMore at https://open-meteo.com/en/terms.\n")
+
+def ok_default_city(r):
+    append(os.path.join(first_widget(r, "006"), "widget.js"), '\nconst SPOT = { name: "New York", lat: 40.71, lon: -74.01 };\n')
+
+def ok_clean_screenshot(r):
+    png(os.path.join(first_widget(r, "029"), "screenshots", "small.png"))
+
+def ok_regex_and_division(r):
+    append(os.path.join(first_widget(r, "007"), "widget.js"), '\nconst half = x => x / 2 / 1;\nconst re = /fetch|"location"/g;\n')
+
+PASSES = [
+    ("fetch and eval named only in comments", ok_comment),
+    ("outside link in a README", ok_readme_link),
+    ("default city coordinates", ok_default_city),
+    ("clean screenshot", ok_clean_screenshot),
+    ("regex literal and division", ok_regex_and_division),
+]
+
+
+def fresh(tmp, name):
+    dest = os.path.join(tmp, re.sub(r"\W+", "-", name))
+    shutil.copytree(ROOT, dest, ignore=shutil.ignore_patterns(".git", "__pycache__"))
+    return dest
+
+
+def gitleaks_cases(tmp):
+    gl = shutil.which("gitleaks")
+    if not gl:
+        return None
+    results = []
+    def scan(root):
+        return subprocess.run([gl, "dir", root, "--no-banner", "--redact", "--ignore-gitleaks-allow", "--log-level", "error"],
+                              capture_output=True, text=True).returncode
+    base = fresh(tmp, "gitleaks-clean")
+    results.append(("gitleaks: clean copy passes", scan(base) == 0))
+    token = "ghp_" + "".join(random.choice(string.ascii_letters + string.digits) for _ in range(36))
+    for label, line in [("gitleaks: GitHub token in widget.js", f'\nconst TOKEN = "{token}";\n'),
+                        ("gitleaks: token marked gitleaks:allow still caught", f'\nconst TOKEN = "{token}"; // gitleaks:allow\n')]:
+        r = fresh(tmp, label)
+        append(os.path.join(first_widget(r, "030"), "widget.js"), line)
+        results.append((label, scan(r) != 0))
+    return results
+
+
+def commit_cases(tmp):
+    results = []
+    repo = os.path.join(tmp, "commits")
+    os.makedirs(repo)
+    def git(*a, email="1+someone" + AT + "users.noreply.github.com"):
+        env = dict(os.environ, GIT_AUTHOR_NAME="t", GIT_COMMITTER_NAME="t",
+                   GIT_AUTHOR_EMAIL=email, GIT_COMMITTER_EMAIL=email, GIT_CONFIG_GLOBAL=os.devnull)
+        return subprocess.run(["git", "-C", repo, *a], capture_output=True, text=True, env=env, check=True)
+    git("init", "-q")
+    git("commit", "-q", "--allow-empty", "-m", "base")
+    git("commit", "-q", "--allow-empty", "-m", "good\n\nCo-Authored-By: Claude <noreply" + AT + "anthropic.com>")
+    root_cfg = ["--config", os.path.join(ROOT, ".github", "widget-checks.json")]
+    code, out = run_checker(repo, "--only", "commits", "--commits", "HEAD~1..HEAD", *root_cfg)
+    results.append(("commits: noreply identity passes", code == 0))
+    git("commit", "-q", "--allow-empty", "-m", "bad", email="someone" + AT + "example.com")
+    code, out = run_checker(repo, "--only", "commits", "--commits", "HEAD~1..HEAD", *root_cfg)
+    results.append(("commits: personal author email fails", code == 1 and "authored as" in out))
+    git("commit", "-q", "--allow-empty", "-m", "trailer\n\nCo-authored-by: Pal <pal" + AT + "example.com>")
+    code, out = run_checker(repo, "--only", "commits", "--commits", "HEAD~1..HEAD", *root_cfg)
+    results.append(("commits: personal co-author trailer fails", code == 1 and "trailer" in out))
+    return results
+
+
+def main():
+    failures = 0
+    def report(label, ok, detail=""):
+        nonlocal failures
+        print(("PASS " if ok else "FAIL ") + label + ("" if ok or not detail else "\n" + detail))
+        failures += 0 if ok else 1
+
+    with tempfile.TemporaryDirectory() as tmp:
+        code, out = run_checker(fresh(tmp, "clean"))
+        report("clean copy of the repo passes", code == 0, out)
+        if code != 0:
+            print("\nThe repo itself doesn't pass the widget checks (see above), so the planted-problem "
+                  "tests can't run. Fix those problems first.")
+            return 1
+        for label, plant in PASSES:
+            r = fresh(tmp, "ok-" + label)
+            plant(r)
+            code, out = run_checker(r)
+            report("no false alarm: " + label, code == 0, out)
+        for label, check, needle, plant in CASES:
+            tool = NEEDS.get(label)
+            if tool and not shutil.which(tool):
+                if REQUIRE:
+                    report(label, False, f"{tool} is not installed")
+                else:
+                    print(f"SKIP {label} ({tool} not installed)")
+                continue
+            r = fresh(tmp, label)
+            plant(r)
+            code, out = run_checker(r)
+            ok = code == 1 and failing_checks(out) == {check} and needle in out
+            report(f"{label} -> {check} fails", ok, out)
+        for label, ok in commit_cases(tmp):
+            report(label, ok)
+        gl = gitleaks_cases(tmp)
+        if gl is None:
+            if REQUIRE:
+                report("gitleaks", False, "gitleaks is not installed")
+            else:
+                print("SKIP gitleaks cases (gitleaks not installed)")
+        else:
+            for label, ok in gl:
+                report(label, ok)
+    print(f"\n{'All self-tests passed.' if not failures else str(failures) + ' self-test(s) failed.'}")
+    return 1 if failures else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
