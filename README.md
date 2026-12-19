@@ -40,6 +40,16 @@ Each widget is a small piece of code that runs inside the Claude app on iPhone o
 | 030 | [Gita Verse](widgets/030-gita-verse/) | A verse of the Bhagavad Gita each day in Annie Besant's public-domain translation, with its reference, all kept inside the widget. | _coming soon_ |
 | 031 | [Bible Verse](widgets/031-bible-verse/) | A Bible verse each day from the public-domain World English Bible, with its reference, all kept inside the widget. | _coming soon_ |
 | 032 | [Quran Verse](widgets/032-quran-verse/) | A verse of the Quran each day in Pickthall's public-domain translation, with its surah and verse, all kept inside the widget. | _coming soon_ |
+| 043 | [Tip Splitter](widgets/043-tip-splitter/) | Tap the bill, the tip and the number of people to see each person's share. | _coming soon_ |
+| 044 | [Kitchen Converter](widgets/044-kitchen-converter/) | Cups to grams and ounces for common ingredients, from a table built into the widget. | _coming soon_ |
+| 045 | [Bedtime Countdown](widgets/045-bedtime-countdown/) | A live countdown to the bedtime you set, with an In bed tap and the last nights marked on time or late. | _coming soon_ |
+| 046 | [Eye Break](widgets/046-eye-break/) | A 20-20-20 timer: every 20 minutes, look 20 feet away for 20 seconds, with today's breaks counted. | _coming soon_ |
+| 047 | [Birthday List](widgets/047-birthday-list/) | The next few birthdays and the days left, from names and dates you give Claude, kept off a locked phone. | _coming soon_ |
+| 048 | [Library Due](widgets/048-library-due/) | Library books due back and the days left, from what you tell Claude, with a Returned mark for each. | _coming soon_ |
+| 049 | [Leftovers](widgets/049-leftovers/) | Days since each dish went in the fridge, turning amber when it's time to eat it and red when it's too old. | _coming soon_ |
+| 050 | [Dice Roller](widgets/050-dice-roller/) | One to three dice with a tap, with the total and the chance of each total. | _coming soon_ |
+| 051 | [Phrase of the Day](widgets/051-phrase-of-the-day/) | A useful Spanish phrase each day from a built-in list, with its meaning, which you can hide to test yourself. | _coming soon_ |
+| 052 | [Keep in Touch](widgets/052-keep-in-touch/) | Days since you last talked to the people you pick, with a Talked tap and the longest wait first. | _coming soon_ |
 
 ## How to get one
 
