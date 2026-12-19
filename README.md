@@ -40,6 +40,16 @@ Each widget is a small piece of code that runs inside the Claude app on iPhone o
 | 030 | [Gita Verse](widgets/030-gita-verse/) | A verse of the Bhagavad Gita each day in Annie Besant's public-domain translation, with its reference, all kept inside the widget. | _coming soon_ |
 | 031 | [Bible Verse](widgets/031-bible-verse/) | A Bible verse each day from the public-domain World English Bible, with its reference, all kept inside the widget. | _coming soon_ |
 | 032 | [Quran Verse](widgets/032-quran-verse/) | A verse of the Quran each day in Pickthall's public-domain translation, with its surah and verse, all kept inside the widget. | _coming soon_ |
+| 033 | [Box Breathing](widgets/033-box-breathing/) | Tap Start for a few rounds of breathe in 4, hold 4, out 4, hold 4, with the phase moving on by itself. | _coming soon_ |
+| 034 | [Journal Prompt](widgets/034-journal-prompt/) | One writing prompt a day from a built-in list, with Another and a mark for the days you wrote. | _coming soon_ |
+| 035 | [Whose Turn](widgets/035-whose-turn/) | A chore rotation: whose turn it is for each chore, and Done to pass it to the next person. | _coming soon_ |
+| 036 | [Payday Countdown](widgets/036-payday-countdown/) | Days until your next payday from your pay schedule, with the paydays after it. | _coming soon_ |
+| 037 | [Reading Goal](widgets/037-reading-goal/) | Pages read toward this month's book, with buttons to add pages and the pace to finish on time. | _coming soon_ |
+| 038 | [Workout Streak](widgets/038-workout-streak/) | Tap on the days you train and see your streak, your best and the weeks behind you. | _coming soon_ |
+| 039 | [Coin Flip](widgets/039-coin-flip/) | Tap to flip a coin and decide, with a tally of heads and tails. | _coming soon_ |
+| 040 | [Daily Riddle](widgets/040-daily-riddle/) | A riddle a day from a built-in list, with a tap to reveal the answer. | _coming soon_ |
+| 041 | [Quote of the Day](widgets/041-quote-of-the-day/) | A quote a day from public-domain authors, with who said it and where. | _coming soon_ |
+| 042 | [Capital Quiz](widgets/042-capital-quiz/) | A country a day, with a tap to reveal its capital and a score for the week. | _coming soon_ |
 | 043 | [Tip Splitter](widgets/043-tip-splitter/) | Tap the bill, the tip and the number of people to see each person's share. | _coming soon_ |
 | 044 | [Kitchen Converter](widgets/044-kitchen-converter/) | Cups to grams and ounces for common ingredients, from a table built into the widget. | _coming soon_ |
 | 045 | [Bedtime Countdown](widgets/045-bedtime-countdown/) | A live countdown to the bedtime you set, with an In bed tap and the last nights marked on time or late. | _coming soon_ |
