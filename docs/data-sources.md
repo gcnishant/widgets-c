@@ -31,3 +31,11 @@ Every outside source a widget reads, what its terms are, and why it was picked. 
 - **Terms:** the same free, non-commercial terms and limits as the weather forecast above. Open-Meteo asks for credit to both the Copernicus data and Open-Meteo, so the widget shows "Air data by Open-Meteo, Copernicus CAMS".
 - **Privacy:** the widget sends only the fixed city's coordinates, never your phone's location.
 - **Why this one:** it needs no key and covers the whole world for the US Air Quality Index. These are model forecasts, not readings from a nearby sensor, so they can differ from a local monitor.
+
+## Apple Maps link
+
+- **Used by:** [004 Parking Meter](../widgets/004-parking-meter/)
+- **Address:** `https://maps.apple.com/?ll=LATITUDE,LONGITUDE&q=Parked%20car`, built from the spot saved when you tapped Parked.
+- **How often:** never by itself. The link opens only when you tap your saved spot, and then Apple Maps shows it.
+- **What it is:** Apple's documented [Maps URL](https://developer.apple.com/documentation/mapkit/unified-map-urls) for opening a place in the Maps app. Nothing is fetched, and it needs no key.
+- **Privacy:** the widget reads your location once, when you tap Parked, and keeps it on your phone. It doesn't look up a street name, so no service sees the spot until you tap it to open Maps.

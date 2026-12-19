@@ -11,6 +11,7 @@ Each widget is a small piece of code that runs inside the Claude app on iPhone o
 | 001 | [Coding Streak](widgets/001-coding-streak/) | Shows how many days in a row you've coded, read from your public GitHub contribution calendar, with a commit-style grid of past weeks. | _coming soon_ |
 | 002 | [Umbrella Today](widgets/002-umbrella-today/) | A plain yes or no on whether you need an umbrella today in your city, with the hour rain or snow starts. | _coming soon_ |
 | 003 | [Air Check](widgets/003-air-check/) | A calm green, amber or red signal for the air and the pollen in your city, in words first. | _coming soon_ |
+| 004 | [Parking Meter](widgets/004-parking-meter/) | Tap Parked to save the time and your spot, then watch a live countdown to the meter limit. | _coming soon_ |
 
 ## How to get one
 
@@ -22,7 +23,7 @@ The full steps are in [docs/install.md](docs/install.md). Every outside service 
 
 ## Private first
 
-These widgets ask for as little as they can. None of them signs in or holds a key. Widgets that need a place use a city you set in the code, not your phone's location, so only that city's coordinates ever leave your phone.
+These widgets ask for as little as they can. None of them signs in or holds a key. Widgets that need a city use one you set in the code, not your phone's location, so only that city's coordinates ever leave your phone. Parking Meter is the one widget that reads your location, once when you tap Parked, and it keeps the spot on your phone.
 
 ## Repo layout
 

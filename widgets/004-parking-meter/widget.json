@@ -1,0 +1,28 @@
+{
+ "skill": "48b56b1a.7b308758",
+ "harness": "1.1",
+ "name": "Parking Meter",
+ "prompt": "Tap Parked to save the time and the spot where I parked, then see a live countdown to the meter limit, with quick limit choices (30 min, 1 h, 2 h), a way to open the spot in Maps, and a way to clear it.",
+ "look": {
+  "level": 3,
+  "style": "Blue P sign",
+  "idea": "How long until my parking meter runs out",
+  "hero": "The live time left, under a white P sign",
+  "archetype": "number",
+  "palette": "road-sign blue ground, white ink, red when the meter has run out",
+  "type": "rounded, hero 34 (48 in large)"
+ },
+ "hosts": [
+  "maps.apple.com"
+ ],
+ "location": true,
+ "settings": [],
+ "connector": null,
+ "updates": [
+  {
+   "kind": "clock",
+   "origin": "inferred",
+   "every": "second"
+  }
+ ]
+}
