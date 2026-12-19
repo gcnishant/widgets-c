@@ -15,6 +15,9 @@ Each widget is a small piece of code that runs inside the Claude app on iPhone o
 | 005 | [Running Low](widgets/005-running-low/) | Tap a kitchen staple when it runs low, and the widget keeps your buy list. | _coming soon_ |
 | 006 | [Last Time](widgets/006-last-time/) | How many days since you last did a few recurring things, with an amber warning when one is overdue. | _coming soon_ |
 | 007 | [Bit Flip](widgets/007-bit-flip/) | A binary puzzle: flip switches to make the target number, with harder rounds as you go. | _coming soon_ |
+| 008 | [Tiny Pet](widgets/008-tiny-pet/) | A small creature you feed and play with by tapping, and it gets grumpy if you forget it. | _coming soon_ |
+| 009 | [Team Clocks](widgets/009-team-clocks/) | The time in a few cities, who is at work now, and the next overlap in working hours, in your own time. | _coming soon_ |
+| 010 | [Did I Take It](widgets/010-did-i-take-it/) | One tap logs today's daily pill, with Taken or Not yet at a glance and a week of history. | _coming soon_ |
 
 ## How to get one
 
