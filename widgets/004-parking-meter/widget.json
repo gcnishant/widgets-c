@@ -1,8 +1,8 @@
 {
- "skill": "48b56b1a.7b308758",
+ "skill": "48b56b1a.d9a91992",
  "harness": "1.1",
  "name": "Parking Meter",
- "prompt": "Tap Parked to save the time and the spot where I parked, then see a live countdown to the meter limit, with quick limit choices (30 min, 1 h, 2 h), a way to open the spot in Maps, and a way to clear it.",
+ "prompt": "Tap Parked to save the time and the spot where I parked, then see a live countdown to the meter limit, with quick limit choices (30 min, 1 h, 2 h), plus and minus buttons that move the limit by 15 minutes (before parking and while the countdown runs), a way to open the spot in Maps, and a way to clear it.",
  "look": {
   "level": 3,
   "style": "Blue P sign",

@@ -3,8 +3,10 @@
 Tap Parked when you park and the widget saves the time and your spot, then counts down live to the meter limit, so you don't have to guess when you got there.
 
 - **Small:** the time left under a P sign, with Parked or Clear.
-- **Medium:** the time left, when the meter runs out, the 30 min, 1 h and 2 h limits, and Parked or Clear.
-- **Large and extra large:** the time left, a bar from when you parked to when the meter runs out, your saved spot (tap it to open Apple Maps), the limits and Parked or Clear. Extra large lists each limit with the time it would end.
+- **Medium:** the time left, when the meter runs out and the limit, with minus and plus buttons and Parked or Clear.
+- **Large and extra large:** the time left, a bar from when you parked to when the meter runs out, your saved spot (tap it to open Apple Maps), minus and plus buttons, the 30 min, 1 h and 2 h quick picks, and Parked or Clear. Extra large lists each quick pick with the time it would end.
+
+The limit can be anything from 15 minutes to 4 hours. Minus and plus move it by 15 minutes, before you park or while the countdown runs, and the end time moves with it.
 - **Lock Screen:** the time left, or how long you've been over.
 - **Control:** a Park here button for Control Center, the Lock Screen or the Action button.
 

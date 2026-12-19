@@ -10,8 +10,8 @@ const system = ({ ground = { light: "#FFFFFF", dark: "#1F1F1F" }, well = { light
 const P = (light, dark) => ({ light, dark });
 const WHITE = "#FFFFFF", BLUE = P("#1748B8", "#0F2A6B"), RED = P("#B3261E", "#6E1510");
 const WELL = P("#FFFFFF24", "#FFFFFF1A");
-const LIMITS = [30, 60, 120];
-const sayLimit = m => (m < 60 ? m + " min" : count(m / 60, "hour"));
+const LIMITS = [30, 60, 120], STEP = 15, MIN = 15, MAX = 240;
+const sayLimit = m => (m < 60 ? m + " min" : m % 60 ? Math.floor(m / 60) + " h " + (m % 60) + " min" : count(m / 60, "hour"));
 const short = m => (m < 60 ? m + " min" : m / 60 + " h");
 const mapsUrl = sp => "https://maps.apple.com/?ll=" + sp.lat + "," + sp.lon + "&q=Parked%20car";
 const clock = (ctx, ms) => formatOf(ctx.locale, { hour: "numeric", minute: "2-digit", hourCycle: ctx.units?.hours === 24 ? "h23" : "h12", timeZone: ctx.timeZone }).format(new Date(ms));
@@ -36,6 +36,8 @@ widget = {
       } catch (e) { s.spot = null; }
     },
     limit(ctx, a) { if (LIMITS.includes(a?.min)) ctx.state.limit = a.min; },
+    // Plus and minus: move the limit by 15 minutes, before parking or while the countdown runs (the end time moves with it).
+    step(ctx, a) { const n = ctx.state.limit + (a?.by < 0 ? -STEP : STEP); if (n >= MIN && n <= MAX) ctx.state.limit = n; },
     clear(ctx) { ctx.state.at = 0; ctx.state.spot = null; },
   },
   timeline(ctx) {
@@ -55,20 +57,24 @@ widget = {
       return Text({ timerInterval: [s.at, v.end], countsDown: true, monospacedDigit: true, ...base });
     };
     const hero = (font, o) => VStack({ align: "leading", spacing: 2, maxWidth: "infinity", frameAlign: "leading" }, second(v.label, 15), heroText(font, o));
-    const badge = d => ZStack({ width: d, height: d, label: "Parking sign" }, RoundedRectangle({ radius: Math.round(d * 0.22), fill: WHITE }), Text("P", { font: d >= 52 ? 34 : 28, weight: "bold", color: v.ground }));
+    const badge = d => ZStack({ width: d, height: d, label: sp ? "Open spot in Maps" : "Parking sign" }, RoundedRectangle({ radius: Math.round(d * 0.22), fill: WHITE }), Text("P", { font: d >= 52 ? 34 : 28, weight: "bold", color: v.ground }));
     const bar = () => VStack({ spacing: 6, maxWidth: "infinity" },
       ZStack({ height: 10, maxWidth: "infinity" }, v.parked && !v.over ? Progress({ timerInterval: [s.at, v.end], tint: WHITE }) : Progress({ value: v.over ? 1 : 0, total: 1, tint: WHITE })),
       HStack({ spacing: 8, hidden: !v.parked }, t(v.parked ? clock(ctx, s.at) : "", 15, "regular", { color: muted }), Spacer({ minLength: 0 }), t(v.parked ? clock(ctx, v.end) : "", 15, "regular", { color: muted })));
-    const icon = f !== "medium";
     const main = o => v.parked
-      ? Button({ action: "clear" }, HStack({ spacing: 6, maxWidth: "infinity", border: { color: { color: WHITE, opacity: 0.45 }, width: 1.5 }, clip: "capsule", ...o }, icon ? Icon("x", { font: 17, weight: "semibold", color: WHITE }) : null, t("Clear", 15, "semibold", { padding: { trailing: icon ? 4 : 0 } })))
-      : Button({ action: "park" }, HStack({ spacing: 6, maxWidth: "infinity", background: WHITE, clip: "capsule", ...o }, icon ? Icon("car", { font: 17, weight: "semibold", style: "fill", color: v.ground }) : null, t("Parked", 15, "semibold", { color: v.ground, padding: { trailing: icon ? 4 : 0 } })));
+      ? Button({ action: "clear" }, HStack({ spacing: 6, maxWidth: "infinity", border: { color: { color: WHITE, opacity: 0.45 }, width: 1.5 }, clip: "capsule", ...o }, Icon("x", { font: 17, weight: "semibold", color: WHITE }), t("Clear", 15, "semibold", { padding: { trailing: 4 } })))
+      : Button({ action: "park" }, HStack({ spacing: 6, maxWidth: "infinity", background: WHITE, clip: "capsule", ...o }, Icon("car", { font: 17, weight: "semibold", style: "fill", color: v.ground }), t("Parked", 15, "semibold", { color: v.ground, padding: { trailing: 4 } })));
+    const stepBtn = (by, d = 36) => Button({ action: "step", args: { by }, hidden: by < 0 ? s.limit <= MIN : s.limit >= MAX },
+      Icon(by < 0 ? "minus" : "plus", { label: by < 0 ? "15 minutes less" : "15 minutes more", font: 17, weight: "semibold", color: WHITE, width: d, height: d, border: { color: { color: WHITE, opacity: 0.45 }, width: 1.5 }, clip: "circle" }));
     const chip = (m, o = {}) => { const on = s.limit === m; return Button({ action: "limit", args: { min: m }, label: on ? "Chosen" : "Not chosen" },
       t(short(m), 15, "semibold", { color: on ? v.ground : WHITE, textAlign: "center", height: 36, maxWidth: "infinity", background: on ? WHITE : null, border: on ? null : { color: { color: WHITE, opacity: 0.45 }, width: 1.5 }, cornerRadius: 10, ...o })); };
-    const limitRow = (m, i) => { const on = s.limit === m; return Button({ action: "limit", args: { min: m }, label: on ? "Chosen" : "Not chosen" },
-      HStack({ spacing: 12, padding: { horizontal: 12 }, height: 56, maxWidth: "infinity", background: WELL, cornerRadius: wide && i === 2 ? "concentric" : 16, border: on ? { color: WHITE, width: 2 } : null },
+    const limitRow = (m, i, h = 56) => { const on = s.limit === m; return Button({ action: "limit", args: { min: m }, label: on ? "Chosen" : "Not chosen" },
+      HStack({ spacing: 12, padding: { horizontal: 12 }, height: h, maxWidth: "infinity", background: WELL, cornerRadius: wide && i === 2 ? "concentric" : 16, border: on ? { color: WHITE, width: 2 } : null },
         Icon(on ? "check-circle" : "circle", { font: 20, style: on ? "fill" : "regular", color: on ? WHITE : gray, label: on ? "Chosen" : "Not chosen" }),
         VStack({ align: "leading", spacing: 4, maxWidth: "infinity", frameAlign: "leading" }, t(sayLimit(m), 15, "semibold"), second(v.parked ? "Until " + clock(ctx, s.at + m * 60000) : "From when you park", 15)))); };
+    const stepper = o => HStack({ spacing: 8, padding: { leading: 12, trailing: 10 }, height: 56, maxWidth: "infinity", background: WELL, cornerRadius: 16, ...o },
+      VStack({ align: "leading", spacing: 4, maxWidth: "infinity", frameAlign: "leading" }, t(sayLimit(s.limit), 15, "semibold"), second(v.parked ? "Until " + clock(ctx, v.end) : "Meter limit", 15)),
+      stepBtn(-STEP), stepBtn(STEP));
     const spotBox = (o = { margin: { horizontal: -4 }, cornerRadius: 16 }) => {
       const inner = HStack({ spacing: 12, padding: { horizontal: 12 }, height: 64, maxWidth: "infinity", background: WELL, ...o },
         Icon("map-pin", { font: 17, style: "fill", color: WHITE, label: "Spot" }),
@@ -83,23 +89,20 @@ widget = {
       HStack({ spacing: 8 }, sp ? Link(mapsUrl(sp), badge(32)) : badge(32), second(v.parked ? (v.over ? "Over by" : "Time left") : "Limit", 15, { maxWidth: "infinity", frameAlign: "leading" })),
       heroText(28, { padding: { top: 6 } }), gap,
       main({ height: 36, margin: out }));
-    if (f === "medium") {
-      const line = HStack({ spacing: 4, height: 18 }, second(v.parked ? "Until " + clock(ctx, v.end) : "Not parked", 15, { fixedSize: true }),
-        sp ? second("· Saved spot", 15) : null, Spacer({ minLength: 0 }));
-      return VStack(card,
-        HStack({ align: "top", spacing: 8 }, hero(34), sp ? Link(mapsUrl(sp), badge(40)) : badge(40)), gap,
-        line,
-        HStack({ spacing: 8, margin: out, padding: { top: 8 } }, LIMITS.map(m => chip(m, { width: 64, maxWidth: undefined })), main({ height: 36 })));
-    }
+    if (f === "medium") return VStack(card,
+      HStack({ align: "top", spacing: 8 }, hero(34), sp ? Link(mapsUrl(sp), badge(40)) : badge(40)), gap,
+      second(v.parked ? "Until " + clock(ctx, v.end) + " · " + sayLimit(s.limit) + " limit" : "Not parked", 15, { height: 18, maxWidth: "infinity", frameAlign: "leading" }),
+      HStack({ spacing: 8, margin: out, padding: { top: 8 } }, stepBtn(-STEP), stepBtn(STEP), main({ height: 36 })));
     const top = HStack({ align: "top", spacing: 12 }, hero(48), badge(56));
     if (wide) return HStack({ ...root, design: "rounded", spacing: 32, align: "top" },
-      VStack({ spacing: 0, align: "leading", ...FULL }, top, Spacer({ minLength: 16 }), bar(), Spacer({ minLength: 16 }), main({ height: 44, margin: out })),
-      VStack({ spacing: 8, align: "leading", ...FULL }, spotBox({ cornerRadius: "concentric" }), gap, VStack({ spacing: 8 }, LIMITS.map(limitRow))));
+      VStack({ spacing: 0, align: "leading", ...FULL }, top, Spacer({ minLength: 16 }), bar(), Spacer({ minLength: 16 }), stepper({ margin: { horizontal: -4 } }), Spacer({ minLength: 12 }), main({ height: 44, margin: out })),
+      VStack({ spacing: 8, align: "leading", ...FULL }, spotBox({ cornerRadius: "concentric" }), gap, VStack({ spacing: 8 }, LIMITS.map((m, i) => limitRow(m, i)))));
     return VStack(card, top, Spacer({ minLength: 16 }), bar(), Spacer({ minLength: 16 }), spotBox(), gap,
-      xl ? VStack({ spacing: 8, margin: { horizontal: -4 } }, LIMITS.map(limitRow)) : HStack({ spacing: 8, margin: { horizontal: -4 } }, LIMITS.map(m => chip(m))),
+      xl ? VStack({ spacing: 8, margin: { horizontal: -4 } }, stepper(), LIMITS.map((m, i) => limitRow(m, i)))
+        : HStack({ spacing: 8, margin: { horizontal: -4 } }, stepBtn(-STEP), LIMITS.map(m => chip(m)), stepBtn(STEP)),
       main({ height: 44, margin: { horizontal: -4, bottom: -4, top: 12 } }));
   },
-  leftOut: { small: ["limit"] },
+  leftOut: { small: ["limit", "step"], medium: ["limit"] },
   extraWide: ctx => widget.render(ctx),
   lockScreen: {
     circular: ctx => { const v = view(ctx); return VStack({ spacing: 0 }, Text("P", { font: 15, weight: "bold" }),
