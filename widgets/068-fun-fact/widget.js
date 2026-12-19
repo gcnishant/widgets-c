@@ -83,7 +83,7 @@ const LIST = [
   ["Science", "A googol is 1 followed by 100 zeros."],
   ["Science", "A well-shuffled deck is almost surely in an order never seen before."],
   ["Science", "In a group of 23, it's more likely than not two share a birthday."],
-  ["Science", "The Eiffel Tower grows up to about 15 cm taller in summer heat."],
+  ["Science", "Sunshine can make the top of the Eiffel Tower lean up to 15 cm sideways."],
   ["Science", "The first website went online in 1991, and it can still be visited."],
   ["Food", "Bananas are berries, but strawberries are not."],
   ["Food", "Peanuts are not nuts. They are legumes, like peas and beans."],
@@ -100,7 +100,7 @@ const LIST = [
   ["Food", "Saffron is the dried threads from the middle of a crocus flower."],
   ["Sports", "A golf ball usually has between 300 and 500 dimples."],
   ["Sports", "A marathon is 42.195 km long."],
-  ["Sports", "Every flag of 1913 had at least one color of the Olympic rings."],
+  ["Sports", "Coubertin said the rings' colors plus white could make every 1913 flag."],
 ];
 
 const FULL = { maxWidth: "infinity", maxHeight: "infinity" };
@@ -134,7 +134,8 @@ const STRIDE = 37;
 const today = ctx => dayOf(ctx.now, ctx.timeZone);
 const skipOf = ctx => (ctx.state.day === today(ctx) ? ctx.state.skip ?? 0 : 0);
 const at = k => (((k * STRIDE) % N) + N) % N;
-const now = ctx => at(today(ctx) + skipOf(ctx));
+// Another jumps half the list away each time, so it never shows tomorrow's item.
+const now = ctx => at(today(ctx) + skipOf(ctx) * Math.floor(N / 2));
 const bulb = (font, o = {}) => Icon("lightbulb", { font, style: "duotone", color: "#FFFFFF", fill: YELLOW, label: "Lightbulb", ...o });
 const back = ctx => round("arrow-counter-clockwise", "Back to today's fact", "today", {}, { hidden: skipOf(ctx) === 0 });
 const earlier = (ctx, h, n) => { const d0 = today(ctx);

@@ -144,7 +144,8 @@ const N = LIST.length, STRIDE = 41;   // 41 shares no factor with the count, so 
 const today = ctx => dayOf(ctx.now, ctx.timeZone);
 const skipOf = ctx => (ctx.state.day === today(ctx) ? ctx.state.skip ?? 0 : 0);
 const at = k => (((k * STRIDE) % N) + N) % N;
-const now = ctx => at(today(ctx) + skipOf(ctx));
+// Another jumps half the list away each time, so it never shows tomorrow's item.
+const now = ctx => at(today(ctx) + skipOf(ctx) * Math.floor(N / 2));
 const drew = (ctx, day) => !!ctx.state.drew?.[day];
 const week = ctx => weekOf(today(ctx));
 const weekCount = ctx => week(ctx).filter(d => drew(ctx, d)).length;
@@ -163,7 +164,7 @@ const earlier = (ctx, h, n) => { const d0 = today(ctx);
     Array.from({ length: n }, (_, k) => { const d = d0 - 1 - k, i = at(d);
       return HStack({ spacing: 12, height: h, maxWidth: "infinity" }, Icon(drew(ctx, d) ? "check-circle" : "circle", { font: 17, style: drew(ctx, d) ? "fill" : "regular", color: drew(ctx, d) ? ORANGE : { color: ink, opacity: 0.45 }, label: drew(ctx, d) ? "Drawn" : "Not drawn" }),
         t(LIST[i][0], 13, "regular", LEFT)); })); };
-const month = (ctx, w) => { const d0 = today(ctx), days = daysFrom(d0 - 27 - partsOf(d0).weekday, 28 + partsOf(d0).weekday + 1).slice(-28), n = days.filter(d => drew(ctx, d)).length;
+const month = (ctx, w) => { const d0 = today(ctx), days = daysFrom(d0 - 27, 28), n = days.filter(d => drew(ctx, d)).length;
   return box({ width: w, spacing: 8, cornerRadius: "concentric" }, HStack({ maxWidth: "infinity" }, t("Last 4 weeks", 15, "semibold"), Spacer(), second(count(n, "day") + " drawn", 15)),
     Dots({ data: days.map(d => (d > d0 ? null : drew(ctx, d) ? 1 : 0)), columns: 14, gap: 0.4, color: ORANGE, empty: { color: ink, opacity: 0.12 }, today: days.indexOf(d0), width: w - 24, height: Math.floor(2 * (w - 24) / 14 / 1.2), label: count(n, "day") + " drawn in the last 4 weeks" })); };
 

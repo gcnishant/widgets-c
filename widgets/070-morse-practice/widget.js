@@ -46,7 +46,7 @@ const tape = (ctx, code, w, h, o = {}) => { const units = [...code].reduce((a, c
 const eye = ctx => round(shown(ctx) ? "eye-slash" : "eye", shown(ctx) ? "Hide code" : "Show code", "toggle", {});
 const next = round("arrow-right", "Another character", "another", {}, { color: AMBER });
 const earlier = (ctx, h, n) => { const d0 = today(ctx);
-  return List({ id: "earlier", spacing: 0 }, Header({ height: 32 }, t("Earlier this week", 17, "semibold", { minScale: 0.8, ...LEFT })),
+  return List({ id: "earlier", spacing: 0 }, Header({ height: 32 }, t("Earlier days", 17, "semibold", { minScale: 0.8, ...LEFT })),
     Array.from({ length: n }, (_, k) => { const [c, code] = CODES[at(d0 - 1 - k)];
       return HStack({ spacing: 12, height: h, maxWidth: "infinity" }, t(c, 15, "semibold", { width: 20, textAlign: "leading", frameAlign: "leading" }), tape(ctx, code, 150, 22), Spacer({ minLength: 0 })); })); };
 // The whole alphabet and digits, to look up: today's in amber.

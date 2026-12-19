@@ -5,13 +5,13 @@ const CITY = { name: "New York", lat: 40.7128, lon: -74.006, zone: "America/New_
 const SKY = [
   { name: "Orion", star: "Rigel", find: "Three stars in a row make Orion's Belt.", ra: 5.6, dec: 3,
     stars: [[592, 740], [542, 635], [568, -194], [560, -120], [553, -30], [580, -967], [524, -820]], lines: [[0, 1], [0, 2], [1, 4], [2, 3], [3, 4], [2, 5], [4, 6]], bright: 6 },
-  { name: "Canis Major", star: "Sirius, the brightest star at night", find: "Follow Orion's Belt down and to the left to Sirius.", ra: 6.9, dec: -22,
+  { name: "Canis Major", short: "C. Major", star: "Sirius, the brightest star at night", find: "Follow Orion's Belt down and to the left to Sirius.", ra: 6.9, dec: -22,
     stars: [[675, -1672], [638, -1796], [698, -2897], [714, -2639], [740, -2930], [634, -3006]], lines: [[1, 0], [0, 3], [3, 2], [3, 4], [2, 5]], bright: 0 },
   { name: "Gemini", star: "Pollux", find: "Two bright stars side by side, Castor and Pollux, are the twins' heads.", ra: 7.1, dec: 24,
     stars: [[758, 3190], [776, 2800], [663, 1640], [673, 2510], [734, 2200], [638, 2250]], lines: [[0, 3], [3, 5], [1, 4], [4, 2], [0, 1]], bright: 1 },
   { name: "Leo", star: "Regulus", find: "A backward question mark of stars is the lion's head and mane.", ra: 10.7, dec: 18,
     stars: [[1014, 1197], [1012, 1676], [1033, 1984], [1028, 2342], [988, 2600], [976, 2377], [1124, 2052], [1124, 1543], [1182, 1457]], lines: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [2, 6], [6, 8], [8, 7], [7, 0]], bright: 0 },
-  { name: "Ursa Major", star: "Alioth", find: "Seven bright stars make the Big Dipper, the Great Bear's back and tail.", ra: 12.3, dec: 56,
+  { name: "Ursa Major", short: "U. Major", star: "Alioth", find: "Seven bright stars make the Big Dipper, the Great Bear's back and tail.", ra: 12.3, dec: 56,
     stars: [[1106, 6175], [1103, 5638], [1190, 5369], [1226, 5703], [1290, 5596], [1340, 5493], [1379, 4931]], lines: [[6, 5], [5, 4], [4, 3], [3, 0], [0, 1], [1, 2], [2, 3]], bright: 4 },
   { name: "Boötes", star: "Arcturus", find: "Follow the curve of the Big Dipper's handle to bright orange Arcturus.", ra: 14.7, dec: 30,
     stars: [[1426, 1918], [1475, 2707], [1526, 3331], [1503, 4039], [1453, 3831], [1453, 3037], [1391, 1840]], lines: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 0], [0, 6]], bright: 0 },
@@ -58,6 +58,7 @@ const altAz = (ra, dec, ms) => { const H = (lst(ms) - ra) * 15 * rad, f = CITY.l
   return { alt, az }; };
 const COMPASS = ["north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest"];
 const where = p => p.alt < 0 ? "Below the horizon" : p.alt >= 80 ? "Almost overhead" : (p.alt < 15 ? "Low" : p.alt < 40 ? "Partway up" : p.alt < 65 ? "Halfway up" : "High") + " in the " + COMPASS[Math.round(p.az / 45) % 8];
+const sayTime = ctx => formatOf(ctx.locale, { hour: "numeric", minute: ctx.units?.hours === 24 ? "2-digit" : undefined, hourCycle: ctx.units?.hours === 24 ? "h23" : undefined, timeZone: "UTC" }).format(new Date(Date.UTC(2026, 0, 1, CITY.hour)));
 const MONTHS = ctx => Array.from({ length: 12 }, (_, m) => formatOf(ctx.locale, { month: "long", timeZone: "UTC" }).format(new Date(Date.UTC(2026, m, 15))));
 
 // The figure, seen facing it: east to the left, as in the sky. Fitted into w x h.
@@ -80,13 +81,13 @@ widget = {
   timeline(ctx) { return midnights(ctx.now); },
   render(ctx) {
     const f = ctx.family, W = ctx.width, n = tonight(ctx), c = SKY[n.month - 1], p = altAz(c.ra, c.dec, n.at), month = MONTHS(ctx)[n.month - 1];
-    const COL = { ...root, align: "leading", spacing: 0 }, time = formatOf(ctx.locale, { hour: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(2026, 0, 1, CITY.hour)));
-    const label = "Star of " + month, look = where(p);
+    const COL = { ...root, align: "leading", spacing: 0 }, time = sayTime(ctx);
+    const label = "Star of " + month, look = where(p), atTime = time + ": " + look.charAt(0).toLowerCase() + look.slice(1);
     if (f === "small") return VStack(COL, second(month, 15, LEFT), t(c.name, 20, "bold", { minScale: 0.7, accentable: true, ...LEFT }), Spacer({ minLength: 2 }),
-      HStack({ maxWidth: "infinity" }, figure(c, 122, 34, 3)), Spacer({ minLength: 2 }), second(look, 13, { lineLimit: 2, ...LEFT }));
+      HStack({ maxWidth: "infinity" }, figure(c, 122, 34, 3)), Spacer({ minLength: 2 }), second(atTime, 13, { lineLimit: 2, ...LEFT }));
     if (f === "medium") return HStack({ ...COL, spacing: 16 }, ZStack({ width: 122, height: 122, background: { light: "#17204A", dark: "#121A3D" }, cornerRadius: "concentric" }, figure(c, 110, 110, 3)),
       VStack({ align: "leading", spacing: 4, maxWidth: "infinity", maxHeight: "infinity" }, hero(label, c.name, 28, { minScale: 0.6 }), Spacer({ minLength: 0 }),
-        t(look, 15, "semibold", { color: GOLD, lineLimit: 2, ...LEFT })));
+        t(atTime, 15, "semibold", { color: GOLD, lineLimit: 2, ...LEFT })));
     const facts = w => VStack({ align: "leading", spacing: 12, width: w },
       t(c.find, 15, "regular", { lineLimit: 2, ...LEFT }),
       HStack({ spacing: 12, maxWidth: "infinity" }, heightArc(p, 64), pair(look, "At " + time + " tonight in " + CITY.name, 15)),
@@ -105,9 +106,9 @@ widget = {
   },
   extraWide: ctx => widget.render(ctx),
   lockScreen: {
-    circular: ctx => { const c = SKY[tonight(ctx).month - 1]; return VStack({ spacing: 0 }, Icon("star", { font: 17, style: "fill", label: "Star of the month" }), Text(c.name.split(" ")[0], { font: 13, weight: "semibold", lineLimit: 1, minScale: 0.6 })); },
-    rectangular: ctx => { const n = tonight(ctx), c = SKY[n.month - 1]; return VStack({ align: "leading", spacing: 0, maxWidth: "infinity", frameAlign: "leading" }, Text("Star of " + MONTHS(ctx)[n.month - 1], { font: 15, weight: "semibold", lineLimit: 1, minScale: 0.6 }),
-      Text(c.name, { font: 15, lineLimit: 1, minScale: 0.6 }), Text(where(altAz(c.ra, c.dec, n.at)), { font: 15, color: "secondary", lineLimit: 1, minScale: 0.6 })); },
+    circular: ctx => { const c = SKY[tonight(ctx).month - 1]; return VStack({ spacing: 0 }, Icon("star", { font: 17, style: "fill", label: "Star of the month" }), Text(c.short ?? c.name, { font: 13, weight: "semibold", lineLimit: 1, minScale: 0.6 })); },
+    rectangular: ctx => { const n = tonight(ctx), c = SKY[n.month - 1]; return VStack({ align: "leading", spacing: 0, maxWidth: "infinity", frameAlign: "leading" }, Text(c.name, { font: 15, weight: "semibold", lineLimit: 1, minScale: 0.6 }),
+      Text("At " + sayTime(ctx) + " tonight", { font: 15, lineLimit: 1, minScale: 0.6 }), Text(where(altAz(c.ra, c.dec, n.at)), { font: 15, color: "secondary", lineLimit: 1, minScale: 0.6 })); },
     inline: ctx => { const n = tonight(ctx); return Text(MONTHS(ctx)[n.month - 1] + ": " + SKY[n.month - 1].name, { lineLimit: 1, minScale: 0.6 }); },
   },
 };

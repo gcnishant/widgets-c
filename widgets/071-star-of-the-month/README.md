@@ -4,7 +4,7 @@ A constellation that's easy to spot in the evening this month, how to find it, i
 
 - **Small:** the constellation, its figure of stars and where to look.
 - **Medium:** a bigger figure with where to look at 9 PM.
-- **Large:** adds how to find it, its height tonight as an arc, and its brightest star.
+- **Large:** adds how to find it, its height tonight as an arc, and its brightest star (Cassiopeia in November has none listed, as its brightest star changes).
 - **Extra large and iPad:** adds the constellation for every month of the year.
 - **Lock Screen:** this month's constellation and where to look.
 

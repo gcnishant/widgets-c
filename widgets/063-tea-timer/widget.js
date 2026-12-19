@@ -14,6 +14,8 @@ const P = (light, dark) => ({ light, dark });
 const HUES = ["#D3EDC4 #15281A #1B642B #8EDB7A", "#FAD9B0 #2E1C0D #86390A #F2AA5E", "#FBD6DF #2F141D #9E1E47 #F58CA8"];
 // Usual steep times and water heat. Taste can differ: change min here.
 const TEAS = [{ id: "green", name: "Green", min: 3, f: 175, c: 80 }, { id: "black", name: "Black", min: 4, f: 200, c: 93 }, { id: "herbal", name: "Herbal", min: 5, f: 212, c: 100 }];
+const READY_FOR = 1800000;   // Ready shows for 30 minutes after the time is up
+const isReady = (ctx, s) => s.end > 0 && s.end <= ctx.now && ctx.now < s.end + READY_FOR;
 const teaOf = s => TEAS.find(t => t.id === s.tea) ?? TEAS[0];
 const heat = (ctx, tea) => (ctx.units?.temperature === "celsius" ? tea.c + "°C" : tea.f + "°F");
 const until = (ctx, at) => "Until " + formatOf(ctx.locale, { hour: "numeric", minute: "2-digit", hourCycle: ctx.units?.hours === 24 ? "h23" : undefined }).format(new Date(at));
@@ -27,10 +29,10 @@ widget = {
     stop(ctx) { ctx.state.end = 0; },
     toggle(ctx) { if (ctx.state.end > ctx.now) ctx.state.end = 0; else widget.actions.start(ctx); },
   },
-  timeline(ctx) { return [ctx.state.end, ctx.state.end + 300000].filter(at => at > ctx.now).map(at => ({ at, state: {} })); },
+  timeline(ctx) { return [ctx.state.end, ctx.state.end + READY_FOR].filter(at => at > ctx.now).map(at => ({ at, state: {} })); },
   relevantNow(ctx) { return ctx.state.end + 300000 > ctx.now; },
   render(ctx) {
-    const f = ctx.family, s = ctx.state, tea = teaOf(s), on = s.end > ctx.now, ready = s.end > 0 && !on, xl = f === "extraLarge", n = TEAS.indexOf(tea), [a, b, c, d] = HUES[n].split(" ");
+    const f = ctx.family, s = ctx.state, tea = teaOf(s), on = s.end > ctx.now, ready = isReady(ctx, s), xl = f === "extraLarge", n = TEAS.indexOf(tea), [a, b, c, d] = HUES[n].split(" ");
     const GROUND = P(a, b), INK = P(b, "#F5F1EA"), TEA = P(c, d), CUP = P("#FFFFFF", "#56544E"), { t, second, pair, box, round, root, gray } = system({ ground: GROUND, well: P("#FFFFFF80", "#FFFFFF14"), ink: INK, gray: P(b + "B3", "#F5F1EAB3"), accent: TEA });
     const cup = (y, w, fill) => Path({ d: [["M", 0, y], ["C", .25, y - w, .5, y + w, .76, y], ["L", .76, .8], ["Q", .76, 1, .56, 1], ["L", .2, 1], ["Q", 0, 1, 0, .8], ["Z"]], fill }), line = (dd, lineWidth, stroke, opacity) => Path({ d: dd, stroke, lineWidth, lineCap: "round", opacity });
     const mug = (w, o) => ZStack({ width: w, height: w, label: ready ? "Mug of tea, ready" : on ? "Mug of tea, steeping" : "Empty mug", ...o }, line([.18, .38, .58].flatMap(x => [["M", x, .22], ["C", x - .1, .15, x + .1, .1, x, .04]]), w / 18, TEA, ready ? 1 : on ? .5 : .2),
@@ -59,13 +61,13 @@ widget = {
   extraWide: ctx => widget.render(ctx),
   lockScreen: {
     circular: ctx => { const s = ctx.state, tea = teaOf(s), on = s.end > ctx.now;
-      return on ? Progress({ timerInterval: [s.end - tea.min * 60000, s.end], style: "circular", label: tea.name + " tea" }) : VStack({ spacing: 0 }, Icon("coffee", { font: 20, style: "fill", label: "Tea" }), Text(s.end ? "Ready" : tea.min + "m", { font: 15, weight: "semibold", lineLimit: 1, minScale: 0.6 })); },
+      return on ? Progress({ timerInterval: [s.end - tea.min * 60000, s.end], style: "circular", label: tea.name + " tea" }) : VStack({ spacing: 0 }, Icon("coffee", { font: 20, style: "fill", label: "Tea" }), Text(isReady(ctx, s) ? "Ready" : tea.min + "m", { font: 15, weight: "semibold", lineLimit: 1, minScale: 0.6 })); },
     rectangular: ctx => { const s = ctx.state, tea = teaOf(s), on = s.end > ctx.now;
       return VStack({ align: "leading", spacing: 0, maxWidth: "infinity", frameAlign: "leading" }, Text(tea.name + " tea", { font: 15, weight: "semibold", lineLimit: 1 }),
-        on ? Text({ timerInterval: [s.end - tea.min * 60000, s.end], countsDown: true, font: 15, monospacedDigit: true, lineLimit: 1 }) : Text(s.end ? "Ready" : tea.min + " min at " + heat(ctx, tea), { font: 15, lineLimit: 1, minScale: 0.6 }),
+        on ? Text({ timerInterval: [s.end - tea.min * 60000, s.end], countsDown: true, font: 15, monospacedDigit: true, lineLimit: 1 }) : Text(isReady(ctx, s) ? "Ready" : tea.min + " min at " + heat(ctx, tea), { font: 15, lineLimit: 1, minScale: 0.6 }),
         on ? Progress({ timerInterval: [s.end - tea.min * 60000, s.end] }) : null); },
     inline: ctx => { const s = ctx.state, tea = teaOf(s), on = s.end > ctx.now;
-      return on ? HStack(Text(tea.name + " tea"), Text({ date: s.end, style: "timer" })) : Text(s.end ? tea.name + " tea is ready" : tea.name + " tea, " + tea.min + " min"); },
+      return on ? HStack(Text(tea.name + " tea"), Text({ date: s.end, style: "timer" })) : Text(isReady(ctx, s) ? tea.name + " tea is ready" : tea.name + " tea, " + tea.min + " min"); },
   },
   control: ctx => { const s = ctx.state, on = s.end > ctx.now; return { title: "Start or stop", value: on ? until(ctx, s.end) : teaOf(s).name + " tea", icon: "coffee", action: "toggle" }; },
 };

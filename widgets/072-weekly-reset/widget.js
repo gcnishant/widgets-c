@@ -46,7 +46,7 @@ const rows = (ctx, h, font, head, days) => List({ id: "items", spacing: 0 }, hea
     return Button({ action: "toggle", args: { name } }, HStack({ spacing: 12, height: h, maxWidth: "infinity" }, ring(on, font > 13 ? 20 : 17), t(name, font, on ? "regular" : "semibold", { color: on ? gray : ink, ...LEFT }),
       days ? t(on && day != null ? "Done " + sayDay(day, ctx.locale, { weekday: "short" }) : "To do", font, "regular", { color: gray, width: 84, textAlign: "trailing", frameAlign: "trailing" }) : null)); }));
 // The last 8 weeks: how many tasks were done each week.
-const weeks = (ctx, w) => { const w0 = start(ctx), list = Array.from({ length: 8 }, (_, k) => { const s = w0 - 7 * (7 - k); return { s, n: k === 7 ? done(ctx).length : ctx.state.history?.[s] ?? 0 }; }), cw = Math.floor((w - 24 - 7 * 10) / 8), h = 44;
+const weeks = (ctx, w) => { const w0 = start(ctx), list = Array.from({ length: 8 }, (_, k) => { const s = w0 - 7 * (7 - k); return { s, n: k === 7 ? done(ctx).length : ctx.state.week === s ? (ctx.state.done ?? []).filter(n => ITEMS.includes(n)).length : ctx.state.history?.[s] ?? 0 }; }), cw = Math.floor((w - 24 - 7 * 10) / 8), h = 44;
   return box({ width: w, spacing: 8, cornerRadius: "concentric" }, HStack({ maxWidth: "infinity" }, t("Last 8 weeks", 15, "semibold"), Spacer(), second("Weeks by their first day", 13)),
     ZStack({ label: "Tasks done in the last 8 weeks: " + list.map(x => x.n).join(", ") }, HStack({ spacing: 10, align: "bottom" }, list.map((x, k) => VStack({ spacing: 4, width: cw },
       ZStack({ align: "bottom", width: cw, height: h }, Capsule({ fill: x.n ? (k === 7 ? BLUE : { color: ink, opacity: 0.4 }) : { color: ink, opacity: 0.15 }, width: Math.min(cw, 12), height: Math.max(Math.min(cw, 12), x.n / ITEMS.length * h) })),
@@ -57,8 +57,8 @@ widget = {
   initialState: { week: null, done: [], when: {}, history: {} },
   refreshMinutes: 720,
   actions: {
-    toggle(ctx, a) { roll(ctx); if (!ITEMS.includes(a?.name)) return; const d = ctx.state.done; const w = { ...(ctx.state.when ?? {}) }; if (d.includes(a.name)) { ctx.state.done = d.filter(n => n !== a.name); delete w[a.name]; } else { ctx.state.done = [...d, a.name]; w[a.name] = dayOf(ctx.now, ctx.timeZone); } ctx.state.when = w; },
-    undo(ctx) { roll(ctx); const last = ctx.state.done.at(-1); ctx.state.done = ctx.state.done.slice(0, -1); if (last) { const w = { ...(ctx.state.when ?? {}) }; delete w[last]; ctx.state.when = w; } },
+    toggle(ctx, a) { roll(ctx); if (!ITEMS.includes(a?.name)) return; const d = ctx.state.done ?? []; const w = { ...(ctx.state.when ?? {}) }; if (d.includes(a.name)) { ctx.state.done = d.filter(n => n !== a.name); delete w[a.name]; } else { ctx.state.done = [...d, a.name]; w[a.name] = dayOf(ctx.now, ctx.timeZone); } ctx.state.when = w; },
+    undo(ctx) { roll(ctx); const d = ctx.state.done ?? [], last = d.at(-1); ctx.state.done = d.slice(0, -1); if (last) { const w = { ...(ctx.state.when ?? {}) }; delete w[last]; ctx.state.when = w; } },
   },
   timeline(ctx) { return midnights(ctx.now); },
   leftOut: { medium: ["undo"], large: ["undo"], extraLarge: ["undo"] },

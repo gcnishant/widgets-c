@@ -37,7 +37,8 @@ const { t, second, main, quiet, hero, box, root, ink } = system({ ground: P("#E6
 
 const today = ctx => dayOf(ctx.now, ctx.timeZone);
 const marked = (ctx, d) => !!ctx.state.days?.[d];
-const run = ctx => streak(d => marked(ctx, d), today(ctx));
+// Unmarked days read as "no mark" (undefined), so today still counts as open until it has passed.
+const run = ctx => streak(d => marked(ctx, d) || undefined, today(ctx));
 const best = ctx => { const keys = Object.keys(ctx.state.days ?? {}).map(Number); return keys.length ? bestStreak(d => marked(ctx, d), Math.min(...keys), today(ctx)) : 0; };
 const inMonth = (ctx, year, month) => Object.keys(ctx.state.days ?? {}).filter(k => { const p = partsOf(+k); return p.year === year && p.month === month; }).length;
 // The month as stamps: filled with a check for a marked day, a ring for today, faint for the days to come.

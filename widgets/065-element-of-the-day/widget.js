@@ -96,7 +96,7 @@ const LIST = [
   ["U", "Uranium", "ac", "s", "The fuel of most nuclear power plants. Named after Uranus."],
   ["Np", "Neptunium", "ac", "s", "Named after Neptune, the planet after Uranus."],
   ["Pu", "Plutonium", "ac", "s", "Its heat powers space probes like Voyager."],
-  ["Am", "Americium", "ac", "s", "Most home smoke detectors hold a tiny amount of it."],
+  ["Am", "Americium", "ac", "s", "Ionization smoke detectors hold a tiny amount of it."],
   ["Cm", "Curium", "ac", "s", "Named after Marie and Pierre Curie."],
   ["Bk", "Berkelium", "ac", "s", "Named after Berkeley, California, where it was first made."],
   ["Cf", "Californium", "ac", "s", "Named after the state of California."],
@@ -148,7 +148,6 @@ const NAVY = "#0F1B2D", INK = "#FFFFFF";
 const { t, second, main, round, box, root } = system({ ground: { light: "#0F1B2D", dark: "#0B1422" }, well: { light: "#1C2E4A", dark: "#16243B" }, ink: INK, gray: "#FFFFFFB8", accent: "#5EC8F2", muted: "#FFFFFF8C" });
 const FAMILY = { am: ["Alkali metal", "#FF9B8E"], ae: ["Alkaline earth metal", "#FFC58A"], tm: ["Transition metal", "#F4D35E"], pt: ["Post-transition metal", "#B8D98C"], md: ["Metalloid", "#8ED6B8"],
   n: ["Nonmetal", "#7FC8F8"], h: ["Halogen", "#A9B4FF"], ng: ["Noble gas", "#D8ADFF"], la: ["Lanthanide", "#FFA8D8"], ac: ["Actinide", "#FFB8A8"] };
-const STATE = { s: "Solid at room temperature", l: "Liquid at room temperature", g: "Gas at room temperature", "-": "State not known: only a few atoms made" };
 const STATE_SHORT = { s: "Solid", l: "Liquid", g: "Gas", "-": "Lab-made" };
 const STATE_AT = { s: "Solid at 20°C", l: "Liquid at 20°C", g: "Gas at 20°C", "-": "State not known" };
 
