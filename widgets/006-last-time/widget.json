@@ -1,3 +1,1 @@
 {"skill": "48b56b1a.273a7419", "harness": "1.1", "name": "Last Time", "prompt": "Show how many days ago I last did a few recurring things (haircut, water filter, bedsheets, car oil change), with a tap to reset each one, and turn an item amber when it is overdue.", "look": {"level": 3, "style": "Day count tiles", "idea": "How long since each chore, and which is overdue", "hero": "days since each thing, with a bar that fills over its cycle", "archetype": "tiles", "palette": "deep purple, pink accent, amber for overdue", "type": "rounded, counts 28 bold"}, "hosts": [], "location": false, "settings": [], "connector": null, "updates": [{"kind": "clock", "origin": "inferred", "every": 1440}]}
-
-[
