@@ -1,0 +1,31 @@
+{
+ "skill": "48b56b1a.6c469821",
+ "harness": "1.1",
+ "name": "Fast Timer",
+ "prompt": "A fasting timer: tap Start fast and it counts the time fasted live, with the time left to a 16-hour goal and a ring that fills. Tap End fast to stop, and it keeps the last few fasts. An undo for a mistaken tap. No diet or health advice, no calories, no weight.",
+ "look": {
+  "level": 3,
+  "style": "Night ring",
+  "idea": "How long I have fasted, and what is left",
+  "hero": "The live time fasted beside a ring that fills to 16 hours",
+  "archetype": "ring",
+  "palette": "deep purple night, white ink, soft pink ring",
+  "type": "rounded, time 28"
+ },
+ "hosts": [],
+ "location": false,
+ "settings": [],
+ "connector": null,
+ "updates": [
+  {
+   "kind": "clock",
+   "origin": "inferred",
+   "every": "second"
+  },
+  {
+   "kind": "clock",
+   "origin": "inferred",
+   "every": 30
+  }
+ ]
+}
