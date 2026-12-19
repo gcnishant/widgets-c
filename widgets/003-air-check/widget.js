@@ -1,0 +1,156 @@
+// Air Check: a calm green, amber or red signal for the air and the pollen in one city.
+// Data: Open-Meteo air quality (no key), from Copernicus CAMS forecasts. US AQI for the air everywhere; pollen only where the source covers it (Europe, in season).
+// Private-first: no phone location. Set CITY to your own city (name, latitude, longitude); only these coordinates go to Open-Meteo.
+const CITY = { name: "New York", lat: 40.71, lon: -74.01 };
+const FULL = { maxWidth: "infinity", maxHeight: "infinity" };
+const LEFT = { maxWidth: "infinity", frameAlign: "leading" };
+const DAY = 86400000;
+const dayAt = (year, month, day) => Date.UTC(year, month - 1, day) / DAY;
+const FORMATS = new Map(), formatOf = (locale, options) => { const key = locale + JSON.stringify(options); if (!FORMATS.has(key)) FORMATS.set(key, new Intl.DateTimeFormat(locale, options)); return FORMATS.get(key); };
+const dayOf = (when, zone) => {
+  if (typeof when === "string" && /^\d{4}-\d{2}-\d{2}([T ][\d:.]+)?$/.test(when)) return dayAt(+when.slice(0, 4), +when.slice(5, 7), +when.slice(8, 10));
+  if (typeof when === "number" && Math.abs(when) < 1e7) return when;
+  const date = new Date(typeof when === "number" && when >= 1e9 && when < 4e9 ? when * 1000 : when ?? NaN), p = {};
+  if (isNaN(date)) return NaN;
+  for (const { type, value } of formatOf("en-US", { timeZone: zone, year: "numeric", month: "numeric", day: "numeric" }).formatToParts(date)) p[type] = +value;
+  return dayAt(p.year, p.month, p.day);
+};
+const sayDay = (day, locale, options = { weekday: "short", month: "short", day: "numeric" }) => formatOf(locale, { ...options, timeZone: "UTC" }).format(new Date(day * DAY));
+
+const system = ({ ground = { light: "#FFFFFF", dark: "#1F1F1F" }, well = { light: "#F4F4F4", dark: "#2C2C2C" }, ink = { light: "#1A1A1A", dark: "#EFEFEF" }, gray = { light: "#1A1A1AB3", dark: "#EFEFEFB3" }, accent = ink, muted = { light: "#1A1A1A9E", dark: "#EFEFEF8C" } } = {}) => {
+  const t = (s, font, weight, o = {}) => Text(String(s), { font, weight, color: ink, lineLimit: 1, ...o });
+  return { ground, well, ink, gray, accent, muted, t, second: (s, font = 15, o = {}) => t(s, font, "regular", { color: gray, ...o }),
+    round: (icon, label, action, args, o) => Button({ action, args, hidden: o?.hidden }, Icon(icon, { label, font: 17, color: gray, width: 32, height: 32, ...o, hidden: undefined })),
+    root: { containerBackground: { linear: [ground, ground] }, tint: accent, color: ink, lineGap: 3, padding: 4, design: "rounded", ...FULL } }; };
+
+const P = (light, dark) => ({ light, dark });
+// 0 green, 1 amber, 2 red, 3 no data. Each look: ground, ink, the signal's color and its pale halo.
+const LOOKS = [
+  { ground: P("#DDF1E4", "#0F2419"), ink: P("#12301F", "#E3F3EA"), dot: P("#2FB36B", "#3DD68C"), halo: P("#2FB36B40", "#3DD68C40") },
+  { ground: P("#FBEBC6", "#2A1F0B"), ink: P("#3A2A06", "#F8EEDB"), dot: P("#F0AE2E", "#F2B33D"), halo: P("#F0AE2E4D", "#F2B33D40") },
+  { ground: P("#F7DAD3", "#2C1210"), ink: P("#3D1410", "#F9E6E3"), dot: P("#EC5F52", "#FF6B5E"), halo: P("#EC5F5240", "#FF6B5E40") },
+  { ground: P("#E6ECF0", "#161C21"), ink: P("#1C2630", "#E8EDF1"), dot: P("#AAB4BE", "#8B96A1"), halo: P("#AAB4BE40", "#8B96A140") },
+];
+const alpha = (c, a) => P(c.light + a, c.dark + a);
+const airLevel = v => (v == null ? 3 : v <= 50 ? 0 : v <= 100 ? 1 : 2);
+const AIR_WORD = ["Clean air", "Fair air", "Poor air", "No reading"];
+const airLine = v => (v == null ? "Waiting for data" : v <= 50 ? "Fine for everyone" : v <= 100 ? "Fine for most" : v <= 150 ? "Go easy if sensitive" : v <= 200 ? "Cut time outside" : "Stay in if you can");
+// Pollen grains per m³: [key, name, medium from, high from]. Rough bands for each kind.
+const POLLEN = [["grass", "Grass", 20, 50], ["birch", "Birch", 15, 90], ["alder", "Alder", 15, 90], ["olive", "Olive", 15, 90], ["mugwort", "Mugwort", 10, 50], ["ragweed", "Ragweed", 10, 50]];
+const LEVEL = ["Low", "Medium", "High", "No data"];
+// Pollutants in µg/m³: [key, name, fair from, poor from]. Rough bands.
+const GASES = [["pm", "Fine dust", 12.1, 35.5], ["pm10", "Coarse dust", 55, 155], ["o3", "Ozone", 100, 160], ["no2", "Nitrogen dioxide", 40, 90]];
+const pollenOf = p => {   // { level, top, kinds: [{name, level}] } or null where the source has no pollen
+  if (!p) return null;
+  const kinds = POLLEN.filter(([k]) => p[k] != null).map(([k, name, mid, high]) => ({ name, v: p[k], level: p[k] >= high ? 2 : p[k] >= mid ? 1 : 0, r: p[k] / high }));
+  if (!kinds.length) return null;
+  kinds.sort((a, b) => b.level - a.level || b.r - a.r);
+  return { level: kinds[0].level, top: kinds[0].name, kinds };
+};
+const pollenLine = pl => (!pl ? "Not covered here" : pl.level === 0 ? "All kinds low" : pl.top + " is " + LEVEL[pl.level].toLowerCase());
+
+widget = {
+  layout: 2,
+  initialState: { a: null },
+  refreshMinutes: 30,
+  async load(ctx) {
+    const r = await fetch("https://air-quality-api.open-meteo.com/v1/air-quality?latitude=" + CITY.lat.toFixed(2) + "&longitude=" + CITY.lon.toFixed(2)
+      + "&current=us_aqi,pm2_5,pm10,ozone,nitrogen_dioxide,alder_pollen,birch_pollen,grass_pollen,mugwort_pollen,olive_pollen,ragweed_pollen&hourly=us_aqi&forecast_days=4&timezone=auto&timeformat=unixtime");
+    if (!r.ok) throw new Error("HTTP " + r.status + " for air quality: " + (await r.text()).slice(0, 200));
+    const d = await r.json(), c = d.current;
+    if (!c || c.us_aqi == null) throw new Error("No air reading in the reply");
+    const pollen = {}; for (const [k] of POLLEN) pollen[k] = c[k + "_pollen"] ?? null;
+    const times = d.hourly?.time ?? [], vals = d.hourly?.us_aqi ?? [];
+    ctx.state.a = { zone: d.timezone || ctx.timeZone, at: (c.time ?? 0) * 1000, aqi: c.us_aqi, pollen,
+      gas: { pm: c.pm2_5 ?? null, pm10: c.pm10 ?? null, o3: c.ozone ?? null, no2: c.nitrogen_dioxide ?? null },
+      hours: times.map((t, i) => [t * 1000, vals[i]]).filter(h => h[1] != null) };
+  },
+  actions: { async refresh(ctx) { await widget.load(ctx); } },
+  leftOut: { small: ["refresh"] },
+  timeline(ctx) { const next = Math.ceil((ctx.now + 1000) / 3600000) * 3600000; return Array.from({ length: 6 }, (_, i) => ({ at: next + i * 3600000, state: {} })); },
+  extraWide: ctx => widget.render(ctx),
+  lockScreen: {
+    circular: ctx => { const lv = airLevel(nowAqi(ctx)); return VStack({ spacing: 0 }, Icon("wind", { font: 20, label: "Air" }), Text(lv === 0 ? "Good" : lv === 1 ? "Fair" : lv === 2 ? "Poor" : "Air", { font: 15, weight: "semibold", lineLimit: 1, minScale: 0.6 })); },
+    rectangular: ctx => { const lv = airLevel(nowAqi(ctx)), pl = pollenOf(ctx.state.a?.pollen); return VStack({ align: "leading", spacing: 0, maxWidth: "infinity", frameAlign: "leading" },
+      Text("Air Check", { font: 15, weight: "semibold", lineLimit: 1 }), Text(AIR_WORD[lv], { font: 15, lineLimit: 1, minScale: 0.6 }),
+      Text(!ctx.state.a ? "Checking soon" : pl ? "Pollen " + LEVEL[pl.level].toLowerCase() : "No pollen data", { font: 15, lineLimit: 1, minScale: 0.6, color: "secondary" })); },
+    inline: ctx => { const v = nowAqi(ctx), pl = pollenOf(ctx.state.a?.pollen); return Text(v == null ? "Air: checking" : "Air " + ["clean", "fair", "poor"][airLevel(v)] + (pl ? " · Pollen " + LEVEL[pl.level].toLowerCase() : ""), { lineLimit: 1 }); },
+  },
+  render(ctx) {
+    const f = ctx.family, a = ctx.state.a, W = ctx.width, H = ctx.height, v = nowAqi(ctx), al = a ? airLevel(v) : 3, pl = a ? pollenOf(a.pollen) : null, plv = pl ? pl.level : 3;
+    const L = LOOKS[al], { t, second, round, root, gray, muted } = system({ ground: L.ground, ink: L.ink, gray: alpha(L.ink, "B3"), muted: alpha(L.ink, "9E"), accent: L.dot, well: L.halo });
+    // The motif: a signal lamp, a deep dot in a pale halo, with the air's or the pollen's mark.
+    const lamp = (lv, d, air) => ZStack({ width: d, height: d, label: air ? (lv === 0 ? "Air clean" : lv === 1 ? "Air fair" : lv === 2 ? "Air poor" : "Air, no reading") : (lv === 0 ? "Pollen low" : lv === 1 ? "Pollen medium" : lv === 2 ? "Pollen high" : "No pollen data") },
+      Circle({ fill: LOOKS[lv].halo }), Circle({ fill: LOOKS[lv].dot, width: Math.round(d * 0.72), height: Math.round(d * 0.72) }),
+      Icon(air ? "wind" : "leaf", { font: d >= 44 ? 28 : 17, style: "fill", color: "#1A1A1A" }));
+    let airWord = a ? AIR_WORD[al] : "Checking", airSub = a ? airLine(v) : ctx.loadError ? "No reading yet" : "Getting the reading";
+    const place = CITY.name;
+    const credit = second("Air data by Open-Meteo, Copernicus CAMS", 13, { color: muted, height: 16, ...LEFT });
+    const again = round("arrow-clockwise", "Refresh", "refresh", {}, { frameAlign: "topTrailing" });
+    const left = 168;
+    // Air leads at the left, pollen stands beside it at the right.
+    const airBlock = d => VStack({ align: "leading", spacing: 4, width: left, maxHeight: "infinity", frameAlign: "topLeading" }, lamp(al, d, true), Spacer({ minLength: 4 }),
+      t(airWord, 28, "bold", { accentable: true, minScale: 0.8 }), second(airSub, 15, { minScale: 0.9 }));
+    const pollenBlock = btn => VStack({ align: "leading", spacing: 4, maxWidth: "infinity", maxHeight: "infinity", frameAlign: "topLeading" },
+      btn ? HStack({ height: 32, ...LEFT }, Spacer({ minLength: 0 }), again) : null, Spacer({ minLength: 4 }),
+      HStack({ spacing: 8, margin: { bottom: 4 } }, lamp(plv, 32, false), VStack({ align: "leading", spacing: 0 }, second("Pollen", 13), t(a ? LEVEL[plv] : "Soon", 15, "bold"))),
+      second(a ? pollenLine(pl) : "Waiting for data", 13, { lineLimit: 2 }));
+    const top = (h, btn = true) => ZStack({ align: "topTrailing", height: h, ...LEFT }, HStack({ align: "top", spacing: 12, ...FULL }, airBlock(h > 110 ? 44 : 40), pollenBlock(false)), btn ? again : null);
+
+    if (f === "small") return VStack({ ...root, align: "leading", spacing: 4 },
+      lamp(al, 48, true), Spacer({ minLength: 0 }),
+      t(airWord, 17, "bold", { accentable: true, minScale: 0.8 }),
+      HStack({ spacing: 6, ...LEFT }, Circle({ fill: LOOKS[plv].dot, width: 9, height: 9 }), second(!a ? "Pollen soon" : pl ? "Pollen " + LEVEL[plv].toLowerCase() : "No pollen data", 15, { minScale: 0.85 })),
+      second(place, 15, { color: muted }));
+
+    if (f === "medium") return VStack({ ...root, align: "leading" }, top(122));
+
+    // Large and up: the next 12 hours as bars, then the details by kind.
+    const zone = a?.zone ?? ctx.timeZone, is12 = ctx.units.hours === 12;
+    const hour = ms => formatOf(is12 ? ctx.locale : "en-GB", { ...(is12 ? { hour: "numeric", hour12: true } : { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }), timeZone: zone }).format(new Date(ms)).replace(" ", "");
+    const next = a ? a.hours.filter(h => h[0] > ctx.now - 3600000).slice(0, 12) : [];
+    const worst = next.reduce((m, h) => (h[1] > m[1] ? h : m), [0, -1]);
+    const xl = f === "extraLarge", barH = xl ? 56 : 36;
+    const chart = VStack({ align: "leading", spacing: 6, ...LEFT },
+      HStack(second("Next 12 hours", 13), Spacer({ minLength: 4 }), second(!next.length ? "No forecast yet" : airLevel(worst[1]) <= al ? "No worse ahead" : AIR_WORD[airLevel(worst[1])] + " at " + hour(worst[0]), 13, { fixedSize: true })),
+      next.length ? Chart({ type: "bar", data: next.map((h, i) => ({ x: "h" + i, y: Math.max(h[1], 4), color: LOOKS[airLevel(h[1])].dot })), xAxis: false, yAxis: false, domain: [0, Math.max(100, worst[1])], barRadius: "capsule", barWidth: 0.6, height: barH, maxWidth: "infinity", label: "Air for the next 12 hours" })
+        : Capsule({ fill: alpha(L.ink, "26"), height: 8, maxWidth: "infinity", margin: { vertical: (barH - 8) / 2 } }));
+    const chartH = 16 + 6 + barH;
+
+    const rows = !a ? [] : [{ name: "Air index", level: al, value: Math.round(v) + " US AQI" },
+      ...GASES.filter(([k]) => a.gas[k] != null).map(([k, name, fair, poor]) => ({ name, level: a.gas[k] >= poor ? 2 : a.gas[k] >= fair ? 1 : 0, value: Math.round(a.gas[k]) + " µg/m³" })),
+      ...(pl ? pl.kinds.map(k => ({ name: k.name + " pollen", level: k.level, value: LEVEL[k.level] })) : [])]   // no pollen: the top block already says so
+      .map((r, i) => ({ ...r, i })).sort((x, y) => (x.level === 3) - (y.level === 3) || y.level - x.level || x.i - y.i);
+    const list = (listH, head) => {
+      if (!a) return VStack({ ...FULL, spacing: 6 }, Icon("wind", { font: 28, style: "duotone", color: gray, fill: L.halo }), second(ctx.loadError ? "No reading yet" : "Details come soon", 15));
+      const n = rows.length, k = n * 32 <= listH ? n : Math.max(1, Math.floor((listH - 24) / 32)), rowH = Math.min(52, Math.floor((k === n ? listH : listH - 24) / k));
+      return List({ id: "details", spacing: 0 }, head ?? null, rows.map(r => HStack({ spacing: 10, height: rowH, maxWidth: "infinity" },
+        Circle({ fill: LOOKS[r.level].dot, width: 10, height: 10, label: r.level === 0 ? "Good" : r.level === 1 ? "Fair" : r.level === 2 ? "Poor" : "No data" }),
+        t(r.name, 15, "semibold", { maxWidth: "infinity", frameAlign: "leading" }), second(r.value, 15, { fixedSize: true }))));
+    };
+    const room = H - 40, topH = 104;
+
+    if (f === "extraWide") {
+      const col = (W - 40 - 32) / 2;
+      return HStack({ ...root, align: "top", spacing: 32 }, VStack({ width: col, maxHeight: "infinity", spacing: 16 }, top(topH, false), Spacer({ minLength: 0 }), chart, credit),
+        ZStack({ align: "topTrailing", width: col, maxHeight: "infinity" }, list(room - 32, Header({ height: 32, padding: { trailing: 32 } }, Text("Details", { font: 17, weight: "semibold", lineLimit: 1, minScale: 0.8, maxWidth: "infinity", frameAlign: "leading" }))), again));
+    }
+    if (xl) {
+      const days = !a ? [1, 2, 3].map(k => ({ dd: dayOf(ctx.now, zone) + k, max: null })) : [1, 2, 3].map(k => { const dd = dayOf(ctx.now, zone) + k, hs = a.hours.filter(h => dayOf(h[0], zone) === dd).map(h => h[1]); return { dd, max: hs.length ? Math.max(...hs) : null }; });
+      const tiles = HStack({ spacing: 8, height: 62, ...LEFT }, days.map(d => VStack({ align: "leading", spacing: 4, padding: 12, background: L.halo, cornerRadius: 16, maxWidth: "infinity", height: 62 },
+        second(sayDay(d.dd, ctx.locale, { weekday: "short" }), 13), HStack({ spacing: 6 }, Circle({ fill: LOOKS[airLevel(d.max)].dot, width: 9, height: 9 }), t(d.max == null ? "Soon" : d.max <= 50 ? "Clean" : d.max <= 100 ? "Fair" : "Poor", 15, "semibold")))));
+      const daysH = 16 + 6 + 62;
+      return VStack({ ...root, align: "leading", spacing: 16 }, top(topH), chart, VStack({ align: "leading", spacing: 6, height: daysH, ...LEFT }, second("Days ahead, worst hour", 13), tiles), list(room - topH - chartH - daysH - 48 - 32), credit);
+    }
+    // Large: no room for the bars beside 6 rows, so the forecast says its word in the air's line.
+    if (next.length && airLevel(worst[1]) > al) airSub = AIR_WORD[airLevel(worst[1])] + " at " + hour(worst[0]);
+    return VStack({ ...root, align: "leading", spacing: 16 }, top(topH), list(room - topH - 16 - 32), credit);
+  },
+};
+
+// The reading for the hour that has begun stands for "now" between loads.
+function nowAqi(ctx) {
+  const a = ctx.state.a; if (!a) return null;
+  const h = a.hours.filter(x => x[0] <= ctx.now).pop();
+  return h && ctx.now - h[0] < 3600000 && ctx.now - a.at >= 3600000 ? h[1] : a.aqi;
+}

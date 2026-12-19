@@ -9,14 +9,20 @@ Each widget is a small piece of code that runs inside the Claude app on iPhone o
 | # | Widget | What it solves | Screenshot |
 |---|--------|----------------|------------|
 | 001 | [Coding Streak](widgets/001-coding-streak/) | Shows how many days in a row you've coded, read from your public GitHub contribution calendar, with a commit-style grid of past weeks. | _coming soon_ |
+| 002 | [Umbrella Today](widgets/002-umbrella-today/) | A plain yes or no on whether you need an umbrella today in your city, with the hour rain or snow starts. | _coming soon_ |
+| 003 | [Air Check](widgets/003-air-check/) | A calm green, amber or red signal for the air and the pollen in your city, in words first. | _coming soon_ |
 
 ## How to get one
 
 1. Open the widget's folder and copy the request in its README.
-2. Paste it into Claude in the Claude app, along with the widget's code, and fill in anything personal it asks for (like your username).
+2. Paste it into Claude in the Claude app, along with the widget's code, and fill in anything it asks for (like your username or your city).
 3. Add the widget to your Home Screen.
 
 The full steps are in [docs/install.md](docs/install.md). Every outside service a widget talks to is listed, with its terms, in [docs/data-sources.md](docs/data-sources.md).
+
+## Private first
+
+These widgets ask for as little as they can. None of them signs in or holds a key. Widgets that need a place use a city you set in the code, not your phone's location, so only that city's coordinates ever leave your phone.
 
 ## Repo layout
 
