@@ -11,10 +11,10 @@ Each widget is a small piece of code that runs inside the Claude app on iPhone o
 | 001 | [Coding Streak](widgets/001-coding-streak/) | Shows how many days in a row you've coded, read from your public GitHub contribution calendar, with a commit-style grid of past weeks. | _coming soon_ |
 | 002 | [Umbrella Today](widgets/002-umbrella-today/) | A plain yes or no on whether you need an umbrella today in your city, with the hour rain or snow starts. | _coming soon_ |
 | 003 | [Air Check](widgets/003-air-check/) | A calm green, amber or red signal for the air and the pollen in your city, in words first. | _coming soon_ |
+| 004 | [Parking Meter](widgets/004-parking-meter/) | Tap Parked to save the time and your spot, then watch a live countdown to the meter limit. | _coming soon_ |
 | 005 | [Running Low](widgets/005-running-low/) | Tap a kitchen staple when it runs low, and the widget keeps your buy list. | _coming soon_ |
 | 006 | [Last Time](widgets/006-last-time/) | How many days since you last did a few recurring things, with an amber warning when one is overdue. | _coming soon_ |
 | 007 | [Bit Flip](widgets/007-bit-flip/) | A binary puzzle: flip switches to make the target number, with harder rounds as you go. | _coming soon_ |
-| 004 | [Parking Meter](widgets/004-parking-meter/) | Tap Parked to save the time and your spot, then watch a live countdown to the meter limit. | _coming soon_ |
 
 ## How to get one
 
