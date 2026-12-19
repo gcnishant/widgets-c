@@ -1,0 +1,31 @@
+{
+ "skill": "48b56b1a.e820a75a",
+ "harness": "1.1",
+ "name": "Focus Sessions",
+ "prompt": "A focus sessions widget: start a 25-minute block and count today's sessions. Private-first: no location, no outside service, nothing sent anywhere.",
+ "look": {
+  "level": 3,
+  "style": "Closing ring",
+  "idea": "Time left in this focus block, and sessions today",
+  "hero": "the live countdown beside a ring that closes over 25 minutes, today's sessions as dots",
+  "archetype": "ring",
+  "palette": "light blue ground, deep blue ring and dots",
+  "type": "rounded, time 34"
+ },
+ "hosts": [],
+ "location": false,
+ "settings": [],
+ "connector": null,
+ "updates": [
+  {
+   "kind": "clock",
+   "origin": "inferred",
+   "every": "second"
+  },
+  {
+   "kind": "clock",
+   "origin": "inferred",
+   "every": 1440
+  }
+ ]
+}

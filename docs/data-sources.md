@@ -39,3 +39,16 @@ Every outside source a widget reads, what its terms are, and why it was picked. 
 - **How often:** never by itself. The link opens only when you tap your saved spot, and then Apple Maps shows it.
 - **What it is:** Apple's documented [Maps URL](https://developer.apple.com/documentation/mapkit/unified-map-urls) for opening a place in the Maps app. Nothing is fetched, and it needs no key.
 - **Privacy:** the widget reads your location once, when you tap Parked, and keeps it on your phone. It doesn't look up a street name, so no service sees the spot until you tap it to open Maps.
+
+## Worked out on the phone
+
+- **Used by:** [012 Daylight](../widgets/012-daylight/) and [013 Moon Phase](../widgets/013-moon-phase/).
+- **What it is:** astronomy formulas kept in the widget's code. Nothing is fetched and no location is read.
+- **Daylight:** the standard sunrise equation for the city set in `CITY` (New York by default), right to about a minute. The solstice dates add the slow shift of the equinoxes since the year 2000.
+- **Moon Phase:** the moon phase formulas in Jean Meeus, *Astronomical Algorithms*, chapter 49, right to a few minutes.
+
+## Bills and big days you tell Claude
+
+- **Used by:** [014 Bills Due](../widgets/014-bills-due/) and [017 Big Day Countdown](../widgets/017-big-day-countdown/).
+- **What it is:** your own bills or dates. Claude puts them in the widget's `data.json` when you tell it in the chat.
+- **Privacy:** these widgets make no web requests. The `data.json` in this repo is empty, and a filled copy should never be committed.

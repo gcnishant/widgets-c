@@ -18,6 +18,16 @@ Each widget is a small piece of code that runs inside the Claude app on iPhone o
 | 008 | [Tiny Pet](widgets/008-tiny-pet/) | A small creature you feed and play with by tapping, and it gets grumpy if you forget it. | _coming soon_ |
 | 009 | [Team Clocks](widgets/009-team-clocks/) | The time in a few cities, who is at work now, and the next overlap in working hours, in your own time. | _coming soon_ |
 | 010 | [Did I Take It](widgets/010-did-i-take-it/) | One tap logs today's daily pill, with Taken or Not yet at a glance and a week of history. | _coming soon_ |
+| 011 | [Water Count](widgets/011-water-count/) | Tap once per glass of water and see today against a goal of 8 on a shelf of glasses, fresh each midnight. | _coming soon_ |
+| 012 | [Daylight](widgets/012-daylight/) | Sunrise, sunset and day length for a set city, worked out on the phone, with the sun on its arc. | _coming soon_ |
+| 013 | [Moon Phase](widgets/013-moon-phase/) | Tonight's moon, how much is lit and the days to the next full moon, with no web requests. | _coming soon_ |
+| 014 | [Bills Due](widgets/014-bills-due/) | Your next bills and their days left, from what you tell Claude, with a Paid mark that pays nothing. | _coming soon_ |
+| 015 | [Plant Care](widgets/015-plant-care/) | Days since each plant was watered, turning amber when one is due. | _coming soon_ |
+| 016 | [Habit Week](widgets/016-habit-week/) | A 7-day punch card for up to three habits: tap a day to mark it. | _coming soon_ |
+| 017 | [Big Day Countdown](widgets/017-big-day-countdown/) | Days until a birthday, trip or deadline that you set in the chat. | _coming soon_ |
+| 018 | [Mood Check](widgets/018-mood-check/) | Tap a face once a day and see your week, kept on your phone. | _coming soon_ |
+| 019 | [Packing List](widgets/019-packing-list/) | Tick things off before a trip, then start a new list. | _coming soon_ |
+| 020 | [Focus Sessions](widgets/020-focus-sessions/) | Start a 25-minute focus block with a live countdown and count today's sessions. | _coming soon_ |
 
 ## How to get one
 

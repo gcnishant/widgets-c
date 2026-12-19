@@ -1,0 +1,40 @@
+# 014 Bills Due
+
+Your next bills and the days left for each, from what you tell Claude in the chat. The bill that needs you first leads, with a date stamp on every row.
+
+- **Small:** the next bill, its days left, a Paid button and Undo. Turn the pages for the rest.
+- **Medium:** the bills as a list with a date stamp, days left, amount and a Paid button on each.
+- **Large:** adds the next bill as a large count of days at the top.
+- **Extra large and iPad:** adds the next 30 days as a line with a dot on each due day.
+- **Lock Screen:** the next bill and when it's due.
+
+Paid is a mark on the widget only. It pays nothing. A bill that repeats each week, month or year moves on to its next date when you mark it paid. Undo takes back the last mark.
+
+## Get it
+
+Paste this into Claude in the Claude app, followed by the contents of [widget.js](widget.js):
+
+> Make me a Home Screen widget from the Bills Due code below. Keep the code as it is. My bills are: ______ (name, due date, how often it repeats, and the amount if you want it shown).
+
+Then follow [docs/install.md](../../docs/install.md) to add it to your Home Screen.
+
+## Permissions
+
+- **Websites:** none. The widget makes no web requests.
+- **Location:** not used.
+- **Accounts or keys:** none.
+
+## Privacy
+
+The widget makes no web requests and links to no bank. Your bills live in the widget's `data.json`, which Claude fills when you tell it in the chat. The `data.json` in this repo is empty, and a filled copy should never be committed. Amounts are hidden on a locked iPhone if you turn off Lock Screen Widgets in Settings.
+
+## Data source
+
+What you tell Claude in the chat, kept in `data.json`. No outside service.
+
+## Files
+
+- `widget.js`: the widget's code.
+- `widget.json`: the widget's name, look and settings.
+- `data.json`: empty. Claude fills your copy from the chat.
+- `screenshots/`: none yet.
