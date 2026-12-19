@@ -641,8 +641,10 @@ def check_structure(root, cfg, report, require_tools):
     if nums:
         missing = sorted(set(range(1, nums[-1] + 1)) - set(nums))
         if missing:
-            report.add("structure", "widgets", None,
-                       "widget numbers skip " + ", ".join(f"{x:03d}" for x in missing) + "; numbers should run 001, 002, ... with no gaps")
+            # Batches are built side by side, so a later batch can open before an earlier one merges.
+            # A gap is fine for now; repeats and order are still errors.
+            report.note("widget numbers skip " + ", ".join(f"{x:03d}" for x in missing) +
+                        " (fine while another batch is still open)")
     # gallery
     rows = gallery_rows(root, report)
     if rows is None:
