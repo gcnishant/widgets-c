@@ -63,6 +63,16 @@ Every outside source a widget reads, what its terms are, and why it was picked. 
 - **What it is:** text kept inside the widget's code. Nothing is fetched.
 - **Where it comes from:** the prompts are written for this repo, and the riddles are traditional folk riddles or written for this repo, all shared under its [MIT license](../LICENSE). The quotes are public domain: authors who died before 1950, from works first published before 1929, with old public-domain translations (Long, Legge, Gummere, Jowett, Ross). Each quote names its author and work. The capitals are public facts, checked as of December 2026, for the 193 member states of the United Nations, with split or disputed capitals described in neutral words.
 
+## Built-in lists in 053 to 062
+
+- **Used by:** [055 Chess Puzzle](../widgets/055-chess-puzzle/) (110 positions), [056 Anagram](../widgets/056-anagram/) (113 words), [057 Stretch of the Day](../widgets/057-stretch-of-the-day/) (42 stretches) and [062 Shortcut of the Day](../widgets/062-shortcut-of-the-day/) (88 shortcuts).
+- **What it is:** text kept inside the widget's code. Nothing is fetched.
+- **Chess positions:** made for this repo and checked move by move with the [python-chess](https://python-chess.readthedocs.io/) library. Each mate in 1 has exactly one mating move. Each mate in 2 has exactly one first move that forces mate on the next move whatever Black plays, and no mate in 1.
+- **Anagram words:** everyday English words picked for this repo. Each was checked against two large public word lists so that its letters spell no other word there, and each day's first scramble spells no word.
+- **Stretches:** common, gentle stretches described in words written for this repo. They are not medical advice.
+- **Shortcuts:** taken from Apple's own lists, [Mac keyboard shortcuts](https://support.apple.com/en-us/102650) and [Learn iPad keyboard shortcuts](https://support.apple.com/en-us/102393), checked in December 2026, with what each does put in our own short words.
+- **License:** all shared under this repo's [MIT license](../LICENSE).
+
 ## What you tell Claude
 
 - **Used by:** [014 Bills Due](../widgets/014-bills-due/), [017 Big Day Countdown](../widgets/017-big-day-countdown/), [024 Sober Days](../widgets/024-sober-days/), [025 Cycle Day](../widgets/025-cycle-day/), [028 Safe to Spend](../widgets/028-safe-to-spend/), [029 Card of the Day](../widgets/029-card-of-the-day/), [047 Birthday List](../widgets/047-birthday-list/), [048 Library Due](../widgets/048-library-due/), [049 Leftovers](../widgets/049-leftovers/) and [052 Keep in Touch](../widgets/052-keep-in-touch/).
