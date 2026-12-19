@@ -42,9 +42,10 @@ Every outside source a widget reads, what its terms are, and why it was picked. 
 
 ## Built-in text
 
-- **Used by:** [021 Daily Affirmation](../widgets/021-daily-affirmation/) (64 lines) and [023 Word of the Day](../widgets/023-word-of-the-day/) (139 words with definitions and example sentences).
+- **Used by:** [021 Daily Affirmation](../widgets/021-daily-affirmation/) (64 lines), [023 Word of the Day](../widgets/023-word-of-the-day/) (139 words with definitions and example sentences), [044 Kitchen Converter](../widgets/044-kitchen-converter/) (grams per cup for 11 ingredients) and [051 Phrase of the Day](../widgets/051-phrase-of-the-day/) (102 Spanish phrases with their meanings).
 - **What it is:** short text kept inside the widget's code. Nothing is fetched.
 - **Where it comes from:** written for this repo, in plain words, and shared under its [MIT license](../LICENSE). The definitions are not copied from any dictionary, and no line quotes a book, song or person.
+- **Kitchen Converter:** the grams per cup are typical published kitchen values for a US cup (about 237 ml), rounded. A real cup can weigh a little more or less depending on how it is filled.
 
 ## Public-domain scripture translations
 
@@ -64,7 +65,7 @@ Every outside source a widget reads, what its terms are, and why it was picked. 
 
 ## What you tell Claude
 
-- **Used by:** [014 Bills Due](../widgets/014-bills-due/), [017 Big Day Countdown](../widgets/017-big-day-countdown/), [024 Sober Days](../widgets/024-sober-days/), [025 Cycle Day](../widgets/025-cycle-day/), [028 Safe to Spend](../widgets/028-safe-to-spend/) and [029 Card of the Day](../widgets/029-card-of-the-day/).
+- **Used by:** [014 Bills Due](../widgets/014-bills-due/), [017 Big Day Countdown](../widgets/017-big-day-countdown/), [024 Sober Days](../widgets/024-sober-days/), [025 Cycle Day](../widgets/025-cycle-day/), [028 Safe to Spend](../widgets/028-safe-to-spend/), [029 Card of the Day](../widgets/029-card-of-the-day/), [047 Birthday List](../widgets/047-birthday-list/), [048 Library Due](../widgets/048-library-due/), [049 Leftovers](../widgets/049-leftovers/) and [052 Keep in Touch](../widgets/052-keep-in-touch/).
 - **What it is:** your own details, like a start date, a budget or your flashcards. Claude puts them in the widget's `data.json` when you tell it in the chat.
 - **Privacy:** these widgets make no web requests. The `data.json` in this repo is empty, and a filled copy should never be committed.
 
