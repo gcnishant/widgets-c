@@ -1,10 +1,11 @@
 // Air Check: a calm green, amber or red signal for the air and the pollen in one city.
 // Data: Open-Meteo air quality (no key), from Copernicus CAMS forecasts. US AQI for the air everywhere; pollen only where the source covers it (Europe, in season).
-// Private-first: no phone location. Set CITY to your own city (name, latitude, longitude); only these coordinates go to Open-Meteo.
-const CITY = { name: "New York", lat: 40.71, lon: -74.01 };
+// Private-first: no phone location. Set CITY to your own city (name, latitude, longitude, and an optional short name for the smallest sizes); only these coordinates go to Open-Meteo.
+const CITY = { name: "New York", short: "NYC", lat: 40.71, lon: -74.01 };
 const FULL = { maxWidth: "infinity", maxHeight: "infinity" };
 const LEFT = { maxWidth: "infinity", frameAlign: "leading" };
 const DAY = 86400000;
+const SHORT = CITY.short || CITY.name;
 const dayAt = (year, month, day) => Date.UTC(year, month - 1, day) / DAY;
 const FORMATS = new Map(), formatOf = (locale, options) => { const key = locale + JSON.stringify(options); if (!FORMATS.has(key)) FORMATS.set(key, new Intl.DateTimeFormat(locale, options)); return FORMATS.get(key); };
 const dayOf = (when, zone) => {
@@ -72,7 +73,7 @@ widget = {
   lockScreen: {
     circular: ctx => { const lv = airLevel(nowAqi(ctx)); return VStack({ spacing: 0 }, Icon("wind", { font: 20, label: "Air" }), Text(lv === 0 ? "Good" : lv === 1 ? "Fair" : lv === 2 ? "Poor" : "Air", { font: 15, weight: "semibold", lineLimit: 1, minScale: 0.6 })); },
     rectangular: ctx => { const lv = airLevel(nowAqi(ctx)), pl = pollenOf(ctx.state.a?.pollen); return VStack({ align: "leading", spacing: 0, maxWidth: "infinity", frameAlign: "leading" },
-      Text("Air Check", { font: 15, weight: "semibold", lineLimit: 1 }), Text(AIR_WORD[lv], { font: 15, lineLimit: 1, minScale: 0.6 }),
+      Text("Air · " + SHORT, { font: 15, weight: "semibold", lineLimit: 1, minScale: 0.8 }), Text(AIR_WORD[lv], { font: 15, lineLimit: 1, minScale: 0.6 }),
       Text(!ctx.state.a ? "Checking soon" : pl ? "Pollen " + LEVEL[pl.level].toLowerCase() : "No pollen data", { font: 15, lineLimit: 1, minScale: 0.6, color: "secondary" })); },
     inline: ctx => { const v = nowAqi(ctx), pl = pollenOf(ctx.state.a?.pollen); return Text(v == null ? "Air: checking" : "Air " + ["clean", "fair", "poor"][airLevel(v)] + (pl ? " · Pollen " + LEVEL[pl.level].toLowerCase() : ""), { lineLimit: 1 }); },
   },
@@ -92,7 +93,7 @@ widget = {
     const airBlock = d => VStack({ align: "leading", spacing: 4, width: left, maxHeight: "infinity", frameAlign: "topLeading" }, lamp(al, d, true), Spacer({ minLength: 4 }),
       t(airWord, 28, "bold", { accentable: true, minScale: 0.8 }), second(airSub, 15, { minScale: 0.9 }));
     const pollenBlock = btn => VStack({ align: "leading", spacing: 4, maxWidth: "infinity", maxHeight: "infinity", frameAlign: "topLeading" },
-      btn ? HStack({ height: 32, ...LEFT }, Spacer({ minLength: 0 }), again) : null, Spacer({ minLength: 4 }),
+      btn ? HStack({ height: 32, ...LEFT }, Spacer({ minLength: 0 }), again) : second(place, 13, { color: muted, lineLimit: 1, minScale: 0.8, height: 16, padding: { trailing: 36 }, ...LEFT }), Spacer({ minLength: 4 }),
       HStack({ spacing: 8, margin: { bottom: 4 } }, lamp(plv, 32, false), VStack({ align: "leading", spacing: 0 }, second("Pollen", 13), t(a ? LEVEL[plv] : "Soon", 15, "bold"))),
       second(a ? pollenLine(pl) : "Waiting for data", 13, { lineLimit: 2 }));
     const top = (h, btn = true) => ZStack({ align: "topTrailing", height: h, ...LEFT }, HStack({ align: "top", spacing: 12, ...FULL }, airBlock(h > 110 ? 44 : 40), pollenBlock(false)), btn ? again : null);
@@ -101,7 +102,7 @@ widget = {
       lamp(al, 48, true), Spacer({ minLength: 0 }),
       t(airWord, 17, "bold", { accentable: true, minScale: 0.8 }),
       HStack({ spacing: 6, ...LEFT }, Circle({ fill: LOOKS[plv].dot, width: 9, height: 9 }), second(!a ? "Pollen soon" : pl ? "Pollen " + LEVEL[plv].toLowerCase() : "No pollen data", 15, { minScale: 0.85 })),
-      second(place, 15, { color: muted }));
+      second(place, 15, { color: muted, lineLimit: 1, minScale: 0.8 }));
 
     if (f === "medium") return VStack({ ...root, align: "leading" }, top(122));
 

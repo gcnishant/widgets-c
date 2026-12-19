@@ -2,11 +2,11 @@
 
 Gives a plain yes or no on whether you need an umbrella today in your city, with the hour rain or snow starts. If it's dry, it says "No umbrella today" and leaves it at that.
 
-- **Small:** Yes or No, with the hour rain or snow starts.
+- **Small:** Yes or No, with the hour rain or snow starts and the city's short name.
 - **Medium:** the answer, the hours it's wet, and an hour-by-hour strip of the chance of rain.
 - **Large:** adds the city, the highest chance of rain, the expected amount and how many hours are wet.
 - **Extra large and iPad:** adds the next few days, wet or dry.
-- **Lock Screen:** the hour rain starts, or "Dry".
+- **Lock Screen:** the hour rain starts, or "Dry". The wide one also names the city.
 
 An hour counts as wet when the chance of rain is 50% or more, or at least 0.5 mm is expected. Snow counts too. After 8 PM it looks ahead to tomorrow. Hours show on your phone's own clock.
 
@@ -14,7 +14,7 @@ An hour counts as wet when the chance of rain is 50% or more, or at least 0.5 mm
 
 Paste this into Claude in the Claude app, followed by the contents of [widget.js](widget.js):
 
-> Make me a Home Screen widget from the Umbrella Today code below. It tells me whether I need an umbrella today. Set CITY to ______ (the city's name, latitude and longitude) in place of New York.
+> Make me a Home Screen widget from the Umbrella Today code below. It tells me whether I need an umbrella today. Set CITY to ______ (the city's name, a short name, latitude and longitude) in place of New York.
 
 Then follow [docs/install.md](../../docs/install.md) to add it to your Home Screen.
 
@@ -23,10 +23,10 @@ Then follow [docs/install.md](../../docs/install.md) to add it to your Home Scre
 The widget never asks for your phone's location. It shows one fixed city, set at the top of `widget.js`:
 
 ```js
-const CITY = { name: "New York", lat: 40.71, lon: -74.01 };
+const CITY = { name: "New York", short: "NYC", lat: 40.71, lon: -74.01 };
 ```
 
-Change the name and the coordinates to your own city. Two decimals are plenty (about 1 km). Only these coordinates are sent to the weather service.
+Change the name and the coordinates to your own city. Two decimals are plenty (about 1 km). `short` is optional: a few letters that the smallest sizes show when the full name is too long. Leave it out and the full name is used. Only these coordinates are sent to the weather service.
 
 ## Permissions
 

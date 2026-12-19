@@ -1,5 +1,5 @@
 {
- "skill": "48b56b1a.1a79fa33",
+ "skill": "48b56b1a.9e6f5a4d",
  "harness": "1.1",
  "name": "Umbrella Today",
  "prompt": "A plain yes or no on whether I need an umbrella today in one set city (no phone location), like 'Umbrella: yes, from 3 PM'. Snow counts too. Show the hour rain or snow starts, and a calm 'No umbrella today' otherwise. Use a free weather API with no key.",

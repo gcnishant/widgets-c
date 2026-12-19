@@ -1,6 +1,7 @@
 // Umbrella Today: a plain yes or no for one city, with the hour rain or snow starts.
-// Private-first: no phone location. Set CITY to your own city (name, latitude, longitude); only these coordinates go to Open-Meteo.
-const CITY = { name: "New York", lat: 40.71, lon: -74.01 };
+// Private-first: no phone location. Set CITY to your own city (name, latitude, longitude, and an optional short name for the smallest sizes); only these coordinates go to Open-Meteo.
+const CITY = { name: "New York", short: "NYC", lat: 40.71, lon: -74.01 };
+const SHORT = CITY.short || CITY.name;
 // Hours show on the phone's own clock, so "from 3 PM" matches the time on your Lock Screen.
 const zoneOffset = ctx => { const p = {}; for (const { type, value } of new Intl.DateTimeFormat("en-US", { timeZone: ctx.timeZone, hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }).formatToParts(new Date(ctx.now))) p[type] = +value;
   return Math.round((Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second) - ctx.now) / 60000) * 60; };
@@ -76,11 +77,11 @@ widget = {
     const root = { ...S.root, design: "rounded", align: "leading", spacing: 0 }, wide = f === "extraWide";
     const W = wide ? (ctx.width - 72) / 2 : ctx.width - 40, H = ctx.height;
     const refresh = S.round("arrow-clockwise", "Refresh", "refresh", null, { frameAlign: "topTrailing" });
-    const label = m ? "Umbrella " + (m.late ? "tomorrow" : "today") : "Umbrella";
+    const label = (m ? "Umbrella " + (m.late ? "tomorrow" : "today") : "Umbrella") + " · " + SHORT;
     const yes = m ? (m.first ? "Yes" : "No") : "–";
     const lineText = m ? verdictLine(m, ctx, false) : (ctx.loadError ? "No forecast yet" : "Looking at the sky");
     if (f === "small") return VStack(root,
-      second("Umbrella", 15),
+      HStack({ spacing: 4, ...LEFT }, second("Umbrella", 15, { fixedSize: true }), Spacer({ minLength: 4 }), second(SHORT, 15, { color: S.muted, lineLimit: 1, minScale: 0.8 })),
       HStack({ align: "center", spacing: 4, maxWidth: "infinity" },
         t(yes, 34, "bold", { accentable: true, contentTransition: "numericText" }),
         Spacer({ minLength: 0 }), umbrella(48, !!(m && m.first), look, !m)),
@@ -88,7 +89,7 @@ widget = {
       t(m ? verdictLine(m, ctx, true) : lineText, 15, "semibold", { lineLimit: 2, ...LEFT }));
     const top = (canopy, withRefresh = true) => ZStack({ align: "topTrailing", maxWidth: "infinity" },
       HStack({ align: "top", spacing: 12, maxWidth: "infinity" }, umbrella(canopy, !!(m && m.first), look, !m),
-        VStack({ align: "leading", spacing: 0, ...LEFT }, second(label, 15), t(yes, 34, "bold", { accentable: true, contentTransition: "numericText" }), t(lineText, 15, "semibold", { lineLimit: 2, ...LEFT }))),
+        VStack({ align: "leading", spacing: 0, ...LEFT }, second(label, 15, { lineLimit: 1, minScale: 0.8 }), t(yes, 34, "bold", { accentable: true, contentTransition: "numericText" }), t(lineText, 15, "semibold", { lineLimit: 2, ...LEFT }))),
       withRefresh ? refresh : null);
     // The hours of the window: 1 bar each, its height the chance of rain or snow. Wet hours are solid.
     // The data's licence (CC BY 4.0) asks for this credit.
@@ -98,7 +99,7 @@ widget = {
         HStack({ align: "bottom", spacing: gap, height: h, maxWidth: "infinity", label: "Chance of rain by hour" }, m.hours.map(x => Capsule({ fill: x.wet ? S.accent : { color: S.ink, opacity: 0.25 }, width: bw, height: Math.max(bw, h * x.p / 100) }))),
         HStack({ maxWidth: "infinity" }, second(hourText(m.hours[0].hour, ctx), 13, { color: S.muted }), Spacer(), big ? second("Chance of rain", 13, { color: S.muted }) : credit(13), Spacer(), second(hourText(m.hours[m.hours.length - 1].hour, ctx), 13, { color: S.muted }))); };
     if (!m) return ZStack({ ...root, align: "topTrailing" },
-      VStack({ align: "leading", spacing: 0, ...FULL }, second(label, 15), Spacer({ minLength: 8 }),
+      VStack({ align: "leading", spacing: 0, ...FULL }, second(label, 15, { lineLimit: 1, minScale: 0.8 }), Spacer({ minLength: 8 }),
         HStack({ maxWidth: "infinity" }, umbrella(Math.min(W * 0.6, H - 110), false, look, true)), Spacer({ minLength: 8 }), t(lineText, 17, "semibold", LEFT)),
       refresh);
     if (f === "medium") return VStack(root, top(72), Spacer({ minLength: 6 }), strip(W, 16, false));
@@ -122,7 +123,7 @@ widget = {
   lockScreen: {
     circular: ctx => { const m = derive(ctx); return VStack({ spacing: 0 }, Icon("umbrella", { font: 20, label: "Umbrella" }), Text(!m ? "–" : m.first ? (m.startsNow ? "Now" : hourText(m.first.hour, ctx)) : "Dry", { font: 13, weight: "semibold", lineLimit: 1, minScale: 0.6 })); },
     rectangular: ctx => { const m = derive(ctx); return VStack({ align: "leading", spacing: 0, maxWidth: "infinity", frameAlign: "leading" },
-      Text(!m ? "Umbrella" : m.first ? "Umbrella: yes" : "No umbrella", { font: 15, weight: "semibold", lineLimit: 1 }),
+      Text((!m ? "Umbrella" : m.first ? "Umbrella: yes" : "No umbrella") + " · " + SHORT, { font: 15, weight: "semibold", lineLimit: 1, minScale: 0.8 }),
       Text(!m ? "No forecast yet" : verdictLine(m, ctx, false), { font: 15, lineLimit: 1, minScale: 0.6 }),
       Text(!m ? "" : (m.late ? "Tomorrow" : "Today") + ", top chance " + m.peak + "%", { font: 15, lineLimit: 1, minScale: 0.6, color: "secondary" })); },
     inline: ctx => { const m = derive(ctx); return Text(!m ? "Umbrella forecast" : m.first ? "Umbrella " + (m.startsNow ? "now" : "from " + hourText(m.first.hour, ctx)) : "No umbrella " + (m.late ? "tomorrow" : "today")); },

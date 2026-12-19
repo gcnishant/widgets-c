@@ -3,10 +3,10 @@
 A calm green, amber or red signal for the air and the pollen in your city, in words first, with the numbers in larger sizes.
 
 - **Small:** a signal lamp, the air's verdict ("Clean air"), the pollen level and the city.
-- **Medium:** the air and the pollen side by side, each with a lamp and a short line.
+- **Medium:** the air and the pollen side by side, each with a lamp and a short line, under the city's name.
 - **Large:** adds the details: air index, fine and coarse dust, ozone, nitrogen dioxide, and pollen by kind where there's data.
 - **Extra large and iPad:** adds the next 12 hours as bars and the worst hour of each of the next 3 days.
-- **Lock Screen:** the air's verdict in a word.
+- **Lock Screen:** the air's verdict in a word. The wide one also names the city.
 
 Air bands use the US Air Quality Index: clean up to 50, fair from 51 to 100, poor above 100. The readings are model forecasts for an area about 11 to 45 km wide, not a sensor on your street. Pollen is only available in Europe during the pollen season. Elsewhere the widget says "No pollen data".
 
@@ -14,7 +14,7 @@ Air bands use the US Air Quality Index: clean up to 50, fair from 51 to 100, poo
 
 Paste this into Claude in the Claude app, followed by the contents of [widget.js](widget.js):
 
-> Make me a Home Screen widget from the Air Check code below. It shows whether the air and pollen are fine in my city. Set CITY to ______ (the city's name, latitude and longitude) in place of New York.
+> Make me a Home Screen widget from the Air Check code below. It shows whether the air and pollen are fine in my city. Set CITY to ______ (the city's name, a short name, latitude and longitude) in place of New York.
 
 Then follow [docs/install.md](../../docs/install.md) to add it to your Home Screen.
 
@@ -23,10 +23,10 @@ Then follow [docs/install.md](../../docs/install.md) to add it to your Home Scre
 The widget never asks for your phone's location. It shows one fixed city, set at the top of `widget.js`:
 
 ```js
-const CITY = { name: "New York", lat: 40.71, lon: -74.01 };
+const CITY = { name: "New York", short: "NYC", lat: 40.71, lon: -74.01 };
 ```
 
-Change the name and the coordinates to your own city. Two decimals are plenty (about 1 km). Only these coordinates are sent to the air quality service.
+Change the name and the coordinates to your own city. Two decimals are plenty (about 1 km). `short` is optional: a few letters that the smallest sizes show when the full name is too long. Leave it out and the full name is used. Only these coordinates are sent to the air quality service.
 
 ## Permissions
 
