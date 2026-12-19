@@ -25,7 +25,7 @@ Then follow [docs/install.md](../../docs/install.md) to add it to your Home Scre
 
 ## Privacy
 
-Nothing leaves your phone. The widget keeps the score and your last 12 rounds.
+Nothing leaves your phone. The widget keeps the score, your last 12 rounds and how many rounds you played on each of the last 30 days.
 
 ## Files
 

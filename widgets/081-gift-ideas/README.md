@@ -7,7 +7,7 @@ A private list of gift ideas for each person, from what you tell Claude.
 - **Large:** the ideas as a list, each with its person, date and tick.
 - **Extra large and iPad:** adds each person with how many of their ideas you've got.
 
-People with a date coming up come first. Got it is a mark on the widget only, and the order never changes when you tick, so the next tick stays under your finger. Names and ideas are hidden on a locked iPhone when Lock Screen Widgets is off in Settings.
+People with a date coming up come first, and an idea listed twice for the same person shows once. Got it is a mark on the widget only, and the order never changes when you tick, so the next tick stays under your finger. Names and ideas are hidden on a locked iPhone when Lock Screen Widgets is off in Settings.
 
 ## Get it
 

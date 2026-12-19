@@ -31,7 +31,7 @@ widget = {
   actions: {
     play(ctx, args) { const s = ctx.state, you = PICKS.includes(args?.pick) ? args.pick : "rock", it = PICKS[Math.floor(Math.random() * 3)], r = outcome(you, it);
       if (r === "win") s.you++; else if (r === "loss") s.it++; else s.ties++;
-      s.last = { you, it, r, at: ctx.now };
+      s.last = { you, it, r };
       s.log = [{ you, it, r }, ...s.log].slice(0, 12);
       const day = new Date(ctx.now).toISOString().slice(0, 10); s.byDay[day] = (s.byDay[day] || 0) + 1;
       for (const k of Object.keys(s.byDay).sort().slice(0, -30)) delete s.byDay[k]; },

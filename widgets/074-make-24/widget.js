@@ -23,7 +23,7 @@ const frac = (n, d = 1) => { if (d < 0) { n = -n; d = -d; } const g = gcd(n, d) 
 const OPS = { "+": (a, b) => frac(a[0] * b[1] + b[0] * a[1], a[1] * b[1]), "−": (a, b) => frac(a[0] * b[1] - b[0] * a[1], a[1] * b[1]),
   "×": (a, b) => frac(a[0] * b[0], a[1] * b[1]), "÷": (a, b) => (b[0] === 0 ? null : frac(a[0] * b[1], a[1] * b[0])) };
 const ORDER = ["+", "−", "×", "÷"];
-const show = f => (f[1] === 1 ? String(f[0]) : f[0] + "/" + f[1]);
+const show = f => (f[0] < 0 ? "−" : "") + (f[1] === 1 ? String(Math.abs(f[0])) : Math.abs(f[0]) + "/" + f[1]);
 const is24 = f => f[0] === 24 && f[1] === 1;
 // Tries every order and operator; returns one way to 24 as text, or null.
 const solve = items => { if (items.length === 1) return is24(items[0].v) ? items[0].e : null;
@@ -40,7 +40,7 @@ const puzzleFor = seed => { if (CACHE[seed]) return CACHE[seed]; const r = rng(s
 
 // ---- State: day, n (puzzles started today), items (fractions still in play, in their slots; null for an empty slot), sel, op, steps, hist, reveal.
 const fresh = p => p.nums.map(n => frac(n));
-const view = ctx => { const s = ctx.state, today = dayOf(ctx.now, ctx.timeZone), stale = s.day !== today, n = stale ? 0 : s.n | 0, p = puzzleFor(today * 100 + n);
+const view = ctx => { const s = ctx.state, today = dayOf(ctx.now, ctx.timeZone), stale = s.day !== today, n = stale ? 0 : s.n | 0, p = puzzleFor(today * 1000 + n);
   const items = stale || !Array.isArray(s.items) || s.items.length !== 4 ? fresh(p) : s.items, live = items.filter(Boolean);
   const done = live.length === 1, solved = done && is24(live[0]);
   return { today, n, p, items, sel: stale ? -1 : s.sel ?? -1, op: stale ? "+" : s.op || "+", steps: stale ? [] : s.steps || [], canUndo: !stale && (s.hist || []).length > 0, done, solved, reveal: !stale && !!s.reveal }; };
@@ -70,13 +70,13 @@ widget = {
       const a = v.items[v.sel], b = v.items[i], r = OPS[v.op](a, b); if (!r) return;   // no dividing by 0
       s.hist = [...(s.hist || []), { items: v.items, steps: v.steps }].slice(-4);
       const items = v.items.slice(); items[v.sel] = null; items[i] = r;
-      s.items = items; s.steps = [...v.steps, show(a) + " " + v.op + " " + show(b) + " = " + show(r)]; s.sel = items.filter(Boolean).length > 1 ? i : -1; },
+      s.items = items; s.steps = [...v.steps, show(a) + " " + v.op + " " + show(b) + " = " + show(r)]; s.sel = -1; },   // the next tap picks a number again
     op(ctx, args) { ensure(ctx); if (ORDER.includes(args?.o)) ctx.state.op = args.o; },
     cycle(ctx) { const v = ensure(ctx); ctx.state.op = ORDER[(ORDER.indexOf(v.op) + 1) % 4]; },
     undo(ctx) { ensure(ctx); const s = ctx.state, h = s.hist || []; if (!h.length) return; const last = h[h.length - 1]; s.items = last.items; s.steps = last.steps; s.hist = h.slice(0, -1); s.sel = -1; },
-    reset(ctx) { const v = ensure(ctx), s = ctx.state; Object.assign(s, { items: fresh(v.p), sel: -1, steps: [], hist: [] }); },
+    reset(ctx) { const v = ensure(ctx), s = ctx.state; Object.assign(s, { items: fresh(v.p), sel: -1, steps: [], hist: [], reveal: false }); },
     reveal(ctx) { ensure(ctx); ctx.state.reveal = !ctx.state.reveal; },
-    next(ctx) { const v = ensure(ctx), s = ctx.state; s.n = (s.n | 0) + 1; Object.assign(s, { items: fresh(puzzleFor(v.today * 100 + s.n)), sel: -1, op: "+", steps: [], hist: [], reveal: false }); },
+    next(ctx) { const v = ensure(ctx), s = ctx.state; s.n = Math.min(999, (s.n | 0) + 1); Object.assign(s, { items: fresh(puzzleFor(v.today * 1000 + s.n)), sel: -1, op: "+", steps: [], hist: [], reveal: false }); },
   },
   render(ctx) {
     const v = view(ctx), f = ctx.family, w = ctx.width - 40, started = v.steps.length > 0;

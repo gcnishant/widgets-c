@@ -7,7 +7,7 @@ An 8-by-8 grid you tap to draw on.
 - **Large:** a board you tap peg by peg, the four colors, how many pegs are lit, Undo and Clear.
 - **Extra large and iPad:** a larger board, with how many pegs are lit in each color.
 
-Tapping a peg in the chosen color takes it off again. The small and medium sizes are too small to tap single pegs, so they use a ring that you move with buttons.
+Tapping a peg in the chosen color takes it off again. The small and medium sizes are too small to tap single pegs, so they use a ring that you move with buttons. The small size has no room for Undo, so a Clear there can be undone from a larger size.
 
 ## Get it
 
@@ -25,7 +25,7 @@ Then follow [docs/install.md](../../docs/install.md) to add it to your Home Scre
 
 ## Privacy
 
-Nothing leaves your phone. The widget keeps the drawing and the last 12 steps for undo.
+Nothing leaves your phone. The widget keeps the drawing, the last 12 steps for undo and how many taps you made on each of the last 30 days.
 
 ## Files
 

@@ -17,7 +17,7 @@ const DISTS = [
   { name: "Half marathon", chip: "Half", m: 21097.5, start: 8100 },
   { name: "Marathon", chip: "Full", m: 42195, start: 16200 },
 ];
-const MIN = 60, MAX = 12 * 3600;
+const MAX = 12 * 3600, minOf = i => Math.round(DISTS[i].start * 0.3);   // a floor faster than any world record
 const unitOf = ctx => (ctx.units.system === "metric" ? { m: 1000, word: "km", speed: "km/h" } : { m: 1609.344, word: "mi", speed: "mph" });
 const clock = sec => { sec = Math.round(sec); const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60, two = n => String(n).padStart(2, "0"); return h ? h + ":" + two(m) + ":" + two(s) : m + ":" + two(s); };
 const timeOf = (s, i) => s.times[i] ?? DISTS[i].start;
@@ -44,7 +44,7 @@ widget = {
   initialState: { d: 1, times: {} },
   actions: {
     pick(ctx, args) { const i = Math.max(0, Math.min(DISTS.length - 1, args?.i | 0)); ctx.state.d = i; },
-    adjust(ctx, args) { const s = ctx.state, by = Number(args?.by) || 0; s.times[s.d] = Math.max(MIN, Math.min(MAX, timeOf(s, s.d) + by)); },
+    adjust(ctx, args) { const s = ctx.state, by = Number(args?.by) || 0; s.times[s.d] = Math.max(minOf(s.d), Math.min(MAX, timeOf(s, s.d) + by)); },
   },
   leftOut: { small: ["pick"] },
   render(ctx) {

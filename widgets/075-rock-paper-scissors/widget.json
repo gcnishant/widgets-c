@@ -1,1 +1,20 @@
-{"skill": "48b56b1a.06c3d61e", "harness": "1.1", "name": "Rock Paper Scissors", "prompt": "Play a round of rock paper scissors against the widget, with a running score.", "look": {"level": 4, "style": "Arcade face-off", "idea": "Who won the round, and the running score", "hero": "your hand against the widget's hand, with the score between", "archetype": "board", "palette": "deep red ground, white ink, gold for your hand and your wins", "type": "rounded"}, "hosts": [], "location": false, "settings": [], "connector": null, "updates": []}
+{
+ "skill": "48b56b1a.0fb647d4",
+ "harness": "1.1",
+ "name": "Rock Paper Scissors",
+ "prompt": "Play a round of rock paper scissors against the widget, with a running score.",
+ "look": {
+  "level": 4,
+  "style": "Arcade face-off",
+  "idea": "Who won the round, and the running score",
+  "hero": "your hand against the widget's hand, with the score between",
+  "archetype": "board",
+  "palette": "deep red ground, white ink, gold for your hand and your wins",
+  "type": "rounded"
+ },
+ "hosts": [],
+ "location": false,
+ "settings": [],
+ "connector": null,
+ "updates": []
+}

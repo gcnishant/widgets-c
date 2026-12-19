@@ -8,7 +8,7 @@ Days until the next US federal holiday.
 - **Extra large and iPad:** adds how many of this year's holidays have passed.
 - **Lock Screen:** the next holiday and the days left.
 
-The 11 federal holidays are worked out on the phone each year from the rules in 5 U.S.C. 6103: fixed dates like July 4 and rules like the fourth Thursday of November. A holiday on a Saturday is observed on the Friday before, and one on a Sunday on the Monday after, so New Year's Day 2028 is observed on Friday, December 31, 2027. Inauguration Day, a holiday only around Washington, D.C., is left out.
+The 11 federal holidays are worked out on the phone each year from the rules in 5 U.S.C. 6103: fixed dates like July 4 and rules like the fourth Thursday of November. A holiday on a Saturday is observed on the Friday before, and one on a Sunday on the Monday after, so New Year's Day 2028 is observed on Friday, December 31, 2027. The count is to the holiday's own date, and the widget says Today from the day off through the holiday itself. Inauguration Day, a holiday only around Washington, D.C., is left out.
 
 ## Get it
 

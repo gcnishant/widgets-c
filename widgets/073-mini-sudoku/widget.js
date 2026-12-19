@@ -45,7 +45,7 @@ const puzzleFor = seed => { if (CACHE[seed]) return CACHE[seed];
 // ---- State: day, n (puzzles started today), vals (36 digits typed, "0" for none), cur (the chosen cell).
 const BLANK = "0".repeat(36);
 const view = ctx => { const s = ctx.state, today = dayOf(ctx.now, ctx.timeZone), fresh = s.day !== today, n = fresh ? 0 : s.n | 0;
-  const { sol, puz } = puzzleFor(today * 100 + n), vals = fresh || typeof s.vals !== "string" || s.vals.length !== 36 ? BLANK : s.vals;
+  const { sol, puz } = puzzleFor(today * 1000 + n), vals = fresh || typeof s.vals !== "string" || s.vals.length !== 36 ? BLANK : s.vals;
   const grid = puz.map((v, i) => v || +vals[i]);
   const bad = grid.map((v, i) => !!v && !puz[i] && PEERS[i].some(j => grid[j] === v));
   const left = grid.filter(v => !v).length, solved = left === 0 && !bad.some(Boolean);
@@ -58,10 +58,10 @@ const setVal = (s, i, d) => { const vals = typeof s.vals === "string" && s.vals.
 const GAP_ROW = [2, 4, 2, 4, 2], GAP_COL = [2, 2, 4, 2, 2];
 const boardSize = c => c * 6 + 12;
 const cellView = (v, i, c, font, tap) => { const given = !!v.puz[i], d = v.grid[i], on = i === v.cur && !v.solved;
-  const face = ZStack({ width: c, height: c },
-    given || on ? RoundedRectangle({ radius: Math.min(6, c / 5), fill: on ? GOLD : WELL, border: on ? { color: WHITE, width: 2 } : undefined }) : RoundedRectangle({ radius: Math.min(6, c / 5), stroke: { color: WHITE, opacity: 0.45 }, lineWidth: 1.5 }),
-    v.bad[i] ? Circle({ stroke: PINK, lineWidth: 2, width: c - 6, height: c - 6 }) : null,
-    d ? t(d, font, given ? "bold" : "semibold", { color: on ? GROUND : given ? WHITE : GOLD }) : null);
+  // One Text per cell, with its own ground and edge, so a digit never sits on another shape's rim.
+  const face = t(d ? String(d) : " ", font, given ? "bold" : "semibold", { width: c, height: c, textAlign: "center", cornerRadius: Math.min(6, c / 5),
+    color: on ? GROUND : given ? WHITE : GOLD, background: on ? WHITE : given ? WELL : GROUND,
+    border: v.bad[i] ? { color: PINK, width: 2 } : given || on ? undefined : { color: { color: WHITE, opacity: 0.45 }, width: 1 } });
   return tap ? Button({ action: "sel", args: { i } }, face, { label: "Row " + (Math.floor(i / 6) + 1) + ", column " + (i % 6 + 1) + (d ? ", " + d : ", empty") + (v.bad[i] ? ", clashes" : "") + (on ? ", chosen" : "") }) : face; };
 const board = (v, c, font, tap) => VStack({ spacing: 0, width: boardSize(c), height: boardSize(c) }, Array.from({ length: 6 }, (_, r) => [
   HStack({ spacing: 0 }, Array.from({ length: 6 }, (_, k) => [cellView(v, r * 6 + k, c, font, tap), k < 5 ? Rectangle({ fill: "clear", width: GAP_COL[k], height: c }) : null])),
@@ -77,7 +77,7 @@ widget = {
   layout: 2,
   initialState: { day: null, n: 0, vals: "", cur: 0 },
   refreshMinutes: 720,
-  leftOut: { small: ["sel", "move"], medium: ["sel"], large: ["move"], extraLarge: ["move"] },
+  leftOut: { small: ["sel"], medium: ["sel"], large: ["move"], extraLarge: ["move"] },
   timeline(ctx) { return midnights(ctx.now); },
   actions: {
     sel(ctx, args) { ensure(ctx); const i = args?.i | 0; if (i >= 0 && i < 36) ctx.state.cur = i; },
@@ -87,7 +87,7 @@ widget = {
       if (d === "next") { for (let step = 1; step <= 36; step++) { const j = (c + step) % 36; if (!v.puz[j] && !v.grid[j]) { s.cur = j; return; } } for (let step = 1; step <= 36; step++) { const j = (c + step) % 36; if (!v.puz[j]) { s.cur = j; return; } } return; }
       s.cur = d === "l" ? r * 6 + (k + 5) % 6 : d === "r" ? r * 6 + (k + 1) % 6 : d === "u" ? ((r + 5) % 6) * 6 + k : ((r + 1) % 6) * 6 + k; },
     restart(ctx) { const v = ensure(ctx); ctx.state.vals = BLANK; ctx.state.cur = Math.max(0, v.puz.indexOf(0)); },
-    next(ctx) { ensure(ctx); const s = ctx.state; s.n = (s.n | 0) + 1; s.vals = BLANK; s.cur = Math.max(0, puzzleFor(s.day * 100 + s.n).puz.indexOf(0)); },
+    next(ctx) { ensure(ctx); const s = ctx.state; s.n = Math.min(999, (s.n | 0) + 1); s.vals = BLANK; s.cur = Math.max(0, puzzleFor(s.day * 1000 + s.n).puz.indexOf(0)); },
   },
   render(ctx) {
     const v = view(ctx), f = ctx.family, restart = icon("arrow-counter-clockwise", "Start this puzzle again", "restart", v.typed === 0);

@@ -52,7 +52,7 @@ widget = {
   actions: {
     add(ctx, args) { const kind = args?.kind === "t" ? "t" : "c", key = String(todayOf(ctx)), log = ctx.state.log;
       log[key] = [...(log[key] || []), kind];
-      for (const k of Object.keys(log)) if (+k < +key - 60) delete log[k]; },
+      for (const k of Object.keys(log)) if (+k <= +key - 60) delete log[k]; },
     undo(ctx) { const key = String(todayOf(ctx)), list = ctx.state.log[key] || []; if (list.length) ctx.state.log[key] = list.slice(0, -1); },
   },
   render(ctx) {

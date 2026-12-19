@@ -1,1 +1,20 @@
-{"skill": "48b56b1a.3040c04a", "harness": "1.1", "name": "Pace Calculator", "prompt": "Tap a distance and a time to see your running pace.", "look": {"level": 3, "style": "Race bib", "idea": "The pace I need for a distance and finish time", "hero": "the pace per km or mile, in big lime digits", "archetype": "number", "palette": "deep green ground, white ink, lime for the pace and the chosen distance", "type": "rounded"}, "hosts": [], "location": false, "settings": [], "connector": null, "updates": []}
+{
+ "skill": "48b56b1a.418c8e88",
+ "harness": "1.1",
+ "name": "Pace Calculator",
+ "prompt": "Tap a distance and a time to see your running pace.",
+ "look": {
+  "level": 3,
+  "style": "Race bib",
+  "idea": "The pace I need for a distance and finish time",
+  "hero": "the pace per km or mile, in big lime digits",
+  "archetype": "number",
+  "palette": "deep green ground, white ink, lime for the pace and the chosen distance",
+  "type": "rounded"
+ },
+ "hosts": [],
+ "location": false,
+ "settings": [],
+ "connector": null,
+ "updates": []
+}

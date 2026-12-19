@@ -48,7 +48,7 @@ const holidaysOf = y => RULES.map(([name, short, rule], i) => { const day = rule
 const upcoming = today => { const y = partsOf(today).year; return [...holidaysOf(y), ...holidaysOf(y + 1)].filter(h => h.last >= today).sort((a, b) => a.first - b.first); };
 
 const offNote = (h, ctx, today) => h.off === h.day ? null : h.off === today ? "Day off today" : h.off < today ? "Day off was " + sayDay(h.off, ctx.locale) : "Day off " + sayDay(h.off, ctx.locale);
-const verdict = (h, today) => h.day <= today ? "Today" : count(h.day - today, "day");
+const verdict = (h, today) => today >= h.first ? "Today" : count(h.day - today, "day");   // "Today" from the day off through the date itself
 const page = (h, w, hgt, big, ctx) => VStack({ spacing: 0, width: w, height: hgt, background: well, cornerRadius: big ? "concentric" : 10, clip: big ? undefined : "concentric" },
   ZStack({ height: big ? 28 : 20, maxWidth: "infinity", background: accent }, t(sayDay(h.day, ctx.locale, { month: "short" }), 15, "bold", { color: ground })),
   t(partsOf(h.day).n, big ? 48 : 28, "bold", { maxHeight: "infinity" }),
@@ -64,7 +64,7 @@ widget = {
   timeline(ctx) { return midnights(ctx.now); },
   render(ctx) {
     const today = dayOf(ctx.now, ctx.timeZone), list = upcoming(today), h = list[0], f = ctx.family, note = offNote(h, ctx, today);
-    if (f === "small") { const n = Math.max(0, h.day - today);
+    if (f === "small") { const n = today >= h.first ? 0 : h.day - today;
       return VStack({ ...base, align: "leading", spacing: 4 },
         HStack({ spacing: 10, maxWidth: "infinity" }, page(h, 44, 50, false, ctx),
           n === 0 ? t("Today", 20, "bold", { accentable: true, ...LEFT }) : VStack({ align: "leading", spacing: 0, ...LEFT }, t(n, 34, "bold", { contentTransition: "numericText", accentable: true }), second(n === 1 ? "day" : "days", 15))),
@@ -77,7 +77,7 @@ widget = {
     if (f === "medium") return VStack({ ...base }, top);
     const y = partsOf(today).year, year = holidaysOf(y), past = year.filter(x => x.last < today).length;
     const yearBlock = VStack({ align: "leading", spacing: 8, maxWidth: "infinity" }, t(past + " of 11 holidays passed in " + y, 15, "semibold"),
-      Dots({ data: year.map(x => (x.last < today ? 1 : 0)), columns: 11, gap: 0.35, color: accent, empty: { color: accent, opacity: 0.2 }, today: year.findIndex(x => x.last >= today), maxWidth: "infinity", height: 24 }));
+      Dots({ data: year.map(x => (x.last < today ? 1 : 0)), columns: 11, gap: 0.35, color: accent, empty: { color: accent, opacity: 0.2 }, today: year.some(x => x.last >= today) ? year.findIndex(x => x.last >= today) : undefined, maxWidth: "infinity", height: 24 }));
     const rows = list.slice(1, 12);
     const lst = (room, n) => List({ id: "holidays", spacing: 0 }, Header({ height: 32 }, t("Coming up", 17, "semibold", { ...LEFT, minScale: 0.88 })), rows.map(x => row(x, ctx, today, (room - 32) / n)));
     if (f === "extraWide")
@@ -86,13 +86,13 @@ widget = {
     return VStack({ ...base, spacing: 16 }, top, xl ? yearBlock : null, lst(room, Math.floor((room - 32) / 48)));
   },
   lockScreen: {
-    circular: ctx => { const today = dayOf(ctx.now, ctx.timeZone), h = upcoming(today)[0], n = Math.max(0, h.day - today);
+    circular: ctx => { const today = dayOf(ctx.now, ctx.timeZone), h = upcoming(today)[0], n = today >= h.first ? 0 : h.day - today;
       return VStack({ spacing: 0 }, Text(n === 0 ? "Holiday" : n === 1 ? "day" : "days", { font: 12, color: "secondary", lineLimit: 1, minScale: 0.6 }), Text(n === 0 ? "Today" : String(n), { font: n === 0 ? 14 : 24, weight: "bold", lineLimit: 1, minScale: 0.6 })); },
     rectangular: ctx => { const today = dayOf(ctx.now, ctx.timeZone), h = upcoming(today)[0];
       return VStack({ align: "leading", spacing: 0, ...LEFT }, Text(h.name, { font: 15, weight: "semibold", lineLimit: 1, minScale: 0.6 }),
-        Text(h.day <= today ? (h.day === today ? "Today" : "Observed today") : "In " + count(h.day - today, "day"), { font: 15, lineLimit: 1 }),
-        Text(offNote(h, ctx, today) || sayDay(h.day, ctx.locale), { font: 15, lineLimit: 1, color: "secondary" })); },
-    inline: ctx => { const today = dayOf(ctx.now, ctx.timeZone), h = upcoming(today)[0]; return Text(h.day <= today ? h.tiny + " today" : h.tiny + " · " + count(h.day - today, "day"), { lineLimit: 1 }); },
+        Text(h.day === today ? "Today" : today >= h.first ? "Day off today" : "In " + count(h.day - today, "day"), { font: 15, lineLimit: 1 }),
+        Text(today >= h.first && h.day !== today ? sayDay(h.day, ctx.locale) : offNote(h, ctx, today) || sayDay(h.day, ctx.locale), { font: 15, lineLimit: 1, color: "secondary" })); },
+    inline: ctx => { const today = dayOf(ctx.now, ctx.timeZone), h = upcoming(today)[0]; return Text(today >= h.first ? h.tiny + " today" : h.tiny + " · " + count(h.day - today, "day"), { lineLimit: 1 }); },
   },
   extraWide: ctx => widget.render(ctx),
 };

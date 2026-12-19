@@ -1,1 +1,27 @@
-{"skill": "48b56b1a.a6e77e4b", "harness": "1.1", "name": "Gift Ideas", "prompt": "A private list of gift ideas per person, from what I tell Claude.", "look": {"level": 3, "style": "Gift tags", "idea": "Which gift ideas I still need to get, for whom", "hero": "the list of ideas, each with the person's name and a Got it tick", "archetype": "color-coded list", "palette": "deep purple ground, white ink, pink names and ticks", "type": "rounded"}, "hosts": [], "location": false, "settings": [], "connector": null, "feed": true, "updates": [{"kind": "chat", "origin": "asked", "words": "from what I tell Claude"}]}
+{
+ "skill": "48b56b1a.05e09ad3",
+ "harness": "1.1",
+ "name": "Gift Ideas",
+ "prompt": "A private list of gift ideas per person, from what I tell Claude.",
+ "look": {
+  "level": 3,
+  "style": "Gift tags",
+  "idea": "Which gift ideas I still need to get, for whom",
+  "hero": "the list of ideas, each with the person's name and a Got it tick",
+  "archetype": "color-coded list",
+  "palette": "deep purple ground, white ink, pink names and ticks",
+  "type": "rounded"
+ },
+ "hosts": [],
+ "location": false,
+ "settings": [],
+ "connector": null,
+ "feed": true,
+ "updates": [
+  {
+   "kind": "chat",
+   "origin": "asked",
+   "words": "from what I tell Claude"
+  }
+ ]
+}

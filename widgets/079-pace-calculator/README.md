@@ -7,7 +7,7 @@ Tap a distance and a time to see your running pace.
 - **Large:** adds steps of 10 seconds and the finish times for the other distances at the same pace.
 - **Extra large and iPad:** adds the pace in the other unit and the split times along the way.
 
-The pace is per km or per mile, as your iPhone's measurement system is set in Settings. Each distance keeps its own finish time.
+The pace is per km or per mile, as your iPhone's measurement system is set in Settings. Each distance keeps its own finish time, which can't go below 30% of its starting time, faster than any world record.
 
 ## Get it
 

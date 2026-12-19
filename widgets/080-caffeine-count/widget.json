@@ -1,1 +1,26 @@
-{"skill": "48b56b1a.28d3b2d4", "harness": "1.1", "name": "Caffeine Count", "prompt": "Tap for each coffee or tea today.", "look": {"level": 3, "style": "Stamp card", "idea": "How many coffees and teas I've had today", "hero": "today's drink count, with a stamp for each drink", "archetype": "number", "palette": "light blue ground, navy ink, cobalt stamps; deep navy in dark mode", "type": "rounded"}, "hosts": [], "location": false, "settings": [], "connector": null, "updates": [{"kind": "clock", "origin": "inferred", "every": 1440}]}
+{
+ "skill": "48b56b1a.df4c4eee",
+ "harness": "1.1",
+ "name": "Caffeine Count",
+ "prompt": "Tap for each coffee or tea today.",
+ "look": {
+  "level": 3,
+  "style": "Stamp card",
+  "idea": "How many coffees and teas I've had today",
+  "hero": "today's drink count, with a stamp for each drink",
+  "archetype": "number",
+  "palette": "light blue ground, navy ink, cobalt stamps; deep navy in dark mode",
+  "type": "rounded"
+ },
+ "hosts": [],
+ "location": false,
+ "settings": [],
+ "connector": null,
+ "updates": [
+  {
+   "kind": "clock",
+   "origin": "inferred",
+   "every": 1440
+  }
+ ]
+}

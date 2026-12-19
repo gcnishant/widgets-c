@@ -26,11 +26,11 @@ const count = (n, one, many = one + "s") => n + " " + (+n === 1 ? one : many);
 
 // Every idea as a row. Open ideas come first: the person whose date is soonest leads, people with no date or a past date after them.
 const keyOf = (name, idea) => name + "|" + idea;
-const rowsOf = ctx => { const today = dayOf(ctx.now, ctx.timeZone), got = ctx.state.got;
-  const out = [];
+const rowsOf = ctx => { const today = dayOf(ctx.now, ctx.timeZone), got = ctx.state.got || {};
+  const out = [], seen = new Set();   // the same idea twice for one person shows once
   (ctx.state.people || []).forEach((p, pi) => { const name = String(p?.name || "").trim(), day = dayOf(p?.date, ctx.timeZone), soon = day >= today ? day : Infinity;
     if (!name) return;
-    (Array.isArray(p.ideas) ? p.ideas : []).forEach((idea, ii) => { idea = String(idea || "").trim(); if (idea) out.push({ name, idea, key: keyOf(name, idea), done: !!got[keyOf(name, idea)], soon, day, order: pi * 100 + ii }); }); });
+    (Array.isArray(p.ideas) ? p.ideas : []).forEach((idea, ii) => { idea = String(idea || "").trim(); const k = keyOf(name, idea); if (!idea || seen.has(k)) return; seen.add(k); out.push({ name, idea, key: keyOf(name, idea), done: !!got[keyOf(name, idea)], soon, day, order: pi * 100 + ii }); }); });
   return out.sort((a, b) => a.soon - b.soon || a.order - b.order); };   // done ideas keep their place, so a tick never moves
 const peopleOf = (ctx, rows) => { const map = new Map();
   for (const r of rows) { const p = map.get(r.name) || { name: r.name, n: 0, got: 0, day: r.day }; p.n++; if (r.done) p.got++; map.set(r.name, p); }
@@ -47,7 +47,7 @@ const pageRow = (ctx, rh, lines, font, date) => r => VStack({ align: "leading", 
   Spacer({ minLength: 0 }),
   HStack({ spacing: 8, maxWidth: "infinity" }, second(r.name + (date && r.soon !== Infinity ? " · " + sayDay(r.day, ctx.locale, { month: "short", day: "numeric" }) : ""), font, { privacy: true, ...LEFT }),
     VStack({ margin: { trailing: -4, bottom: -4 } }, tick(r))));
-const headOf = rows => { const left = rows.filter(r => !r.done).length; return left ? count(left, "idea") + " to get" : "All gifts got"; };
+const headOf = rows => { const left = rows.filter(r => !r.done).length; return left ? count(left, "idea") + " to get" : "All ideas ticked"; };
 const NOTE = "Each idea shows here with who it's for, and a tick for when you've got it.";
 const empty = f => f === "small" ? VStack({ spacing: 8, ...FULL }, Icon("gift", { font: 44, style: "duotone", color: WHITE, fill: PINK }), t("No gift ideas yet", 15, "semibold"))
   : f === "medium" ? HStack({ spacing: 16, ...FULL }, Icon("gift", { font: 64, style: "duotone", color: WHITE, fill: PINK }), VStack({ align: "leading", spacing: 6, ...LEFT }, t("No gift ideas yet", 20, "bold"), second(NOTE, 15, { lineLimit: 3 })))
@@ -63,7 +63,7 @@ widget = {
   refreshMinutes: 60,
   async load(ctx) { const d = storage.get("data", null); ctx.state.people = Array.isArray(d?.people) ? d.people : []; },
   actions: {
-    got(ctx, args) { const k = String(args?.key || ""); if (!k) return; if (ctx.state.got[k]) delete ctx.state.got[k]; else ctx.state.got[k] = true;
+    got(ctx, args) { const k = String(args?.key || ""); ctx.state.got ||= {}; if (!k) return; if (ctx.state.got[k]) delete ctx.state.got[k]; else ctx.state.got[k] = true;
       const live = new Set(rowsOf({ ...ctx, state: { ...ctx.state, got: {} } }).map(r => r.key)); for (const x of Object.keys(ctx.state.got)) if (!live.has(x)) delete ctx.state.got[x]; },
   },
   render(ctx) {
