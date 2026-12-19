@@ -147,10 +147,13 @@ const todayOf = ctx => dayOf(ctx.now, ctx.timeZone);
 const wordOn = day => WORDS[((day % N) + N) % N];
 const dice = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 // the tiles as they stand: the day's scramble, or a fresh mix after each Shuffle (never the word itself)
-const lettersOf = (ctx, day) => { const w = wordOn(day), k = (ctx.state.mix || {})[day] || 0; if (!k) return [...w[1]];
+const mixOf = (w, day, k) => { if (!k) return [...w[1]];
   const r = dice((day * 31 + k * 7919) % 2147483646 + 1), l = [...w[0]];
   for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; }
   return l.join("") === w[0] ? [...w[1]] : l; };
+// the tiles as they stand; if a Shuffle would show the same order again, take the next mix
+const lettersOf = (ctx, day) => { const w = wordOn(day), k = (ctx.state.mix || {})[day] || 0, a = mixOf(w, day, k);
+  return k && a.join("") === mixOf(w, day, k - 1).join("") ? mixOf(w, day, k + 1) : a; };
 const view = ctx => { const today = todayOf(ctx); return { today, w: wordOn(today), open: !!(ctx.state.seen || {})[today], letters: lettersOf(ctx, today) }; };
 
 // the motif: square letter tiles on a rack. Revealed, the tiles spell the word in gold.

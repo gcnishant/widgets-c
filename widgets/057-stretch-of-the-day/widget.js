@@ -109,7 +109,7 @@ widget = {
       VStack({ align: "leading", spacing: 6, maxWidth: "infinity" }, t(s[0], font, "bold", { lineLimit: font >= 28 ? 1 : 2, minScale: 0.7, ...LEFT }), second(s[1] + " · " + s[2], 15, LEFT)));
     if (f === "medium") return VStack(col, head(28), Spacer({ minLength: 8 }),
       HStack({ spacing: 12, align: "center", ...LEFT }, week(ctx, 22), VStack({ margin: { trailing: -4, bottom: -4 } }, doneButton(ctx))));
-    const foot = HStack({ spacing: 12, ...LEFT }, doneButton(ctx), second(weekDone(ctx) + " of 7 days this week", 15, LEFT));
+    const foot = HStack({ spacing: 12, ...LEFT }, doneButton(ctx), second(weekDone(ctx) + " of the last 7 days", 15, LEFT));
     const care = second("Move slowly and stop if it hurts.", 13, LEFT);
     if (f === "extraWide") return HStack({ ...root, align: "top", spacing: 32 },
       VStack({ align: "leading", spacing: 0, ...FULL }, head(28), Spacer({ minLength: 16 }), week(ctx), Spacer({ minLength: 16 }), VStack({ margin: { leading: -4, bottom: -4 } }, foot)),

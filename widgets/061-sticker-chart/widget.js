@@ -65,21 +65,22 @@ function chart(ctx, w, cell, rowH = cell) {
 
 widget = {
   layout: 2,
-  initialState: { stars: {} },
+  initialState: { stars: {}, last: null },
   refreshMinutes: 720,
   timeline(ctx) { return midnights(ctx.now); },
   actions: {
+    undo(ctx) { const l = ctx.state.last, d = todayOf(ctx); if (!l || l.day !== d) return; const all = { ...(ctx.state.stars || {}) }, day = { ...(all[d] || {}) }; delete day[l.chore]; all[d] = day; ctx.state.stars = all; ctx.state.last = null; },
     star(ctx, args) { const c = +args?.chore; if (!(c >= 0 && c < CHORES.length)) return;
       const d = todayOf(ctx), all = { ...(ctx.state.stars || {}) }, day = { ...(all[d] || {}) };
-      if (day[c]) delete day[c]; else day[c] = true; all[d] = day;
+      if (day[c]) { if (args?.value !== true) delete day[c]; } else { day[c] = true; ctx.state.last = { day: d, chore: c }; } all[d] = day;   // value true only adds a star
       for (const k of Object.keys(all)) if (+k < d - 21) delete all[k]; ctx.state.stars = all; },
   },
   render(ctx) {
     const f = ctx.family, col = { ...root, align: "leading", spacing: 0 }, nx = nextChore(ctx), n = weekStars(ctx);
     if (f === "small") return VStack(col, name({ ...LEFT, minScale: 0.8 }), HStack({ spacing: 6, ...LEFT }, star(true, 28, "Stars"), t(n + " of " + GOAL, 28, "bold", { minScale: 0.7, contentTransition: "numericText" })),
       second(nx >= 0 ? "Next: " + CHORES[nx] : "All done today", 15, { minScale: 0.8, ...LEFT }), Spacer({ minLength: 8 }),
-      VStack({ margin: { horizontal: -4, bottom: -4 } }, nx >= 0 ? main("Done", "star", { chore: nx }, { icon: "star", height: 36, maxWidth: "infinity" })
-        : quiet("Undo", "star", { chore: CHORES.length - 1 }, { icon: "arrow-bend-up-left", height: 36, maxWidth: "infinity" })));
+      VStack({ margin: { horizontal: -4, bottom: -4 } }, nx >= 0 ? main("Done", "star", { chore: nx, value: true }, { icon: "star", height: 36, maxWidth: "infinity" })
+        : quiet("Undo", "undo", null, { icon: "arrow-bend-up-left", height: 36, maxWidth: "infinity", hidden: !(ctx.state.last && ctx.state.last.day === todayOf(ctx)) })));
     if (f === "medium") return VStack(col, HStack({ spacing: 8, ...LEFT }, star(true, 34, "Stars"), VStack({ align: "leading", spacing: 0, maxWidth: "infinity" }, name({ font: 15, weight: "regular", color: P("#12324FBF", "#E8F2FFB8") }), t(n + " of " + GOAL + " this week", 20, "bold", { minScale: 0.8 }))), Spacer({ minLength: 8 }),
       VStack({ spacing: 8, margin: { horizontal: -4, bottom: -4 } }, [0, 2].map(i => HStack({ spacing: 8 }, [i, i + 1].filter(c => c < CHORES.length).map(c => choreButton(ctx, c, 151, 32))))));
     const head = HStack({ spacing: 12, ...LEFT }, VStack({ align: "leading", spacing: 2, maxWidth: "infinity" }, name({ color: P("#12324FBF", "#E8F2FFB8"), weight: "regular" }), t(n + " of " + GOAL + " stars", 28, "bold", { minScale: 0.8, accentable: true })), star(n >= GOAL, 34, n >= GOAL ? "Goal reached" : "Goal not reached yet"));
@@ -88,10 +89,11 @@ widget = {
       VStack({ align: "leading", spacing: 16, ...FULL, frameAlign: "topLeading" }, head, VStack({ align: "leading", spacing: 8, ...LEFT }, bar(ctx, 335), second(toTreat(ctx), 15)), lastWeek(ctx)),
       VStack({ align: "leading", spacing: 0, ...FULL }, chart(ctx, 335, 32, 64), Spacer({ minLength: 0 })));
     const big = f === "extraLarge";
-    return VStack(col, head, Spacer({ minLength: 12, maxHeight: 16 }), chart(ctx, 302, 32, big ? 38 : 38), Spacer({ minLength: 12, maxHeight: 16 }), treat,
+    return VStack(col, head, Spacer({ minLength: 12, maxHeight: 16 }), chart(ctx, 302, 32, 38), Spacer({ minLength: 12, maxHeight: 16 }), treat,
       big ? [Spacer({ minLength: 16, maxHeight: 20 }), lastWeek(ctx)] : null, Spacer({ minLength: 0 }));
   },
   extraWide: ctx => widget.render(ctx),
+  leftOut: { medium: ["undo"], large: ["undo"], extraLarge: ["undo"] },   // there a star taps on and off
   lockScreen: {
     circular: ctx => Gauge({ value: Math.min(weekStars(ctx), GOAL), max: GOAL, valueLabel: String(weekStars(ctx)), label: "Stars", style: "circularCapacity" }),
     rectangular: ctx => VStack({ align: "leading", spacing: 0, maxWidth: "infinity", frameAlign: "leading" }, Text("Stars this week", { font: 15, weight: "semibold" }),

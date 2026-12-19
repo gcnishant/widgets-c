@@ -121,14 +121,14 @@ const { t, second, main, quiet, well, ink, muted, accent, root } = system({ grou
 const NAMES = { "⌘": "Command", "⇧": "Shift", "⌥": "Option", "⌃": "Control", "fn": "fn key", "↑": "Up arrow", "↓": "Down arrow", "←": "Left arrow", "→": "Right arrow", "`": "Grave accent", ",": "Comma", ";": "Semicolon", "?": "Question mark", "=": "Equals", "[": "Left bracket" };
 
 const todayOf = ctx => dayOf(ctx.now, ctx.timeZone);
-const indexOf = ctx => { const d = todayOf(ctx), k = (ctx.state.skip || {})[d] || 0; return (((d * 37 + k * 11) % N) + N) % N; };
+const indexOf = ctx => { const d = todayOf(ctx), k = (ctx.state.skip || {})[d] || 0; return (((d * 37 + k * 13) % N) + N) % N; };   // 37 and 13 share no factor with 88, so every shortcut gets a turn
 const pick = ctx => SHORTCUTS[indexOf(ctx)];
 const spoken = keys => keys.map(k => NAMES[k] || k).join(" ");
 
 // the motif: the shortcut as a row of key caps, the modifiers in the accent
 function caps(s, h, font) {
   return HStack({ spacing: Math.round(h / 6), label: s[0] + " shortcut: " + spoken(s[2]) }, s[2].map(k => { const wide = k.length > 2;
-    return t(k, wide ? (font > 20 ? 20 : font > 15 ? 15 : 13) : font, "semibold", { color: k.length === 1 && /[A-Z0-9]/.test(k) ? ink : accent, height: h, padding: { horizontal: wide ? (h >= 40 ? 12 : 8) : 0 }, minWidth: h, background: well, cornerRadius: Math.round(h / 4), border: { color: { color: P("#1D2433", "#E9ECF2"), opacity: 0.12 }, width: 1 } }); }));
+    return t(k, wide ? (font > 20 ? 20 : font > 15 ? 15 : 13) : font, "semibold", { color: ["⌘", "⇧", "⌥", "⌃", "fn", "Globe"].includes(k) ? accent : ink, height: h, padding: { horizontal: wide ? (h >= 40 ? 12 : 8) : 0 }, minWidth: h, background: well, cornerRadius: Math.round(h / 4), border: { color: { color: P("#1D2433", "#E9ECF2"), opacity: 0.12 }, width: 1 } }); }));
 }
 const another = (o = {}) => quiet("Another", "next", null, { icon: "shuffle", ...o });
 const tag = s => second(s[0] + " · " + s[1], 15, LEFT);

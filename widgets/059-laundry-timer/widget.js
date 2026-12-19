@@ -31,14 +31,14 @@ const KINDS = { wash: { name: "Wash", icon: "washing-machine", presets: [30, 45,
 
 const todayOf = ctx => dayOf(ctx.now, ctx.timeZone);
 const run = (ctx, k) => (ctx.state.runs || {})[k] || null;                          // {start, end} or null
-const phase = (ctx, k) => { const r = run(ctx, k); return !r ? "idle" : ctx.now < r.end ? "running" : "done"; };
+const phase = (ctx, k) => { const r = run(ctx, k); return !r || (ctx.now >= r.end && dayOf(r.end, ctx.timeZone) < todayOf(ctx)) ? "idle" : ctx.now < r.end ? "running" : "done"; };   // a run that ended before today counts as idle
 const clock = (ctx, ms) => new Intl.DateTimeFormat(ctx.locale, { timeZone: ctx.timeZone, hour: "numeric", minute: "2-digit", hour12: ctx.units?.hours === 12 }).format(new Date(ms));
 const loads = (ctx, k) => ((ctx.state.log || {})[todayOf(ctx)] || {})[k] || 0;
 const live = (r, font, o = {}) => Text({ timerInterval: [r.start, r.end], countsDown: true }, { font, weight: "bold", color: ink, monospacedDigit: true, lineLimit: 1, fixedSize: true, ...o });
 // what the one button of small does next: start a wash, stop it, start the dry, stop it
 const nextStep = ctx => { const w = phase(ctx, "wash"), d = phase(ctx, "dry");
   if (d === "running") return { kind: "dry", stop: true }; if (w === "running") return { kind: "wash", stop: true };
-  if (w === "done" && d === "idle") return { kind: "dry" }; return { kind: "wash" }; };
+  if (w === "done" && (d === "idle" || run(ctx, "dry").start < run(ctx, "wash").end)) return { kind: "dry" }; return { kind: "wash" }; };   // a dry from before this wash does not count
 
 // the motif: the round door of the machine, a ring that empties as the time runs out, the time left inside it
 function door(ctx, k, d, inside) { const r = run(ctx, k), p = phase(ctx, k), ring = Math.max(6, d / 10);
@@ -77,7 +77,8 @@ widget = {
       ctx.state.runs = { ...(ctx.state.runs || {}), [k]: { start: ctx.now, end: ctx.now + m * MIN } };
       const log = { ...(ctx.state.log || {}) }; log[d] = { ...(log[d] || {}), [k]: ((log[d] || {})[k] || 0) + 1 }; for (const x of Object.keys(log)) if (+x < d - 14) delete log[x]; ctx.state.log = log;
       ctx.state.past = [{ kind: k, min: m, start: ctx.now }, ...(ctx.state.past || [])].slice(0, 8); },
-    stop(ctx, args) { const k = KINDS[args?.kind] ? args.kind : "wash", r = run(ctx, k); if (r && ctx.now < r.end) ctx.state.runs = { ...ctx.state.runs, [k]: { start: r.start, end: ctx.now, stopped: true } }; },
+    stop(ctx, args) { const k = KINDS[args?.kind] ? args.kind : "wash", r = run(ctx, k); if (r && ctx.now < r.end) ctx.state.runs = { ...ctx.state.runs, [k]: { start: r.start, end: ctx.now, stopped: true } };
+      const past = [...(ctx.state.past || [])], i = past.findIndex(x => x.kind === k && x.start === r.start); if (i >= 0) { past[i] = { ...past[i], min: Math.max(1, Math.round((ctx.now - r.start) / MIN)) }; ctx.state.past = past; } },
     step(ctx) { const s = nextStep(ctx); if (s.stop) widget.actions.stop(ctx, { kind: s.kind }); else widget.actions.start(ctx, { kind: s.kind, min: KINDS[s.kind].start }); },
   },
   render(ctx) {

@@ -33,14 +33,14 @@ const { t, second, main, quiet, well, ink, muted, root } = system({ ground: P("#
 const ICON = { dog: "dog", cat: "cat", bird: "bird", fish: "fish", rabbit: "rabbit" };
 
 const todayOf = ctx => dayOf(ctx.now, ctx.timeZone);
-const key = (p, task) => p + ":" + task;
+const key = (p, task) => (PETS[p] ? PETS[p].name : p) + ":" + task;   // by name, so reordering PETS keeps each tick with its pet
 const isDone = (ctx, day, p, task) => !!((ctx.state.log || {})[day] || {})[key(p, task)];
 const all = () => PETS.flatMap((pet, p) => pet.tasks.map(task => ({ pet, p, task })));
 const doneCount = (ctx, day) => all().filter(x => isDone(ctx, day, x.p, x.task)).length;
 const petDone = (ctx, day, p) => PETS[p].tasks.every(task => isDone(ctx, day, p, task));
 const nextUp = ctx => all().find(x => !isDone(ctx, todayOf(ctx), x.p, x.task));
 const say = x => x.pet.name + ", " + x.task.toLowerCase();
-const total = all().length;
+const total = Math.max(1, all().length);
 
 // the motif: each pet's tag, a round plate with its animal, peach when all its tasks are done
 const tag = (ctx, p, d) => { const done = petDone(ctx, todayOf(ctx), p);
@@ -53,7 +53,7 @@ const tick = (ctx, p, task, w, words = task) => { const done = isDone(ctx, today
 const card = (ctx, p, w, d) => VStack({ align: "leading", spacing: 8, width: w, maxHeight: "infinity", frameAlign: "top" },
   HStack({ spacing: 8, maxWidth: "infinity" }, tag(ctx, p, d), t(PETS[p].name, 20, "bold", { minScale: 0.7, ...LEFT })),
   PETS[p].tasks.map(task => tick(ctx, p, task, w)));
-const cards = (ctx, w, d) => HStack({ spacing: 16, align: "top", maxWidth: "infinity" }, PETS.map((_, p) => card(ctx, p, (w - 16 * (PETS.length - 1)) / PETS.length, d)));
+const cards = (ctx, w, d) => HStack({ spacing: 16, align: "top", maxWidth: "infinity" }, PETS.map((_, p) => card(ctx, p, (w - 16 * (PETS.length - 1)) / Math.max(1, PETS.length), d)));
 const clock = (ctx, ms) => new Intl.DateTimeFormat(ctx.locale, { timeZone: ctx.timeZone, hour: "numeric", minute: "2-digit", hour12: ctx.units?.hours === 12 }).format(new Date(ms));
 // when each task was ticked today
 const times = ctx => { const day = (ctx.state.log || {})[todayOf(ctx)] || {};
@@ -81,14 +81,15 @@ widget = {
     undo(ctx) { const l = ctx.state.last, d = todayOf(ctx); if (!l || l.day !== d) return; const log = { ...(ctx.state.log || {}) }, day = { ...(log[d] || {}) }; delete day[key(l.pet, l.task)]; log[d] = day; ctx.state.log = log; ctx.state.last = null; },
     tick(ctx, args) { const p = +args?.pet, task = args?.task; if (!PETS[p] || !PETS[p].tasks.includes(task)) return;
       const d = todayOf(ctx), log = { ...(ctx.state.log || {}) }, day = { ...(log[d] || {}) };
-      if (day[key(p, task)]) delete day[key(p, task)]; else { day[key(p, task)] = ctx.now; ctx.state.last = { day: d, pet: p, task }; }
+      if (day[key(p, task)]) { if (args?.value !== true) delete day[key(p, task)]; } else {   // value true only ticks: a stale small button never unticks
+      day[key(p, task)] = ctx.now; ctx.state.last = { day: d, pet: p, task }; }
       log[d] = day; for (const k of Object.keys(log)) if (+k < d - 30) delete log[k]; ctx.state.log = log; },
   },
   render(ctx) {
     const f = ctx.family, col = { ...root, align: "leading", spacing: 0 }, x = nextUp(ctx);
     if (f === "small") return VStack(col, second("Pets"), t(summary(ctx), 20, "bold", { minScale: 0.8, lineLimit: 2, ...LEFT }), Spacer({ minLength: 4 }),
       second(x ? "Next: " + x.pet.name : "See you tomorrow", 15, { minScale: 0.8, ...LEFT }), Spacer({ minLength: 8 }),
-      VStack({ margin: { horizontal: -4, bottom: -4 } }, x ? main(x.task, "tick", { pet: x.p, task: x.task }, { icon: "circle", height: 36, maxWidth: "infinity", label: x.pet.name })
+      VStack({ margin: { horizontal: -4, bottom: -4 } }, x ? main(x.task, "tick", { pet: x.p, task: x.task, value: true }, { icon: "circle", height: 36, maxWidth: "infinity", label: say(x) })
         : quiet("Undo", "undo", null, { icon: "arrow-bend-up-left", height: 36, maxWidth: "infinity" })));
     if (f === "medium") return HStack({ ...root, spacing: 16, align: "top" },
       ring(ctx, 122),

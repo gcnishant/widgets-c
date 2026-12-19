@@ -35,12 +35,12 @@ const plural = (k, one, many = one + "s") => k + " " + (k === 1 ? one : many);
 
 // the clicker window: 4 digit wheels, the leading zeros faint
 const wheels = (k, w, font) => { const s = String(Math.min(k, MAX)).padStart(4, "0"), lead = 4 - String(Math.min(k, MAX)).length, cw = (w - 3 * 6) / 4;
-  return HStack({ spacing: 6, label: plural(k, "count") }, [...s].map((d, i) => ZStack({ width: cw, height: font * 1.5, background: well, cornerRadius: 10 },
+  return HStack({ spacing: 6, label: "Count " + k }, [...s].map((d, i) => ZStack({ width: cw, height: font * 1.5, background: well, cornerRadius: 10 },
     t(d, font, "bold", { color: i < lead ? muted : ink, contentTransition: "numericText", accentable: i >= lead })))); };
 const plus = (o = {}) => main("Count", "add", null, { icon: "plus", ...o });
 // the clicker's own big round button, for medium
 const knob = d => Button({ action: "add" }, ZStack({ width: d, height: d }, Circle({ fill: accent }), Circle({ fill: { color: "#FFFFFF", opacity: 0.18 }, width: d * 0.72, height: d * 0.72 }), Icon("plus", { label: "Count", font: 34, weight: "bold", color: P("#FFFFFF", "#431614") })));
-const undo = (ctx, o = {}) => Button({ action: "undo", hidden: !(ctx.state.undo || []).length }, Icon("arrow-bend-up-left", { label: "Undo", font: 17, weight: "semibold", color: ink, width: 40, height: 40, border: { color: { color: ink, opacity: 0.3 }, width: 1 }, clip: "circle", ...o }));
+const undo = (ctx, o = {}) => Button({ action: "undo", hidden: !(ctx.state.undo || []).some(u => u.day === todayOf(ctx)) }, Icon("arrow-bend-up-left", { label: "Undo", font: 17, weight: "semibold", color: ink, width: 40, height: 40, border: { color: { color: ink, opacity: 0.3 }, width: 1 }, clip: "circle", ...o }));
 const reset = ctx => quiet("Reset", "reset", null, { icon: "arrow-counter-clockwise", hidden: n(ctx) === 0 });
 
 // taps by day, this week: a dot on the base line for no taps, a bar for some
@@ -66,15 +66,15 @@ widget = {
   timeline(ctx) { return midnights(ctx.now); },
   actions: {
     add(ctx) { const s = ctx.state, d = todayOf(ctx); if (n(ctx) >= MAX) return;
-      s.undo = [...(s.undo || []), { count: n(ctx), day: d }].slice(-20); s.count = n(ctx) + 1;
+      s.undo = [...(s.undo || []).filter(u => u.day === d), { count: n(ctx), day: d }].slice(-20);   // Undo reaches back only within today s.count = n(ctx) + 1;
       s.log = { ...(s.log || {}), [d]: tapsOn(ctx, d) + 1 }; for (const k of Object.keys(s.log)) if (+k < d - 30) delete s.log[k]; },
-    undo(ctx) { const s = ctx.state, last = (s.undo || []).pop(); if (!last) return;
-      if (last.reset) s.past = (s.past || []).slice(1);
+    undo(ctx) { const s = ctx.state; s.undo = (s.undo || []).filter(u => u.day === todayOf(ctx)); const last = s.undo.pop(); if (!last) return;
+      if (last.reset) { s.past = (s.past || []).slice(1); if (last.dropped) s.past.push(last.dropped); }
       else if (s.log?.[last.day] > 0) s.log[last.day] -= 1;
       s.count = last.count; },
     reset(ctx) { const s = ctx.state; if (!n(ctx)) return;
-      s.past = [{ n: n(ctx), day: todayOf(ctx) }, ...(s.past || [])].slice(0, 12);
-      s.undo = [...(s.undo || []), { count: n(ctx), reset: true }].slice(-20); s.count = 0; },
+      const d = todayOf(ctx), all = [{ n: n(ctx), day: d }, ...(s.past || [])];
+      s.past = all.slice(0, 12); s.undo = [...(s.undo || []).filter(u => u.day === d), { count: n(ctx), reset: true, day: d, dropped: all[12] || null }].slice(-20); s.count = 0; },
   },
   render(ctx) {
     const f = ctx.family, k = n(ctx), col = { ...root, align: "leading", spacing: 0 };

@@ -34,7 +34,7 @@ const countOn = (ctx, day) => Math.min(GOAL, (ctx.state.log || {})[day] ?? 0);
 const today = ctx => countOn(ctx, todayOf(ctx));
 const hourOf = ctx => Number(new Intl.DateTimeFormat("en-US", { timeZone: ctx.timeZone, hour: "numeric", hourCycle: "h23" }).format(new Date(ctx.now)));
 const when = ctx => hourOf(ctx) >= 17 ? "tonight" : "today";
-const runOf = ctx => streak(d => countOn(ctx, d) >= GOAL, todayOf(ctx));
+const runOf = ctx => streak(d => countOn(ctx, d) >= GOAL || undefined, todayOf(ctx));   // undefined, not false: an unfinished today does not break the streak
 const sayCount = ctx => { const n = today(ctx); return n >= GOAL ? "All three " + when(ctx) : n + " of 3 " + when(ctx); };
 
 // the motif: three stars that light up, one for each good thing
