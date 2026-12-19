@@ -107,7 +107,7 @@ widget = {
     const d = storage.get("data", null);
     if (d === null || d === undefined) return;
     if (typeof d !== "object" || (d.starts != null && !Array.isArray(d.starts))) throw new Error("data.json has a bad shape");
-    ctx.state.feed = { starts: (d.starts || []).filter(s => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s)).slice(-KEEP), length: typeof d.length === "number" ? d.length : null };
+    ctx.state.feed = { starts: (d.starts || []).filter(s => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s)).sort().slice(-KEEP), length: typeof d.length === "number" ? d.length : null };
   },
   timeline(ctx) { return midnights(ctx.now); },
   actions: {

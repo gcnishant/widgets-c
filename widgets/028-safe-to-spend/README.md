@@ -9,7 +9,7 @@ What's left of this week's spending budget, and what that leaves per day until t
 - **Lock Screen:** what's left to spend.
 - **Control:** an Add 5 button for Control Center, the Lock Screen or the Action button.
 
-The budget, currency and spends come from what you tell Claude. The quick buttons add small spends on the phone, and Undo removes the last one. Only this week's spends count. The week starts on Monday or Sunday if you say so, else on your region's first day.
+The budget, currency and spends come from what you tell Claude. The quick buttons add small spends on the phone, and Undo removes the last one. Only this week's spends count. A spend added with a quick button is kept only on the phone, so don't tell Claude about it too, or it counts twice. The week starts on Monday or Sunday if you say so, else on your region's first day.
 
 This widget only does arithmetic on what you tell it. It gives no financial advice.
 
