@@ -11,3 +11,23 @@ Every outside source a widget reads, what its terms are, and why it was picked. 
 - **Terms:** use falls under [GitHub's Terms of Service](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service) and its [Acceptable Use Policies](https://docs.github.com/en/site-policy/acceptable-use-policies/github-acceptable-use-policies). The widget reads one page for one user a few times a day, which is light, ordinary use.
 - **Why this one:** it's GitHub's own data and needs no token.
 - **Caveat:** this is a public web page, not GitHub's official API. GitHub can change its layout at any time, and if it does, the widget may stop reading it until the code is updated. The official way to get contribution counts is the [GraphQL API's contributionsCollection](https://docs.github.com/en/graphql/reference/objects#contributionscollection), but it needs a personal access token, which a shared widget can't safely hold.
+
+## Open-Meteo weather forecast
+
+- **Used by:** [002 Umbrella Today](../widgets/002-umbrella-today/)
+- **Address:** `https://api.open-meteo.com/v1/forecast` with the latitude and longitude of the city set in the widget's code, rounded to 2 decimals.
+- **How often:** about once an hour, plus when you tap the refresh button.
+- **What it is:** [Open-Meteo](https://open-meteo.com/), an open weather API that combines forecasts from national weather services. It needs no sign-in and no key.
+- **Terms:** the free API is for non-commercial use only, up to 10,000 calls a day, 5,000 an hour and 600 a minute, counted per IP address, so each phone has its own allowance. See [Open-Meteo's terms](https://open-meteo.com/en/terms). The data is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) and must be credited, so the widget shows "Weather by Open-Meteo". See [Open-Meteo's licence page](https://open-meteo.com/en/licence).
+- **Privacy:** the widget sends only the fixed city's coordinates, never your phone's location. Open-Meteo says its server logs can hold IP addresses and coordinates and are deleted after 90 days.
+- **Why this one:** it's well known, needs no key that a shared widget would have to hide, and allows calls straight from phones.
+
+## Open-Meteo air quality (Copernicus CAMS)
+
+- **Used by:** [003 Air Check](../widgets/003-air-check/)
+- **Address:** `https://air-quality-api.open-meteo.com/v1/air-quality` with the latitude and longitude of the city set in the widget's code, rounded to 2 decimals.
+- **How often:** every 30 minutes, plus when you tap the refresh button.
+- **What it is:** the [Open-Meteo Air Quality API](https://open-meteo.com/en/docs/air-quality-api), built on forecasts from the [Copernicus Atmosphere Monitoring Service (CAMS)](https://atmosphere.copernicus.eu/): the European forecast at about 11 km and the global one at about 45 km. Pollen is only available in Europe during the pollen season.
+- **Terms:** the same free, non-commercial terms and limits as the weather forecast above. Open-Meteo asks for credit to both the Copernicus data and Open-Meteo, so the widget shows "Air data by Open-Meteo, Copernicus CAMS".
+- **Privacy:** the widget sends only the fixed city's coordinates, never your phone's location.
+- **Why this one:** it needs no key and covers the whole world for the US Air Quality Index. These are model forecasts, not readings from a nearby sensor, so they can differ from a local monitor.

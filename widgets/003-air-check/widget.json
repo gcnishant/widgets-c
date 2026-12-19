@@ -1,0 +1,33 @@
+{
+ "skill": "48b56b1a.61ce242e",
+ "harness": "1.1",
+ "name": "Air Check",
+ "prompt": "A subtle, calm green, amber or red signal for air quality and pollen in one set city (no phone location), with words for each state and no raw numbers up front; larger sizes may add the detail. Credit Open-Meteo and Copernicus CAMS.",
+ "look": {
+  "level": 3,
+  "style": "Tinted sky",
+  "idea": "Is the air and pollen fine in my city now",
+  "hero": "A signal lamp and the air's verdict in words",
+  "archetype": "level",
+  "palette": "meaning: a soft mint, sand or rose ground by the air's state, deep matching ink, one signal dot",
+  "type": "rounded"
+ },
+ "hosts": [
+  "air-quality-api.open-meteo.com"
+ ],
+ "location": false,
+ "settings": [],
+ "connector": null,
+ "updates": [
+  {
+   "kind": "poll",
+   "origin": "inferred",
+   "minutes": 30
+  },
+  {
+   "kind": "clock",
+   "origin": "inferred",
+   "every": 60
+  }
+ ]
+}
