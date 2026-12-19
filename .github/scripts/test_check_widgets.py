@@ -143,8 +143,22 @@ def p_duplicate_number(r):
     shutil.copytree(src, os.path.join(r, "widgets", "020-focus-copy"))
 
 def p_gap(r):
-    w = first_widget(r, "042")
-    shutil.copytree(w, os.path.join(r, "widgets", "044-" + os.path.basename(w)[4:]))
+    # Copy the highest-numbered widget to the number after next, fixing its title and gallery row,
+    # so the only problem left is the skipped number. Works however many widgets the repo has.
+    base = os.path.join(r, "widgets")
+    last = max(d for d in os.listdir(base) if re.match(r"^\d{3}-", d))
+    num, slug = int(last[:3]), last[4:]
+    new_num = f"{num + 2:03d}"
+    dest = os.path.join(base, new_num + "-" + slug)
+    shutil.copytree(os.path.join(base, last), dest)
+    edit(os.path.join(dest, "README.md"), f"# {num:03d} ", f"# {new_num} ")
+    readme = os.path.join(r, "README.md")
+    with open(readme, encoding="utf-8") as f:
+        lines = f.read().split("\n")
+    i = next(k for k, l in enumerate(lines) if l.startswith(f"| {num:03d} |"))
+    lines.insert(i + 1, lines[i].replace(f"| {num:03d} |", f"| {new_num} |", 1).replace(last, new_num + "-" + slug))
+    with open(readme, "w", encoding="utf-8") as f:
+        f.write("\n".join(lines))
 
 def p_bad_folder(r):
     w = first_widget(r, "021")
@@ -217,7 +231,7 @@ CASES = [
     ("invalid JSON", "structure", "not valid JSON", p_bad_json),
     ("missing README.md", "structure", "missing README.md", p_missing_readme),
     ("duplicate number", "structure", "used by more than one folder", p_duplicate_number),
-    ("gap in numbers", "structure", "skip 043", p_gap),
+    ("gap in numbers", "structure", "with no gaps", p_gap),
     ("bad folder name", "structure", "three-digit number", p_bad_folder),
     ("stray build file", "structure", "unexpected file", p_stray_file),
     ("JavaScript syntax error", "structure", "syntax error", p_js_syntax),
