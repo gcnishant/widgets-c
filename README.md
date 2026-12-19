@@ -1,1 +1,40 @@
 # widgets-c
+
+A gallery of Home Screen widgets for the Claude app. C is the Roman numeral for 100, and the goal is 100 widgets.
+
+Each widget is a small piece of code that runs inside the Claude app on iPhone or iPad (iOS 26.4 or later) and shows up on your Home Screen or Lock Screen. You don't install anything from this repo directly. You ask Claude to build the widget for you from the code here, and Claude makes your own copy.
+
+## Gallery
+
+| # | Widget | What it solves | Screenshot |
+|---|--------|----------------|------------|
+| 001 | [Coding Streak](widgets/001-coding-streak/) | Shows how many days in a row you've coded, read from your public GitHub contribution calendar, with a commit-style grid of past weeks. | _coming soon_ |
+
+## How to get one
+
+1. Open the widget's folder and copy the request in its README.
+2. Paste it into Claude in the Claude app, along with the widget's code, and fill in anything personal it asks for (like your username).
+3. Add the widget to your Home Screen.
+
+The full steps are in [docs/install.md](docs/install.md). Every outside service a widget talks to is listed, with its terms, in [docs/data-sources.md](docs/data-sources.md).
+
+## Repo layout
+
+```
+widgets-c/
+  README.md            this gallery
+  LICENSE              MIT
+  docs/
+    install.md         how to get a widget onto your Home Screen
+    data-sources.md    every outside source used, its terms and why it was picked
+  widgets/
+    001-coding-streak/
+      README.md        what it does, the request to paste, permissions, sources
+      widget.js        the widget's code
+      widget.json      the widget's settings and look
+      screenshots/
+```
+
+## License
+
+MIT. See [LICENSE](LICENSE).

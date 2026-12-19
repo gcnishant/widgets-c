@@ -1,0 +1,34 @@
+{
+ "skill": "070e2f67.79dd98bd",
+ "harness": "1.1",
+ "name": "Coding Streak",
+ "prompt": "A coding streak widget that shows how many days in a row I've coded. Read it from my GitHub contributions (username your-github-username), including private repo contributions that my profile shows, instead of logging by hand.",
+ "look": {
+  "level": 3,
+  "style": "Commit grid",
+  "idea": "How many days in a row you've coded",
+  "hero": "the streak in days, beside a commit-style grid of past weeks",
+  "archetype": "dots",
+  "palette": "deep green, warm yellow",
+  "type": "default, hero 28 in small and medium, 34 in large"
+ },
+ "hosts": [
+  "github.com"
+ ],
+ "location": false,
+ "settings": [],
+ "connector": null,
+ "updates": [
+  {
+   "kind": "poll",
+   "origin": "asked",
+   "words": "every few hours",
+   "minutes": 240
+  },
+  {
+   "kind": "clock",
+   "origin": "inferred",
+   "every": 1440
+  }
+ ]
+}
