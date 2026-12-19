@@ -135,10 +135,19 @@ def widget_dirs(root):
     return sorted(os.path.join(base, d) for d in os.listdir(base) if os.path.isdir(os.path.join(base, d)))
 
 
+_JSON_CACHE = {}
+
+
 def load_json(path, report):
+    """Parse a JSON file once, so a parse error is reported once."""
+    key = os.path.abspath(path)
+    if key in _JSON_CACHE:
+        return _JSON_CACHE[key]
+    _JSON_CACHE[key] = None
     try:
         with open(path, encoding="utf-8") as f:
-            return json.load(f)
+            _JSON_CACHE[key] = json.load(f)
+            return _JSON_CACHE[key]
     except (json.JSONDecodeError, UnicodeDecodeError) as e:
         report.add("structure", path, getattr(e, "lineno", None), f"not valid JSON: {e}")
     except OSError as e:
@@ -533,10 +542,14 @@ def gallery_rows(root, report):
 
 
 def check_structure(root, cfg, report, require_tools):
-    # every JSON file in the repo parses
+    # every JSON file in the repo parses, and no junk files are committed
     for path in all_files(root):
         if path.endswith(".json"):
             load_json(path, report)
+        name = os.path.basename(path)
+        if (name in (".DS_Store", "Thumbs.db") or name.endswith((".pyc", ".pyo")) or "__pycache__" in path.split(os.sep)
+                or name == ".env" or name.startswith(".env.")):
+            report.add("structure", path, None, "junk or local file that shouldn't be committed (cache, system or .env file)")
     base = os.path.join(root, "widgets")
     if not os.path.isdir(base):
         report.add("structure", "widgets", None, "the widgets/ folder is missing")

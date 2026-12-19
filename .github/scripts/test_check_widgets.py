@@ -186,6 +186,11 @@ def p_screenshot_city(r):
     png(p)
     exif(p, "-XMP-photoshop:City=Springfield", "-XMP-dc:Creator=Somebody")
 
+def p_junk_file(r):
+    os.makedirs(os.path.join(r, "docs", "__pycache__"))
+    with open(os.path.join(r, "docs", "__pycache__", "x.pyc"), "wb") as f:
+        f.write(b"\0")
+
 def p_screenshot_not_image(r):
     with open(os.path.join(first_widget(r, "028"), "screenshots", "notes.txt"), "w") as f:
         f.write("draft\n")
@@ -222,6 +227,7 @@ CASES = [
     ("screenshot with GPS", "screenshots", "GPSLatitude", p_screenshot_gps),
     ("screenshot with city and creator", "screenshots", "City", p_screenshot_city),
     ("non-image in screenshots/", "structure", "only images and README.md", p_screenshot_not_image),
+    ("cache file committed", "structure", "shouldn't be committed", p_junk_file),
 ]
 NEEDS = {"JavaScript syntax error": "node", "screenshot with GPS": "exiftool", "screenshot with city and creator": "exiftool"}
 
@@ -255,7 +261,7 @@ PASSES = [
 
 def fresh(tmp, name):
     dest = os.path.join(tmp, re.sub(r"\W+", "-", name))
-    shutil.copytree(ROOT, dest, ignore=shutil.ignore_patterns(".git"))
+    shutil.copytree(ROOT, dest, ignore=shutil.ignore_patterns(".git", "__pycache__"))
     return dest
 
 
@@ -311,6 +317,10 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         code, out = run_checker(fresh(tmp, "clean"))
         report("clean copy of the repo passes", code == 0, out)
+        if code != 0:
+            print("\nThe repo itself doesn't pass the widget checks (see above), so the planted-problem "
+                  "tests can't run. Fix those problems first.")
+            return 1
         for label, plant in PASSES:
             r = fresh(tmp, "ok-" + label)
             plant(r)
