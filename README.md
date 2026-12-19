@@ -37,6 +37,9 @@ Each widget is a small piece of code that runs inside the Claude app on iPhone o
 | 027 | [Last Feed](widgets/027-last-feed/) | One tap logs a baby's feed as left, right or bottle, with a live time since the last one. | _coming soon_ |
 | 028 | [Safe to Spend](widgets/028-safe-to-spend/) | What's left of this week's budget and per day, from amounts you tell Claude, with no bank link. | _coming soon_ |
 | 029 | [Card of the Day](widgets/029-card-of-the-day/) | A flashcard a day from cards you give Claude: flip it, then Got it or Again. | _coming soon_ |
+| 030 | [Gita Verse](widgets/030-gita-verse/) | A verse of the Bhagavad Gita each day in Annie Besant's public-domain translation, with its reference, all kept inside the widget. | _coming soon_ |
+| 031 | [Bible Verse](widgets/031-bible-verse/) | A Bible verse each day from the public-domain World English Bible, with its reference, all kept inside the widget. | _coming soon_ |
+| 032 | [Quran Verse](widgets/032-quran-verse/) | A verse of the Quran each day in Pickthall's public-domain translation, with its surah and verse, all kept inside the widget. | _coming soon_ |
 
 ## How to get one
 
