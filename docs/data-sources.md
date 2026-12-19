@@ -46,6 +46,16 @@ Every outside source a widget reads, what its terms are, and why it was picked. 
 - **What it is:** short text kept inside the widget's code. Nothing is fetched.
 - **Where it comes from:** written for this repo, in plain words, and shared under its [MIT license](../LICENSE). The definitions are not copied from any dictionary, and no line quotes a book, song or person.
 
+## Public-domain scripture translations
+
+- **Used by:** [030 Gita Verse](../widgets/030-gita-verse/) (283 verses), [031 Bible Verse](../widgets/031-bible-verse/) (366 verses) and [032 Quran Verse](../widgets/032-quran-verse/) (357 verses).
+- **What it is:** verses kept inside each widget's code, one shown per day by the date. Nothing is fetched, and the widgets have no links.
+- **Bhagavad Gita:** Annie Besant's translation, fourth edition (G. A. Natesan & Co., Madras, 1922). Copied from the proofread and validated transcription of that edition on [English Wikisource](https://en.wikisource.org/wiki/Index:Bhagavad_Gita_-_Annie_Besant_4th_edition.djvu), and checked against the scan of the same edition on the [Internet Archive](https://archive.org/details/bhagavadgitaorlo00besa). Public domain in the United States (published 1922), and Besant died in 1933.
+- **Bible:** the World English Bible from [eBible.org](https://ebible.org/engwebp/), the edition that writes the divine name as "LORD". Its editors dedicated it to the public domain. Checked against the World English Bible on [Project Gutenberg](https://www.gutenberg.org/ebooks/8247).
+- **Quran:** Marmaduke Pickthall, *The Meaning of the Glorious Koran* (1930). Copied from the [Internet Sacred Text Archive](https://archive.sacred-texts.com/isl/pick/index.htm) and checked against the Pickthall lines of [Project Gutenberg eBook #16955](https://www.gutenberg.org/ebooks/16955), which was proofread against paper copies. Works published in 1930 entered the public domain in the United States on January 1, 2026, and Pickthall died in 1936.
+- **How the text was handled:** wording, spelling and punctuation are kept as each source prints them. Footnote marks are left out, the lines of a Bible poem are joined with spaces, and a stray space before question marks in the Quran transcription is taken out. When a speech runs on past the verse, the verse keeps its opening quote mark without a closing one, as the translation prints it. Only verses short enough to show whole are kept, and no commentary or headings are added.
+- **Why these:** each is a full, respected translation that anyone may copy, so the verses can ship inside the widget with no service, key or request.
+
 ## What you tell Claude
 
 - **Used by:** [014 Bills Due](../widgets/014-bills-due/), [017 Big Day Countdown](../widgets/017-big-day-countdown/), [024 Sober Days](../widgets/024-sober-days/), [025 Cycle Day](../widgets/025-cycle-day/), [028 Safe to Spend](../widgets/028-safe-to-spend/) and [029 Card of the Day](../widgets/029-card-of-the-day/).

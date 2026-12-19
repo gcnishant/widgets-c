@@ -1,0 +1,25 @@
+{"skill": "48b56b1a.7cb17cdc", 
+ "harness": "1.1",
+ "name": "Quran Verse",
+ "prompt": "A verse of the day from the Quran, in a public-domain translation (Marmaduke Pickthall's, 1930), with the verses carried inside the widget. One verse per day by date, with its reference and the translation named. Private-first: no requests, no links, no location, nothing personal.",
+ "look": {
+  "level": 1,
+  "style": "Printed page",
+  "idea": "Today's verse, with where it is from",
+  "hero": "the reference, large, with the verse in full beside a thin rule like a printed column",
+  "archetype": "headline",
+  "palette": "pale green-white page with deep green ink and rule; near black with light ink and a soft green rule in dark mode",
+  "type": "default, verse regular, reference semibold"
+ },
+ "hosts": [],
+ "location": false,
+ "settings": [],
+ "connector": null,
+ "updates": [
+  {
+   "kind": "clock",
+   "origin": "inferred",
+   "every": 1440
+  }
+ ]
+}
