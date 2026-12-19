@@ -1,1 +1,26 @@
-{"skill": "48b56b1a.aeb3430c", "harness": "1.1", "name": "Month Calendar", "prompt": "A month calendar widget: this month at a glance with today marked, and buttons to look at other months and come back. Private-first: no location, no outside service, nothing sent anywhere.", "look": {"level": 3, "style": "Tear-off block", "idea": "Today's date and where it sits in the month", "hero": "today's number on a deep red tear-off block, beside the month grid with today in a red disc", "archetype": "tiles", "palette": "light red ground, deep red block and today disc, dark red ink", "type": "default, number 48 bold"}, "hosts": [], "location": false, "settings": [], "connector": null, "updates": [{"kind": "clock", "origin": "inferred", "every": 1440}]}
+{
+ "skill": "48b56b1a.b05bb08a",
+ "harness": "1.1",
+ "name": "Month Calendar",
+ "prompt": "A month calendar widget: this month at a glance with today marked, and buttons to look at other months and come back. Private-first: no location, no outside service, nothing sent anywhere.",
+ "look": {
+  "level": 3,
+  "style": "Tear-off block",
+  "idea": "Today's date and where it sits in the month",
+  "hero": "today's number on a deep red tear-off block, beside the month grid with today in a red disc",
+  "archetype": "tiles",
+  "palette": "light red ground, deep red block and today disc, dark red ink",
+  "type": "default, number 48 bold"
+ },
+ "hosts": [],
+ "location": false,
+ "settings": [],
+ "connector": null,
+ "updates": [
+  {
+   "kind": "clock",
+   "origin": "inferred",
+   "every": 1440
+  }
+ ]
+}

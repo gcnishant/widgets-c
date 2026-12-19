@@ -1,5 +1,5 @@
 {
- "skill": "48b56b1a.69410577",
+ "skill": "48b56b1a.5fbeb7a5",
  "harness": "1.1",
  "name": "Fuel Log",
  "prompt": "A fuel log widget: fill-ups that I tell Claude in chat, with miles per gallon. Starts empty. Private-first: no location, no outside service, nothing sent anywhere.",

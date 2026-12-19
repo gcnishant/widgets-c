@@ -34,8 +34,10 @@ const money = (ctx, v) => new Intl.NumberFormat(ctx.locale, { style: "currency",
 const metric = ctx => ctx.state.units === "metric";
 const unit = ctx => (metric(ctx) ? "L/100 km" : "mpg"), fuel = ctx => (metric(ctx) ? "L" : "gal"), dist = ctx => (metric(ctx) ? "km" : "mi");
 // Each fill-up after the first gets a figure: mpg, or liters per 100 km.
-const rows = ctx => { const f = ctx.state.fills; return f.map((x, i) => { const miles = i ? x.odometer - f[i - 1].odometer : 0, ok = i > 0 && miles > 0 && x.gallons > 0;
-  return { ...x, miles: ok ? miles : 0, figure: ok ? (metric(ctx) ? 100 * x.gallons / miles : miles / x.gallons) : null }; }); };
+// A figure past what a car can do (over 150 mpg, or under 1.6 L/100 km) means a fill-up is missing or mistyped, so it is left out.
+const rows = ctx => { const f = ctx.state.fills; return f.map((x, i) => { const miles = i ? x.odometer - f[i - 1].odometer : 0, mpg = x.gallons > 0 ? miles / x.gallons : 0;
+  const ok = i > 0 && miles > 0 && (metric(ctx) ? 100 * x.gallons / miles >= 1.6 : mpg <= 150);
+  return { ...x, miles: ok ? miles : 0, figure: ok ? (metric(ctx) ? 100 * x.gallons / miles : mpg) : null }; }); };
 const totals = ctx => { const r = rows(ctx).filter(x => x.figure != null), miles = r.reduce((a, x) => a + x.miles, 0), gal = r.reduce((a, x) => a + x.gallons, 0);
   const spent = ctx.state.fills.reduce((a, x) => a + (x.cost || 0), 0), costed = ctx.state.fills.some(x => x.cost > 0);
   return { n: r.length, miles, gal, avg: r.length ? (metric(ctx) ? 100 * gal / miles : miles / gal) : null, spent, costed, last: r[r.length - 1] || null }; };
@@ -68,9 +70,13 @@ widget = {
   async load(ctx) {
     const d = storage.get("data", null), raw = Array.isArray(d?.fills) ? d.fills : [];
     ctx.state.units = d?.units === "metric" ? "metric" : "us";
-    ctx.state.fills = raw.filter(x => x && !isNaN(dayOf(x.date, "UTC")) && Number(x.odometer) > 0 && Number(x.gallons) > 0)
-      .map(x => ({ date: String(x.date).slice(0, 10), odometer: Number(x.odometer), gallons: Number(x.gallons), cost: Number(x.cost) > 0 ? Number(x.cost) : 0 }))
-      .sort((a, b) => a.odometer - b.odometer).slice(-60);
+    const iso = day => new Date(day * DAY).toISOString().slice(0, 10);
+    const list = raw.filter(x => x && !isNaN(dayOf(x.date, "UTC")) && Number(x.odometer) > 0 && Number(x.gallons) >= 0.1 && Number(x.gallons) < 500)
+      .map(x => ({ date: iso(dayOf(x.date, "UTC")), odometer: Number(x.odometer), gallons: Number(x.gallons), cost: Number(x.cost) > 0 ? Number(x.cost) : 0 }))
+      .sort((a, b) => a.odometer - b.odometer);
+    // Two fill-ups at the same odometer are one stop: their fuel and cost add up.
+    const merged = []; for (const x of list) { const last = merged[merged.length - 1]; if (last && last.odometer === x.odometer) { last.gallons += x.gallons; last.cost += x.cost; last.date = x.date > last.date ? x.date : last.date; } else merged.push({ ...x }); }
+    ctx.state.fills = merged.slice(-60);
   },
   actions: { async refresh(ctx) { await widget.load(ctx); } },
   leftOut: { small: ["refresh"] },

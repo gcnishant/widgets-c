@@ -97,6 +97,6 @@ widget = {
       Text("Shabbat · " + CITY.short, { font: 15, weight: "semibold", lineLimit: 1 }),
       Text("Candles " + dayWord(ctx, s.candles) + " " + clock(ctx, s.candles), { font: 15, lineLimit: 1, minScale: 0.6 }),
       Text("Havdalah " + dayWord(ctx, s.havdalah) + " " + clock(ctx, s.havdalah), { font: 15, color: "secondary", lineLimit: 1, minScale: 0.6 })); },
-    inline: ctx => { const s = current(ctx), on = lit(ctx); return Text((on ? "Havdalah " + clock(ctx, s.havdalah) : "Candles " + dayWord(ctx, s.candles) + " " + clock(ctx, s.candles)), { lineLimit: 1, minScale: 0.6 }); },
+    inline: ctx => { const s = current(ctx), on = lit(ctx); return Text((on ? "Havdalah " + dayWord(ctx, s.havdalah) + " " + clock(ctx, s.havdalah) : "Candles " + dayWord(ctx, s.candles) + " " + clock(ctx, s.candles)), { lineLimit: 1, minScale: 0.6 }); },
   },
 };

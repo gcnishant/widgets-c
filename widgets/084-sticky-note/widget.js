@@ -29,7 +29,7 @@ const { t, second, round } = S;
 const noteOf = ctx => ctx.state.note || "";
 // The note's size follows its length: a few words stand large, a longer note steps down.
 const sizeFor = (text, family) => { const n = text.length;
-  if (family === "small") return n <= 14 ? 20 : n <= 50 ? 17 : 15;
+  if (family === "small") return n <= 14 ? 20 : n <= 50 ? 17 : n <= 70 ? 15 : 13;
   if (family === "medium") return n <= 30 ? 28 : 20;
   if (family === "extraLarge") return 48;
   return 34; };
@@ -49,7 +49,7 @@ widget = {
   refreshMinutes: 60,
   async load(ctx) {
     const d = storage.get("data", null), note = typeof d?.note === "string" ? d.note.replace(/\s+/g, " ").trim().slice(0, 100) : "";
-    ctx.state.note = note; ctx.state.at = note && typeof d?.at === "string" ? d.at : null;
+    ctx.state.note = note; ctx.state.at = note && (typeof d?.at === "string" || typeof d?.at === "number") ? d.at : null;
   },
   timeline(ctx) { return midnights(ctx.now); },
   actions: { async refresh(ctx) { await widget.load(ctx); } },
@@ -59,7 +59,7 @@ widget = {
     const words = (font, o) => t(note, font, "semibold", { lineLimit: 12, minScale: 0.6, privacy: true, accentable: true, ...LEFT, maxHeight: "infinity", frameAlign: "topLeading", ...o });
     const text = note ? words(sizeFor(note, f)) : empty(ctx, small || f === "medium");
     if (small) return ZStack({ ...S.root, padding: 0, fullBleed: true, align: "topLeading" }, corner(W, H, 28),
-      VStack({ align: "leading", spacing: 8, ...FULL, padding: 20 }, VStack({ ...FULL, frameAlign: "topLeading" }, text), note ? second(setLine(ctx), 13, { color: S.muted, height: 18, ...LEFT }) : null));
+      VStack({ align: "leading", spacing: 8, ...FULL, padding: 20 }, VStack({ ...FULL, frameAlign: "topLeading" }, text), note && note.length <= 60 ? second(setLine(ctx), 13, { color: S.muted, height: 18, ...LEFT }) : null));
     // Medium and up: a pin and the day it was set on the top line, refresh at its end, the note under it.
     const head = HStack({ spacing: 8, height: 32 }, Icon("push-pin", { font: 17, style: "fill", color: S.accent, label: "Pinned" }), second(note ? setLine(ctx) : "Sticky note", 15, LEFT),
       round("arrow-clockwise", "Refresh", "refresh", {}, { offset: { x: 6 } }));

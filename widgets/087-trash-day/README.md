@@ -8,7 +8,7 @@ The next trash and recycling pickups, as a charcoal bin and a blue bin with thei
 - **Extra large and iPad:** adds this week and the next three, with pickup days marked.
 - **Lock Screen:** the next pickups.
 
-The schedule is set in `PICKUPS` at the top of `widget.js`. It starts as a placeholder: trash on Tuesdays and Fridays, recycling every other Wednesday. Change it to your own. Put out marks the bins as at the curb for that pickup, and a second tap takes it back. The widget doesn't know about holiday changes to the schedule.
+The schedule is set in `PICKUPS` at the top of `widget.js`. It starts as a placeholder: trash on Tuesdays and Fridays, recycling every other Wednesday from December 9, 2026. Change it to your own. Put out marks the bins as at the curb for that pickup, and a second tap takes it back. The widget doesn't know about holiday changes to the schedule.
 
 ## Get it
 

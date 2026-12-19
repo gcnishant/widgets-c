@@ -110,7 +110,7 @@ widget = {
     circular: ctx => VStack({ spacing: 0 }, Text(sayDay(todayOf(ctx), ctx.locale, { weekday: "short" }), { font: 13, weight: "semibold", lineLimit: 1 }), Text(String(partsOf(todayOf(ctx)).n), { font: 28, weight: "bold", lineLimit: 1, minScale: 0.6 })),
     rectangular: ctx => { const d = todayOf(ctx);
       return VStack({ align: "leading", spacing: 0, maxWidth: "infinity", frameAlign: "leading" },
-        Text(monthName(partsOf(d).year, partsOf(d).month, ctx.locale) + " · Week " + weekNumber(d), { font: 15, weight: "semibold", lineLimit: 1, minScale: 0.6 }),
+        Text(monthName(partsOf(d).year, partsOf(d).month, ctx.locale) + " · Week " + weekNumber(weekOf(d, FIRST_WEEKDAY)[FIRST_WEEKDAY === 0 ? 1 : 0]), { font: 15, weight: "semibold", lineLimit: 1, minScale: 0.6 }),
         HStack({ spacing: 0 }, weekOf(d, FIRST_WEEKDAY).map(x => VStack({ spacing: 0, maxWidth: "infinity" },
           Text(sayDay(x, ctx.locale, { weekday: "narrow" }), { font: 13, color: "secondary" }),
           Text(String(partsOf(x).n), { font: 15, weight: x === d ? "bold" : "regular", color: x === d ? undefined : "secondary", monospacedDigit: true }))))); },

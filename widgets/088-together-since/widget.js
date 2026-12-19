@@ -21,7 +21,7 @@ const dayOf = (when, zone) => {
 };
 const partsOf = day => { const d = new Date(day * DAY); return { year: d.getUTCFullYear(), month: d.getUTCMonth() + 1, n: d.getUTCDate(), weekday: d.getUTCDay() }; };
 const sayDay = (day, locale, options = { weekday: "short", month: "short", day: "numeric" }) => formatOf(locale, { ...options, timeZone: "UTC" }).format(new Date(day * DAY));
-const sayIn = n => (n === 0 ? "today" : n === 1 ? "tomorrow" : n === -1 ? "yesterday" : n > 0 ? "in " + n + " days" : -n + " days ago");
+const sayIn = n => (n === 0 ? "today" : n === 1 ? "tomorrow" : n === -1 ? "yesterday" : n > 0 ? "in " + n.toLocaleString("en-US") + " days" : (-n).toLocaleString("en-US") + " days ago");
 const count = (n, one, many = one + "s") => n + " " + (+n === 1 ? one : many);
 const daysInMonth = (year, month) => partsOf(dayAt(year, month + 1, 0)).n;
 const midnights = (now, n = 3) => Array.from({ length: n }, (_, i) => { const d = new Date(now); return { at: new Date(d.getFullYear(), d.getMonth(), d.getDate() + i + 1).getTime() + 1000, state: {} }; });
@@ -38,21 +38,22 @@ const ordinal = n => n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "
 // The k-th anniversary. A Feb 29 start falls on Feb 28 in years that have no Feb 29.
 const anniversary = (start, k) => { const p = partsOf(start), y = p.year + k; return dayAt(y, p.month, Math.min(p.n, daysInMonth(y, p.month))); };
 const yearsDone = (start, today) => { let k = Math.max(0, partsOf(today).year - partsOf(start).year); while (k > 0 && anniversary(start, k) > today) k--; return k; };
-// Years, months and days between two dates, as a calendar counts them.
-const ymd = (start, today) => { const a = partsOf(start), b = partsOf(today); let y = b.year - a.year, m = b.month - a.month, d = b.n - a.n;
-  if (d < 0) { m--; d += daysInMonth(b.month === 1 ? b.year - 1 : b.year, b.month === 1 ? 12 : b.month - 1); }
-  if (m < 0) { y--; m += 12; } return { y, m, d }; };
-const spanWords = (start, today) => { const s = ymd(start, today), parts = [];
-  if (s.y) parts.push(count(s.y, "year")); if (s.m) parts.push(count(s.m, "month")); if (s.d || !parts.length) parts.push(count(s.d, "day")); return parts.join(", "); };
+// Years, months and days between two dates, as a calendar counts them: whole months first (a month on from Jan 31 is Feb 28), then the days left.
+const addMonths = (start, n) => { const p = partsOf(start), m = p.month - 1 + n, y = p.year + Math.floor(m / 12), mo = ((m % 12) + 12) % 12 + 1; return dayAt(y, mo, Math.min(p.n, daysInMonth(y, mo))); };
+const ymd = (start, today) => { let months = Math.max(0, (partsOf(today).year - partsOf(start).year) * 12 + partsOf(today).month - partsOf(start).month + 1);
+  while (months > 0 && addMonths(start, months) > today) months--; return { y: Math.floor(months / 12), m: months % 12, d: today - addMonths(start, months) }; };
+const spanWords = (start, today, short) => { const s = ymd(start, today), parts = [];
+  if (s.y) parts.push(count(s.y, "year")); if (s.m) parts.push(count(s.m, "month")); if ((s.d && !(short && parts.length > 1)) || !parts.length) parts.push(count(s.d, "day")); return parts.join(", "); };
 const info = ctx => { const s = sinceOf(ctx), today = todayOf(ctx); if (isNaN(s)) return null;
-  const k = yearsDone(s, today), last = k ? anniversary(s, k) : s, next = anniversary(s, k + 1);
-  return { s, today, days: today - s, k, next, left: next - today, share: Math.max(0, Math.min(1, (today - last) / (next - last))) }; };
+  const k = yearsDone(s, today), last = k ? anniversary(s, k) : s, next = anniversary(s, k + 1), isToday = k > 0 && last === today;
+  // On the day itself, the anniversary is today: left is 0, k is the one being kept today and the ring is full.
+  return { s, today, days: today - s, k: isToday ? k - 1 : k, next: isToday ? today : next, left: isToday ? 0 : next - today, share: isToday ? 1 : Math.max(0, Math.min(1, (today - last) / (next - last))) }; };
 // What comes next: the next three anniversaries and the round numbers of days, soonest first.
-const milestones = ctx => { const x = info(ctx); if (!x || x.days < 0) return [];
+const milestones = ctx => { const x = info(ctx); if (!x) return []; const done = Math.max(0, x.days);
   const list = [1, 2, 3].map(i => ({ day: anniversary(x.s, x.k + i), what: ordinal(x.k + i) + " anniversary" }));
-  const step = x.days < 1000 ? 100 : 500; for (let n = (Math.floor(x.days / step) + 1) * step, i = 0; i < 6; n += step, i++) list.push({ day: x.s + n, what: num(ctx, n) + " days" });
-  if (x.days < 10000) list.push({ day: x.s + 10000, what: num(ctx, 10000) + " days" });
-  return list.filter((m, i, all) => all.findIndex(o => o.day === m.day && o.what === m.what) === i).sort((a, b) => a.day - b.day).slice(0, 10); };
+  const step = done < 1000 ? 100 : 500; for (let n = (Math.floor(done / step) + 1) * step, i = 0; i < 6; n += step, i++) list.push({ day: x.s + n, what: num(ctx, n) + " days" });
+  if (done < 10000) list.push({ day: x.s + 10000, what: num(ctx, 10000) + " days" });
+  return list.filter((m, i, all) => m.day >= x.today && all.findIndex(o => o.day === m.day && o.what === m.what) === i).sort((a, b) => a.day - b.day).slice(0, 10); };
 
 // The motif: one thick ring from the last anniversary to the next, with a heart in its middle.
 const ring = (ctx, d) => { const x = info(ctx), lw = Math.round(d / 10), share = x && x.days >= 0 ? x.share : 0;
@@ -60,10 +61,10 @@ const ring = (ctx, d) => { const x = info(ctx), lw = Math.round(d / 10), share =
     Circle({ stroke: { color: S.ink, opacity: 0.18 }, lineWidth: lw, width: d - lw, height: d - lw }),
     share > 0 ? Circle({ trim: [0, share], stroke: S.accent, lineWidth: lw, lineCap: "round", rotation: -90, width: d - lw, height: d - lw, accentable: true }) : null,
     Icon("heart", { font: Math.round(d / 3), style: "fill", color: S.accent })); };
-const nextLine = (ctx, x) => (x.left === 0 ? ordinal(x.k) + " anniversary today" : ordinal(x.k + 1) + " anniversary " + sayIn(x.left));
+const nextLine = (ctx, x) => (x.left === 0 ? ordinal(x.k + 1) + " anniversary today" : ordinal(x.k + 1) + " anniversary " + sayIn(x.left));
 const hero = (ctx, font = 34) => { const x = info(ctx);
   if (x.days < 0) return VStack({ align: "leading", spacing: 2, ...LEFT }, second("Starts"), t(sayIn(-x.days), font, "bold", { minScale: 0.7 }), second(sayDay(x.s, ctx.locale, { month: "long", day: "numeric", year: "numeric" }), 15));
-  return VStack({ align: "leading", spacing: 2, ...LEFT }, second("Together"), t(count(num(ctx, x.days), "day"), font, "bold", { accentable: true, contentTransition: "numericText", minScale: 0.7 }), second(spanWords(x.s, x.today), 15, { minScale: 0.8 })); };
+  return VStack({ align: "leading", spacing: 2, ...LEFT }, second("Together"), t(count(num(ctx, x.days), "day"), font, "bold", { accentable: true, contentTransition: "numericText", minScale: 0.7 }), second(spanWords(x.s, x.today, font < 34), 15, { minScale: 0.8 })); };
 const empty = small => VStack({ align: "leading", spacing: 8, ...FULL, frameAlign: "topLeading" },
   Icon("heart", { font: small ? 34 : 48, style: "duotone", color: S.ink, fill: S.accent, label: "Heart" }), Spacer({ minLength: 0 }), t("No date yet", small ? 20 : 28, "bold", LEFT));
 const row = (ctx, m, h) => HStack({ spacing: 12, height: h, maxWidth: "infinity" },
@@ -71,8 +72,9 @@ const row = (ctx, m, h) => HStack({ spacing: 12, height: h, maxWidth: "infinity"
   t(m.what, 15, "semibold", { ...LEFT, minScale: 0.8 }), second(m.day - todayOf(ctx) <= 1 ? sayIn(m.day - todayOf(ctx)) : count(num(ctx, m.day - todayOf(ctx)), "day"), 15, { fixedSize: true }));
 const list = (ctx, h) => List({ id: "milestones", spacing: 0 }, Header({ height: 32, align: "center", padding: { trailing: 32 } }, t("Coming up", 17, "semibold", { ...LEFT, minScale: 0.8 })), milestones(ctx).map(m => row(ctx, m, h)));
 // The years as dots: one a month since the start, the months gone by filled.
-const months = (ctx, w, h) => { const x = info(ctx), done = Math.max(0, ymd(x.s, x.today).y * 12 + ymd(x.s, x.today).m), total = Math.max(60, Math.ceil((done + 1) / 12) * 12), cols = 12;
-  const data = Array.from({ length: total }, (_, i) => (i < done ? 1 : i === done ? 0.4 : 0)), cell = Math.min(w / cols, (h - 28) / (total / cols));
+// After 10 years only the last 10 show, so the dots stay large enough to see.
+const months = (ctx, w, h) => { const x = info(ctx), done = Math.max(0, ymd(x.s, x.today).y * 12 + ymd(x.s, x.today).m), cols = 12, skip = Math.max(0, Math.floor(done / 12) - 9) * 12, total = Math.max(60, Math.ceil((done + 1) / 12) * 12) - skip;
+  const data = Array.from({ length: total }, (_, i) => (i + skip < done ? 1 : i + skip === done ? 0.4 : 0)), cell = Math.min(w / cols, (h - 28) / (total / cols));
   return VStack({ align: "leading", spacing: 8, width: w, height: h }, HStack({ width: w, height: 20 }, t("Month by month", 15, "semibold"), Spacer(), second(count(done, "month"), 13)),
     Dots({ data, columns: cols, gap: 0.3, color: S.accent, empty: { color: S.ink, opacity: 0.15 }, width: cell * cols, height: cell * total / cols, label: "Months together, one dot a month" })); };
 
@@ -80,8 +82,8 @@ widget = {
   layout: 2,
   initialState: { since: null },
   refreshMinutes: 60,
-  async load(ctx) { const d = storage.get("data", null), s = typeof d?.since === "string" ? d.since.slice(0, 10) : "";
-    ctx.state.since = !isNaN(dayOf(s, "UTC")) ? s : null; },
+  async load(ctx) { const d = storage.get("data", null), s = typeof d?.since === "string" ? d.since.trim().slice(0, 10) : "", [y, m, n] = s.split("-").map(Number), ok = /^\d{4}-\d{2}-\d{2}$/.test(s) && m >= 1 && m <= 12 && n >= 1 && n <= daysInMonth(y, m);
+    ctx.state.since = ok ? s : null; },
   timeline(ctx) { return midnights(ctx.now); },
   relevantNow(ctx) { const x = info(ctx); return !!x && x.days >= 0 && x.left <= 1; },
   actions: { async refresh(ctx) { await widget.load(ctx); } },

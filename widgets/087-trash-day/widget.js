@@ -1,9 +1,9 @@
 // Trash Day: the next trash and recycling pickups, worked out on the phone from a weekly schedule. No location, no web requests.
-// Set your own schedule in PICKUPS. days: weekdays, 0 Sunday to 6 Saturday. every: 2 for every other week, counted from the week of start.
+// Set your own schedule in PICKUPS (one or more). days: weekdays, 0 Sunday to 6 Saturday. every: 2 for every other week, counted from the week of start; start is the first pickup.
 // Holiday changes to the schedule are not known to the widget.
 const PICKUPS = [
   { name: "Trash", icon: "trash", days: [2, 5] },                                   // every Tuesday and Friday
-  { name: "Recycling", icon: "recycle", days: [3], every: 2, start: "2027-01-06" },  // every other Wednesday, counting from Jan 6, 2027
+  { name: "Recycling", icon: "recycle", days: [3], every: 2, start: "2026-12-09" },  // every other Wednesday, from Dec 9, 2026
 ];
 
 const FULL = { maxWidth: "infinity", maxHeight: "infinity" };
@@ -37,8 +37,11 @@ const { t, second } = S;
 const BIN = [P("#3C4650", "#4A5562"), P("#2B5FC2", "#2F66CC")], ON = "#FFFFFF", ON2 = "#FFFFFFD1";
 
 const todayOf = ctx => dayOf(ctx.now, ctx.timeZone);
+// Every other week counts calendar weeks (Sunday to Saturday) from the week of start, and starts on that date.
+const weekStart = day => day - partsOf(day).weekday;
 const isPickup = (p, day) => { if (!p.days.includes(partsOf(day).weekday)) return false; if (!(p.every > 1)) return true;
-  const n = Math.floor((day - dayOf(p.start, "UTC")) / 7); return ((n % p.every) + p.every) % p.every === 0; };
+  const start = dayOf(p.start, "UTC"); if (isNaN(start) || day < start) return false;
+  const n = Math.round((weekStart(day) - weekStart(start)) / 7); return n % p.every === 0; };
 const nextOf = (p, from) => { for (let d = from; d < from + 120; d++) if (isPickup(p, d)) return d; return null; };
 // Every pickup in the days ahead, soonest first; two on one day stay side by side.
 const ahead = (ctx, n = 40) => { const today = todayOf(ctx), list = [];
@@ -87,6 +90,7 @@ widget = {
   },
   render(ctx) {
     const f = ctx.family, W = ctx.width, H = ctx.height, root = { ...S.root, align: "leading", design: "rounded", spacing: 0 }, s = soonFirst(ctx);
+    if (!s.length) return VStack(root, Icon("trash", { font: 34, style: "duotone", color: S.ink, fill: S.well }), Spacer(), t("No pickups set", 20, "bold"));
     if (f === "small") { const x = s[0], other = s[1];
       return VStack({ ...root, spacing: 4 }, HStack({ spacing: 6 }, Icon(x.p.icon, { font: 17, weight: "semibold", color: BIN[x.i % 2] }), t(x.p.name, 15, "semibold", LEFT)),
         t(whenOf(ctx, x.day), 28, "bold", { minScale: 0.6, accentable: true }), other ? second(other.p.name + " " + sayDay(other.day, ctx.locale, { weekday: "short" }), 13, { minScale: 0.9 }) : null,
@@ -100,9 +104,9 @@ widget = {
   },
   extraWide: ctx => widget.render(ctx),
   lockScreen: {
-    circular: ctx => { const x = soonFirst(ctx)[0]; return VStack({ spacing: 0 }, Icon(x.p.icon, { font: 20, style: "fill", label: x.p.name }), Text(x.day - todayOf(ctx) <= 1 ? whenOf(ctx, x.day).slice(0, 3) : sayDay(x.day, ctx.locale, { weekday: "short" }), { font: 15, weight: "semibold", lineLimit: 1, minScale: 0.6 })); },
-    rectangular: ctx => VStack({ align: "leading", spacing: 0, maxWidth: "infinity", frameAlign: "leading" }, soonFirst(ctx).slice(0, 3).map((x, k) =>
+    circular: ctx => { const x = soonFirst(ctx)[0]; if (!x) return Icon("trash", { font: 20, style: "fill", label: "No pickups set" }); return VStack({ spacing: 0 }, Icon(x.p.icon, { font: 20, style: "fill", label: x.p.name }), Text(x.day - todayOf(ctx) <= 1 ? whenOf(ctx, x.day).slice(0, 3) : sayDay(x.day, ctx.locale, { weekday: "short" }), { font: 15, weight: "semibold", lineLimit: 1, minScale: 0.6 })); },
+    rectangular: ctx => VStack({ align: "leading", spacing: 0, maxWidth: "infinity", frameAlign: "leading" }, soonFirst(ctx).length ? null : Text("No pickups set", { font: 15 }), soonFirst(ctx).slice(0, 3).map((x, k) =>
       Text(x.p.name + " " + (x.day - todayOf(ctx) <= 1 ? whenOf(ctx, x.day).toLowerCase() : sayDay(x.day, ctx.locale, { weekday: "short" })), { font: 15, weight: k ? "regular" : "semibold", color: k ? "secondary" : undefined, lineLimit: 1, minScale: 0.6 }))),
-    inline: ctx => { const x = soonFirst(ctx)[0]; return Text(x.p.name + " " + (x.day - todayOf(ctx) <= 1 ? whenOf(ctx, x.day).toLowerCase() : sayDay(x.day, ctx.locale, { weekday: "short" })), { lineLimit: 1, minScale: 0.6 }); },
+    inline: ctx => { const x = soonFirst(ctx)[0]; if (!x) return Text("No pickups set"); return Text(x.p.name + " " + (x.day - todayOf(ctx) <= 1 ? whenOf(ctx, x.day).toLowerCase() : sayDay(x.day, ctx.locale, { weekday: "short" })), { lineLimit: 1, minScale: 0.6 }); },
   },
 };
