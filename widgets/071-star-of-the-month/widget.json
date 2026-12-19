@@ -1,0 +1,26 @@
+{
+ "skill": "48b56b1a.d7dc5a9e",
+ "harness": "1.1",
+ "name": "Star of the Month",
+ "prompt": "A constellation that's easy to spot this month, worked out on the phone for a fixed city, with how to find it and where it is at 9 PM.",
+ "look": {
+  "level": 3,
+  "style": "Star chart",
+  "idea": "Which constellation to look for tonight, and where",
+  "hero": "The constellation's name beside its figure of stars",
+  "archetype": "picture",
+  "palette": "night blue ground, white stars and lines, gold brightest star",
+  "type": "default"
+ },
+ "hosts": [],
+ "location": false,
+ "settings": [],
+ "connector": null,
+ "updates": [
+  {
+   "kind": "clock",
+   "origin": "inferred",
+   "every": 1440
+  }
+ ]
+}
