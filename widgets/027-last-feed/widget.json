@@ -1,0 +1,31 @@
+{
+ "skill": "48b56b1a.cbf027c9",
+ "harness": "1.1",
+ "name": "Last Feed",
+ "prompt": "For a baby's feeds: one tap logs a feed now, as left, right or bottle, and it shows how long since the last feed, live, and the last few feeds of today. An undo for a mistaken tap. No advice on how often to feed, and no baby's name.",
+ "look": {
+  "level": 3,
+  "style": "Side tags",
+  "idea": "How long since the last feed, and which side",
+  "hero": "The live time since the last feed, with its side",
+  "archetype": "color-coded list",
+  "palette": "light red: soft coral ground, deep red tags",
+  "type": "rounded, timer 34"
+ },
+ "hosts": [],
+ "location": false,
+ "settings": [],
+ "connector": null,
+ "updates": [
+  {
+   "kind": "clock",
+   "origin": "inferred",
+   "every": "second"
+  },
+  {
+   "kind": "clock",
+   "origin": "inferred",
+   "every": 1440
+  }
+ ]
+}

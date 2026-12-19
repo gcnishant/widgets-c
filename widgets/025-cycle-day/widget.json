@@ -1,0 +1,22 @@
+{"skill": "48b56b1a.9111305c", "harness": "1.1", 
+  "name": "Cycle Day",
+  "prompt": "A discreet cycle widget: today's cycle day and about how many days until the next cycle starts, from start dates the person tells Claude and an average length (28 days unless they say otherwise). A tap logs that a new cycle started today, with an undo. Neutral wording, no fertility or pregnancy predictions, nothing revealing on a locked phone.",
+  "look": {
+    "level": 2,
+    "style": "Ring of days",
+    "idea": "Today's day of the cycle, and about when next",
+    "hero": "The day number in a ring of days",
+    "archetype": "ring",
+    "palette": "soft teal ground, deep teal ink, teal arc; dark twin",
+    "type": "rounded, hero bold"
+  },
+  "hosts": [],
+  "location": false,
+  "settings": [],
+  "connector": null,
+  "feed": true,
+  "updates": [
+    {"kind": "chat", "origin": "asked", "words": "from start dates the person tells Claude"},
+    {"kind": "clock", "origin": "inferred", "every": 1440}
+  ]
+}

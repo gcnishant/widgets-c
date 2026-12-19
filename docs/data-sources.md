@@ -39,3 +39,15 @@ Every outside source a widget reads, what its terms are, and why it was picked. 
 - **How often:** never by itself. The link opens only when you tap your saved spot, and then Apple Maps shows it.
 - **What it is:** Apple's documented [Maps URL](https://developer.apple.com/documentation/mapkit/unified-map-urls) for opening a place in the Maps app. Nothing is fetched, and it needs no key.
 - **Privacy:** the widget reads your location once, when you tap Parked, and keeps it on your phone. It doesn't look up a street name, so no service sees the spot until you tap it to open Maps.
+
+## Built-in text
+
+- **Used by:** [021 Daily Affirmation](../widgets/021-daily-affirmation/) (64 lines) and [023 Word of the Day](../widgets/023-word-of-the-day/) (139 words with definitions and example sentences).
+- **What it is:** short text kept inside the widget's code. Nothing is fetched.
+- **Where it comes from:** written for this repo, in plain words, and shared under its [MIT license](../LICENSE). The definitions are not copied from any dictionary, and no line quotes a book, song or person.
+
+## What you tell Claude
+
+- **Used by:** [024 Sober Days](../widgets/024-sober-days/), [025 Cycle Day](../widgets/025-cycle-day/), [028 Safe to Spend](../widgets/028-safe-to-spend/) and [029 Card of the Day](../widgets/029-card-of-the-day/).
+- **What it is:** your own details, like a start date, a budget or your flashcards. Claude puts them in the widget's `data.json` when you tell it in the chat.
+- **Privacy:** these widgets make no web requests. The `data.json` in this repo is empty, and a filled copy should never be committed.
