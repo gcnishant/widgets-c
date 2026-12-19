@@ -86,6 +86,14 @@ Every outside source a widget reads, what its terms are, and why it was picked. 
 - **Daylight:** the standard sunrise equation for the city set in `CITY` (New York by default), right to about a minute. The solstice dates add the slow shift of the equinoxes since the year 2000.
 - **Moon Phase:** the moon phase formulas in Jean Meeus, *Astronomical Algorithms*, chapter 49, right to a few minutes.
 
+## Built-in lists and formulas in 063 to 072
+
+- **Used by:** [065 Element of the Day](../widgets/065-element-of-the-day/) (118 elements), [066 Kanji of the Day](../widgets/066-kanji-of-the-day/) (80 kanji), [067 Sketch Prompt](../widgets/067-sketch-prompt/) (105 prompts), [068 Fun Fact](../widgets/068-fun-fact/) (100 facts), [070 Morse Practice](../widgets/070-morse-practice/) (36 characters) and [071 Star of the Month](../widgets/071-star-of-the-month/) (12 constellations).
+- **What it is:** text and numbers kept inside the widget's code. Nothing is fetched and no location is read.
+- **Where it comes from:** the prompts, facts and element notes are written for this repo in plain words and shared under its [MIT license](../LICENSE). Element names, symbols, numbers, families and states, the kanji and their readings and meanings, Morse code and star positions are public facts. The kanji are the 80 taught in first grade in Japan, with their main on and kun readings. Morse code follows ITU-R M.1677.
+- **Star of the Month:** the evening's position uses the standard sidereal time and altitude and azimuth formulas for the city in `CITY` (New York by default), at 9 PM local time. Star positions are rounded and the figures are drawn for recognition, not for navigation.
+- **Tea Timer:** the steep times and water temperatures are common guidance, and taste differs.
+
 ## Worked out on the phone and told to Claude in 083 to 091
 
 - **No outside source:** none of these widgets makes a web request. [083 Month Calendar](../widgets/083-month-calendar/), [085 Sleep Log](../widgets/085-sleep-log/) and [087 Trash Day](../widgets/087-trash-day/) work from the date, your taps and the schedule in the code. [084 Sticky Note](../widgets/084-sticky-note/), [086 Fuel Log](../widgets/086-fuel-log/) and [088 Together Since](../widgets/088-together-since/) use what you tell Claude, kept in their `data.json`, which ships empty.

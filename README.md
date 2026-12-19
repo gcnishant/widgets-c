@@ -70,6 +70,16 @@ Each widget is a small piece of code that runs inside the Claude app on iPhone o
 | 060 | [Pet Care](widgets/060-pet-care/) | For each pet, fed and walked today, with ticks that clear at midnight and a week of full days. | _coming soon_ |
 | 061 | [Sticker Chart](widgets/061-sticker-chart/) | A child's chore chart for the week that fills with gold stars toward a treat. | _coming soon_ |
 | 062 | [Shortcut of the Day](widgets/062-shortcut-of-the-day/) | A Mac or iPad keyboard shortcut a day as key caps, with what it does. | _coming soon_ |
+| 063 | [Tea Timer](widgets/063-tea-timer/) | A steep timer for green, black or herbal tea, with the water temperature for each. | _coming soon_ |
+| 064 | [Spin the Wheel](widgets/064-spin-the-wheel/) | A wheel that picks from your options, like where to eat, with a tally of each option's picks. | _coming soon_ |
+| 065 | [Element of the Day](widgets/065-element-of-the-day/) | One chemical element a day as a periodic table tile, with its number, family, state and a fact. | _coming soon_ |
+| 066 | [Kanji of the Day](widgets/066-kanji-of-the-day/) | A Japanese kanji a day with its meaning and readings, which you can hide to test yourself. | _coming soon_ |
+| 067 | [Sketch Prompt](widgets/067-sketch-prompt/) | One drawing idea a day, with a Drew it tick and your drawing days this week. | _coming soon_ |
+| 068 | [Fun Fact](widgets/068-fun-fact/) | A true fact a day from a built-in list of 100, with its topic. | _coming soon_ |
+| 069 | [No-Spend Days](widgets/069-no-spend-days/) | Tap on days you spend nothing, and see your streak and the month as a stamp card. | _coming soon_ |
+| 070 | [Morse Practice](widgets/070-morse-practice/) | A Morse letter or digit a day with its dots and dashes, which you can hide to test yourself. | _coming soon_ |
+| 071 | [Star of the Month](widgets/071-star-of-the-month/) | A constellation that's easy to spot this month, and where it stands at 9 PM tonight. | _coming soon_ |
+| 072 | [Weekly Reset](widgets/072-weekly-reset/) | A short Sunday checklist that clears itself each week, with a tick on each task. | _coming soon_ |
 | 083 | [Month Calendar](widgets/083-month-calendar/) | This month at a glance with today marked, and buttons to look at other months. | _coming soon_ |
 | 084 | [Sticky Note](widgets/084-sticky-note/) | One short note you set by telling Claude, on a yellow sticky note. | _coming soon_ |
 | 085 | [Sleep Log](widgets/085-sleep-log/) | A tap at bedtime and on waking, with last night's sleep and your weekly average. | _coming soon_ |
