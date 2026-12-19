@@ -142,9 +142,9 @@ def p_duplicate_number(r):
     src = first_widget(r, "020")
     shutil.copytree(src, os.path.join(r, "widgets", "020-focus-copy"))
 
-def p_gap(r):
-    # Copy the highest-numbered widget to the number after next, fixing its title and gallery row,
-    # so the only problem left is the skipped number. Works however many widgets the repo has.
+def ok_gap(r):
+    # A later batch opened before an earlier one merges: copy the highest-numbered widget to the
+    # number after next, with its title and gallery row fixed. Only a note, never a failure.
     base = os.path.join(r, "widgets")
     last = max(d for d in os.listdir(base) if re.match(r"^\d{3}-", d))
     num, slug = int(last[:3]), last[4:]
@@ -231,7 +231,6 @@ CASES = [
     ("invalid JSON", "structure", "not valid JSON", p_bad_json),
     ("missing README.md", "structure", "missing README.md", p_missing_readme),
     ("duplicate number", "structure", "used by more than one folder", p_duplicate_number),
-    ("gap in numbers", "structure", "with no gaps", p_gap),
     ("bad folder name", "structure", "three-digit number", p_bad_folder),
     ("stray build file", "structure", "unexpected file", p_stray_file),
     ("JavaScript syntax error", "structure", "syntax error", p_js_syntax),
@@ -270,6 +269,7 @@ PASSES = [
     ("default city coordinates", ok_default_city),
     ("clean screenshot", ok_clean_screenshot),
     ("regex literal and division", ok_regex_and_division),
+    ("a gap in the numbers while another batch is open", ok_gap),
 ]
 
 
