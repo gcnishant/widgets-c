@@ -1,0 +1,18 @@
+{"skill": "48b56b1a.b23caf64", "harness": "1.1", 
+  "name": "Daily Riddle",
+  "prompt": "A riddle a day with a tap to reveal the answer.",
+  "look": {
+    "level": 4,
+    "style": "Answer card",
+    "idea": "Today's riddle, and its answer when you want it",
+    "hero": "The riddle in bold over a face-down answer card",
+    "archetype": "headline",
+    "palette": "flat deep sky blue, white ink, warm gold question mark and answer",
+    "type": "rounded, riddle bold"
+  },
+  "hosts": [],
+  "location": false,
+  "settings": [],
+  "connector": null,
+  "updates": [{"kind": "clock", "origin": "inferred", "every": 1440}]
+}

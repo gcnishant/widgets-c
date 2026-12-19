@@ -1,0 +1,26 @@
+{
+ "skill": "48b56b1a.97d3b85e",
+ "harness": "1.1",
+ "name": "Capital Quiz",
+ "prompt": "A country a day, with a tap to reveal its capital and keep score.",
+ "look": {
+  "level": 3,
+  "style": "Flash card",
+  "idea": "Today's country, and its capital on a tap",
+  "hero": "The country's name on a flash card, the capital under a dashed fold",
+  "archetype": "headline",
+  "palette": "near black with white ink and a soft peach accent, the same in dark mode",
+  "type": "rounded, country bold"
+ },
+ "hosts": [],
+ "location": false,
+ "settings": [],
+ "connector": null,
+ "updates": [
+  {
+   "kind": "clock",
+   "origin": "inferred",
+   "every": 1440
+  }
+ ]
+}

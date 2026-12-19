@@ -1,0 +1,26 @@
+{
+ "skill": "48b56b1a.2d7f5c37",
+ "harness": "1.1",
+ "name": "Reading Goal",
+ "prompt": "Pages read toward this month's book, with buttons to add pages.",
+ "look": {
+  "level": 3,
+  "style": "Page edge stack",
+  "idea": "How many pages of this month's book are read",
+  "hero": "the book's page edges fill from the bottom, with the count",
+  "archetype": "level",
+  "palette": "deep green, pale yellow",
+  "type": "default, count 34 bold, 28 in medium"
+ },
+ "hosts": [],
+ "location": false,
+ "settings": [],
+ "connector": null,
+ "updates": [
+  {
+   "kind": "clock",
+   "origin": "inferred",
+   "every": 1440
+  }
+ ]
+}

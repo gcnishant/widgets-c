@@ -1,0 +1,18 @@
+{"skill": "48b56b1a.661384fa", "harness": "1.1", 
+  "name": "Journal Prompt",
+  "prompt": "One journal prompt a day, with Another for a different one and a way to mark that I wrote.",
+  "look": {
+    "level": 3,
+    "style": "Ruled page",
+    "idea": "Today's question to write about, and this week",
+    "hero": "The day's prompt in bold beside a page's margin line",
+    "archetype": "headline",
+    "palette": "flat deep pink ground, white ink, peach margin line and week dots",
+    "type": "default, prompt bold"
+  },
+  "hosts": [],
+  "location": false,
+  "settings": [],
+  "connector": null,
+  "updates": [{"kind": "clock", "origin": "inferred", "every": 1440}]
+}
