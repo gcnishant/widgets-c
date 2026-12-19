@@ -1,0 +1,81 @@
+name: Widget checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GITLEAKS_VERSION: 8.30.1
+  GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+
+jobs:
+  checks:
+    name: Privacy, secrets, personal details, screenshots and structure
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Install exiftool and gitleaks
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends libimage-exiftool-perl
+          curl -sSfL -o /tmp/gitleaks.tar.gz \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "${GITLEAKS_SHA256}  /tmp/gitleaks.tar.gz" | sha256sum -c -
+          mkdir -p "$HOME/.local/bin"
+          tar -xzf /tmp/gitleaks.tar.gz -C "$HOME/.local/bin" gitleaks
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Pick the commits to check
+        id: range
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          PUSH_AFTER: ${{ github.event.after }}
+        run: |
+          if [ "$EVENT" = "pull_request" ]; then
+            range="$PR_BASE..$PR_HEAD"
+          elif [ "$EVENT" = "push" ] && [ -n "$PUSH_BEFORE" ] && git cat-file -e "$PUSH_BEFORE^{commit}" 2>/dev/null; then
+            range="$PUSH_BEFORE..$PUSH_AFTER"
+          else
+            range="HEAD"
+          fi
+          echo "range=$range" >> "$GITHUB_OUTPUT"
+          echo "Checking commits: $range"
+
+      - name: Widget checks (privacy, personal details, screenshots, structure, commit emails)
+        env:
+          RANGE: ${{ steps.range.outputs.range }}
+        run: python3 .github/scripts/check_widgets.py --require-tools --commits "$RANGE"
+
+      - name: Secrets in the files (gitleaks)
+        if: always()
+        run: gitleaks dir . --no-banner --redact --ignore-gitleaks-allow --verbose
+
+      - name: Secrets in the commits (gitleaks)
+        if: always()
+        env:
+          RANGE: ${{ steps.range.outputs.range }}
+        run: |
+          if [ "$RANGE" = "HEAD" ]; then opts="-1 HEAD"; else opts="$RANGE"; fi
+          gitleaks git . --no-banner --redact --ignore-gitleaks-allow --verbose --log-opts="$opts"
+
+      - name: Self-test (each check still catches a planted problem)
+        if: always()
+        run: python3 .github/scripts/test_check_widgets.py --require-tools
