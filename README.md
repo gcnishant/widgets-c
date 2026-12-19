@@ -60,6 +60,16 @@ Each widget is a small piece of code that runs inside the Claude app on iPhone o
 | 050 | [Dice Roller](widgets/050-dice-roller/) | One to three dice with a tap, with the total and the chance of each total. | _coming soon_ |
 | 051 | [Phrase of the Day](widgets/051-phrase-of-the-day/) | A useful Spanish phrase each day from a built-in list, with its meaning, which you can hide to test yourself. | _coming soon_ |
 | 052 | [Keep in Touch](widgets/052-keep-in-touch/) | Days since you last talked to the people you pick, with a Talked tap and the longest wait first. | _coming soon_ |
+| 073 | [Mini Sudoku](widgets/073-mini-sudoku/) | A fresh 6-by-6 sudoku each day, made on the phone and checked to have exactly one answer. | _coming soon_ |
+| 074 | [Make 24](widgets/074-make-24/) | Four numbers a day to combine into exactly 24 with + − × ÷, always with at least one way to do it. | _coming soon_ |
+| 075 | [Rock Paper Scissors](widgets/075-rock-paper-scissors/) | Play a round of rock paper scissors against the widget with a tap, with a running score. | _coming soon_ |
+| 076 | [Holiday Countdown](widgets/076-holiday-countdown/) | Days until the next US federal holiday, with the observed day off when it moves to a Friday or Monday. | _coming soon_ |
+| 077 | [Week Number](widgets/077-week-number/) | Today's ISO week number and day of the year, with this week's dates and the weeks left. | _coming soon_ |
+| 078 | [Roman Date](widgets/078-roman-date/) | Today's day, month and year in Roman numerals, with how each numeral breaks down. | _coming soon_ |
+| 079 | [Pace Calculator](widgets/079-pace-calculator/) | Tap a race distance and set a finish time with buttons to see the running pace per km or mile. | _coming soon_ |
+| 080 | [Caffeine Count](widgets/080-caffeine-count/) | A tap for each coffee or tea today, with undo and how many you had on the last days. | _coming soon_ |
+| 081 | [Gift Ideas](widgets/081-gift-ideas/) | A private list of gift ideas for each person, from what you tell Claude, with a Got it tick for each. | _coming soon_ |
+| 082 | [Pixel Doodle](widgets/082-pixel-doodle/) | An 8-by-8 pegboard you tap to draw on in four colors, with undo and clear. | _coming soon_ |
 
 ## How to get one
 

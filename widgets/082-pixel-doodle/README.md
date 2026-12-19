@@ -1,0 +1,34 @@
+# 082 Pixel Doodle
+
+An 8-by-8 grid you tap to draw on.
+
+- **Small:** the drawing with a ring on one peg, and buttons to move to the next peg, paint it and clear.
+- **Medium:** the drawing, the four colors, arrow keys to move the ring, Paint, Undo and Clear.
+- **Large:** a board you tap peg by peg, the four colors, how many pegs are lit, Undo and Clear.
+- **Extra large and iPad:** a larger board, with how many pegs are lit in each color.
+
+Tapping a peg in the chosen color takes it off again. The small and medium sizes are too small to tap single pegs, so they use a ring that you move with buttons.
+
+## Get it
+
+Paste this into Claude in the Claude app, followed by the contents of [widget.js](widget.js):
+
+> Make me a Home Screen widget from the Pixel Doodle code below. Keep the code as it is.
+
+Then follow [docs/install.md](../../docs/install.md) to add it to your Home Screen.
+
+## Permissions
+
+- **Websites:** none. The widget makes no web requests.
+- **Location:** not used.
+- **Accounts or keys:** none.
+
+## Privacy
+
+Nothing leaves your phone. The widget keeps the drawing and the last 12 steps for undo.
+
+## Files
+
+- `widget.js`: the widget's code.
+- `widget.json`: the widget's name, look and settings.
+- `screenshots/`: none yet.
