@@ -60,6 +60,15 @@ Each widget is a small piece of code that runs inside the Claude app on iPhone o
 | 050 | [Dice Roller](widgets/050-dice-roller/) | One to three dice with a tap, with the total and the chance of each total. | _coming soon_ |
 | 051 | [Phrase of the Day](widgets/051-phrase-of-the-day/) | A useful Spanish phrase each day from a built-in list, with its meaning, which you can hide to test yourself. | _coming soon_ |
 | 052 | [Keep in Touch](widgets/052-keep-in-touch/) | Days since you last talked to the people you pick, with a Talked tap and the longest wait first. | _coming soon_ |
+| 083 | [Month Calendar](widgets/083-month-calendar/) | This month at a glance with today marked, and buttons to look at other months. | _coming soon_ |
+| 084 | [Sticky Note](widgets/084-sticky-note/) | One short note you set by telling Claude, on a yellow sticky note. | _coming soon_ |
+| 085 | [Sleep Log](widgets/085-sleep-log/) | A tap at bedtime and on waking, with last night's sleep and your weekly average. | _coming soon_ |
+| 086 | [Fuel Log](widgets/086-fuel-log/) | Fill-ups you tell Claude, with miles per gallon for each one and on average. | _coming soon_ |
+| 087 | [Trash Day](widgets/087-trash-day/) | The next trash and recycling pickups from a weekly schedule, with a Put out mark. | _coming soon_ |
+| 088 | [Together Since](widgets/088-together-since/) | Days together since a date you give Claude, plus the next anniversary. | _coming soon_ |
+| 089 | [Prayer Times](widgets/089-prayer-times/) | The five daily prayers for a set city by the ISNA method, worked out on the phone. | _coming soon_ |
+| 090 | [Shabbat Times](widgets/090-shabbat-times/) | Candle lighting and Havdalah for a set city, worked out on the phone. | _coming soon_ |
+| 091 | [Hijri Date](widgets/091-hijri-date/) | Today's Islamic calendar date by the tabular calculation, with the occasions ahead. | _coming soon_ |
 
 ## How to get one
 

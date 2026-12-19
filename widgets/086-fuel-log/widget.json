@@ -1,0 +1,27 @@
+{
+ "skill": "48b56b1a.69410577",
+ "harness": "1.1",
+ "name": "Fuel Log",
+ "prompt": "A fuel log widget: fill-ups that I tell Claude in chat, with miles per gallon. Starts empty. Private-first: no location, no outside service, nothing sent anywhere.",
+ "look": {
+  "level": 3,
+  "style": "Pump sign",
+  "idea": "How many miles per gallon my last tank gave",
+  "hero": "the last mpg in big digits on a white pump-sign block",
+  "archetype": "number",
+  "palette": "fresh deep green, white sign, white ink, yellow for the latest bar",
+  "type": "rounded, mpg 34 bold"
+ },
+ "hosts": [],
+ "location": false,
+ "settings": [],
+ "connector": null,
+ "feed": true,
+ "updates": [
+  {
+   "kind": "chat",
+   "origin": "asked",
+   "words": "fill-ups that I tell Claude in chat"
+  }
+ ]
+}

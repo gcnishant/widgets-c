@@ -1,0 +1,26 @@
+{
+ "skill": "48b56b1a.ec2b5780",
+ "harness": "1.1",
+ "name": "Shabbat Times",
+ "prompt": "A Shabbat times widget: candle lighting and Havdalah for a set city (New York by default), worked out on the phone. Candle lighting 18 minutes before sunset. Private-first: no location, no outside service, nothing sent anywhere.",
+ "look": {
+  "level": 2,
+  "style": "Two candles",
+  "idea": "When to light candles this Friday, and when Shabbat ends",
+  "hero": "the candle lighting time in amber beside two candles, lit during Shabbat",
+  "archetype": "headline",
+  "palette": "deep navy, cream candles and ink, amber flames",
+  "type": "default, time 34 bold"
+ },
+ "hosts": [],
+ "location": false,
+ "settings": [],
+ "connector": null,
+ "updates": [
+  {
+   "kind": "clock",
+   "origin": "inferred",
+   "every": 1440
+  }
+ ]
+}

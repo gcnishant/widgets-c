@@ -1,0 +1,26 @@
+{
+ "skill": "48b56b1a.29e77368",
+ "harness": "1.1",
+ "name": "Trash Day",
+ "prompt": "A trash day widget: the next trash and recycling pickup, from a weekly schedule set in the code. Private-first: no location, no outside service, nothing sent anywhere.",
+ "look": {
+  "level": 3,
+  "style": "Two bins",
+  "idea": "Which bin goes out next, and when",
+  "hero": "two bins side by side, charcoal for trash and blue for recycling, each with its next day",
+  "archetype": "tiles",
+  "palette": "pale street gray, charcoal and blue bins, white words on the bins",
+  "type": "rounded, day 28 bold"
+ },
+ "hosts": [],
+ "location": false,
+ "settings": [],
+ "connector": null,
+ "updates": [
+  {
+   "kind": "clock",
+   "origin": "inferred",
+   "every": 1440
+  }
+ ]
+}
