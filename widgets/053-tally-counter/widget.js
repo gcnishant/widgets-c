@@ -66,7 +66,7 @@ widget = {
   timeline(ctx) { return midnights(ctx.now); },
   actions: {
     add(ctx) { const s = ctx.state, d = todayOf(ctx); if (n(ctx) >= MAX) return;
-      s.undo = [...(s.undo || []).filter(u => u.day === d), { count: n(ctx), day: d }].slice(-20);   // Undo reaches back only within today s.count = n(ctx) + 1;
+      s.undo = [...(s.undo || []).filter(u => u.day === d), { count: n(ctx), day: d }].slice(-20); s.count = n(ctx) + 1;   // Undo reaches back only within today
       s.log = { ...(s.log || {}), [d]: tapsOn(ctx, d) + 1 }; for (const k of Object.keys(s.log)) if (+k < d - 30) delete s.log[k]; },
     undo(ctx) { const s = ctx.state; s.undo = (s.undo || []).filter(u => u.day === todayOf(ctx)); const last = s.undo.pop(); if (!last) return;
       if (last.reset) { s.past = (s.past || []).slice(1); if (last.dropped) s.past.push(last.dropped); }
