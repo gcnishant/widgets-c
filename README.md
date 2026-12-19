@@ -28,6 +28,15 @@ Each widget is a small piece of code that runs inside the Claude app on iPhone o
 | 018 | [Mood Check](widgets/018-mood-check/) | Tap a face once a day and see your week, kept on your phone. | _coming soon_ |
 | 019 | [Packing List](widgets/019-packing-list/) | Tick things off before a trip, then start a new list. | _coming soon_ |
 | 020 | [Focus Sessions](widgets/020-focus-sessions/) | Start a 25-minute focus block with a live countdown and count today's sessions. | _coming soon_ |
+| 021 | [Daily Affirmation](widgets/021-daily-affirmation/) | One short, kind line a day from a built-in list, with Another if today's doesn't fit. | _coming soon_ |
+| 022 | [Fast Timer](widgets/022-fast-timer/) | Tap to start a fast and watch the live time and a ring fill toward 16 hours, with your last 7 fasts. | _coming soon_ |
+| 023 | [Word of the Day](widgets/023-word-of-the-day/) | A new word each day from a built-in list, with a plain definition and an example sentence. | _coming soon_ |
+| 024 | [Sober Days](widgets/024-sober-days/) | A discreet day counter from a start date you give Claude, with the next milestone and the money saved. | _coming soon_ |
+| 025 | [Cycle Day](widgets/025-cycle-day/) | A discreet cycle day and about how many days to the next start, from dates you give Claude, kept on your phone. | _coming soon_ |
+| 026 | [Time Left](widgets/026-time-left/) | How much of today, this week, this month and this year has passed, with the time left for each. | _coming soon_ |
+| 027 | [Last Feed](widgets/027-last-feed/) | One tap logs a baby's feed as left, right or bottle, with a live time since the last one. | _coming soon_ |
+| 028 | [Safe to Spend](widgets/028-safe-to-spend/) | What's left of this week's budget and per day, from amounts you tell Claude, with no bank link. | _coming soon_ |
+| 029 | [Card of the Day](widgets/029-card-of-the-day/) | A flashcard a day from cards you give Claude: flip it, then Got it or Again. | _coming soon_ |
 
 ## How to get one
 

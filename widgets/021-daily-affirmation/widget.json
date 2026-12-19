@@ -1,0 +1,18 @@
+{"skill": "48b56b1a.cade6290", "harness": "1.1", 
+  "name": "Daily Affirmation",
+  "prompt": "A widget with one short, positive affirmation a day, picked from a built-in list, that changes at midnight. A button shows another one if today's doesn't fit. Calm and warm, no religion, no names.",
+  "look": {
+    "level": 3,
+    "style": "Folded note",
+    "idea": "One kind line to carry through today",
+    "hero": "Today's affirmation in bold on a warm paper note",
+    "archetype": "headline",
+    "palette": "warm paper with deep brown ink and a terracotta folded corner, deep brown with cream ink in dark mode",
+    "type": "rounded, the line bold"
+  },
+  "hosts": [],
+  "location": false,
+  "settings": [],
+  "connector": null,
+  "updates": [{"kind": "clock", "origin": "asked", "words": "changes at midnight", "every": 1440}]
+}

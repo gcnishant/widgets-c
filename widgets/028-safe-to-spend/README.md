@@ -1,0 +1,41 @@
+# 028 Safe to Spend
+
+What's left of this week's spending budget, and what that leaves per day until the week ends, from a weekly budget and the spending you tell Claude. No bank link.
+
+- **Small:** what's left this week, the amount per day, a +5 button and Undo.
+- **Medium:** adds a bar of the budget spent and +10 and +20 buttons.
+- **Large:** adds this week's spends as a list.
+- **Extra large and iPad:** adds spending by day.
+- **Lock Screen:** what's left to spend.
+- **Control:** an Add 5 button for Control Center, the Lock Screen or the Action button.
+
+The budget, currency and spends come from what you tell Claude. The quick buttons add small spends on the phone, and Undo removes the last one. Only this week's spends count. A spend added with a quick button is kept only on the phone, so don't tell Claude about it too, or it counts twice. The week starts on Monday or Sunday if you say so, else on your region's first day.
+
+This widget only does arithmetic on what you tell it. It gives no financial advice.
+
+## Get it
+
+Paste this into Claude in the Claude app, followed by the contents of [widget.js](widget.js):
+
+> Make me a Home Screen widget from the Safe to Spend code below. Keep the code as it is. My weekly budget is AMOUNT in CURRENCY.
+
+Fill in your own details in place of the capital letters. Claude keeps them in the widget's `data.json`, which ships empty here. To change them later, tell Claude in the same chat, for example "update my widget with this".
+
+Then follow [docs/install.md](../../docs/install.md) to add it to your Home Screen.
+
+## Permissions
+
+- **Websites:** none. The widget makes no web requests.
+- **Location:** not used.
+- **Accounts or keys:** none.
+
+## Privacy
+
+Every amount and spend is marked private, so iOS hides it on a locked phone when Lock Screen Widgets is turned off in Settings > Face ID (or Touch ID) & Passcode. Your budget and spends stay in the widget on your phone. It never connects to a bank, and nothing is sent anywhere.
+
+## Files
+
+- `widget.js`: the widget's code.
+- `widget.json`: the widget's name, look and settings.
+- `data.json`: the empty shape of what you tell Claude. Never commit a filled copy.
+- `screenshots/`: none yet.
