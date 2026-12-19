@@ -60,6 +60,16 @@ Each widget is a small piece of code that runs inside the Claude app on iPhone o
 | 050 | [Dice Roller](widgets/050-dice-roller/) | One to three dice with a tap, with the total and the chance of each total. | _coming soon_ |
 | 051 | [Phrase of the Day](widgets/051-phrase-of-the-day/) | A useful Spanish phrase each day from a built-in list, with its meaning, which you can hide to test yourself. | _coming soon_ |
 | 052 | [Keep in Touch](widgets/052-keep-in-touch/) | Days since you last talked to the people you pick, with a Talked tap and the longest wait first. | _coming soon_ |
+| 053 | [Tally Counter](widgets/053-tally-counter/) | Tap to count anything, like laps, cups or people, with Undo and a list of saved totals. | _coming soon_ |
+| 054 | [Binary Clock](widgets/054-binary-clock/) | The time as green lamps, one column per digit, with a tap to show it in numbers too. | _coming soon_ |
+| 055 | [Chess Puzzle](widgets/055-chess-puzzle/) | A chess position a day, white to move and mate in 1 or 2, with a tap to reveal the answer. | _coming soon_ |
+| 056 | [Anagram](widgets/056-anagram/) | A scrambled word a day on letter tiles, with a hint, Shuffle, and a tap to reveal it. | _coming soon_ |
+| 057 | [Stretch of the Day](widgets/057-stretch-of-the-day/) | One gentle stretch a day with how long to hold it and its steps, and a Done tap. | _coming soon_ |
+| 058 | [Three Good Things](widgets/058-three-good-things/) | Each evening, tap once for each of three good moments of the day, with a week and a streak. | _coming soon_ |
+| 059 | [Laundry Timer](widgets/059-laundry-timer/) | Wash and dry countdowns started with preset times, with Stop and today's loads. | _coming soon_ |
+| 060 | [Pet Care](widgets/060-pet-care/) | For each pet, fed and walked today, with ticks that clear at midnight and a week of full days. | _coming soon_ |
+| 061 | [Sticker Chart](widgets/061-sticker-chart/) | A child's chore chart for the week that fills with gold stars toward a treat. | _coming soon_ |
+| 062 | [Shortcut of the Day](widgets/062-shortcut-of-the-day/) | A Mac or iPad keyboard shortcut a day as key caps, with what it does. | _coming soon_ |
 | 083 | [Month Calendar](widgets/083-month-calendar/) | This month at a glance with today marked, and buttons to look at other months. | _coming soon_ |
 | 084 | [Sticky Note](widgets/084-sticky-note/) | One short note you set by telling Claude, on a yellow sticky note. | _coming soon_ |
 | 085 | [Sleep Log](widgets/085-sleep-log/) | A tap at bedtime and on waking, with last night's sleep and your weekly average. | _coming soon_ |
