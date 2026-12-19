@@ -1,0 +1,26 @@
+{
+ "skill": "48b56b1a.7d576dfa",
+ "harness": "1.1",
+ "name": "Quote of the Day",
+ "prompt": "A quote a day from public-domain authors, with who said it.",
+ "look": {
+  "level": 3,
+  "style": "Index card",
+  "idea": "Today's quote and who said it",
+  "hero": "The quote in full, its author above it",
+  "archetype": "headline",
+  "palette": "deep green with white ink and a pale yellow accent, a darker green in dark mode",
+  "type": "default, quote semibold to bold"
+ },
+ "hosts": [],
+ "location": false,
+ "settings": [],
+ "connector": null,
+ "updates": [
+  {
+   "kind": "clock",
+   "origin": "inferred",
+   "every": 1440
+  }
+ ]
+}

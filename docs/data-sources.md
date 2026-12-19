@@ -56,6 +56,12 @@ Every outside source a widget reads, what its terms are, and why it was picked. 
 - **How the text was handled:** wording, spelling and punctuation are kept as each source prints them. Footnote marks are left out, the lines of a Bible poem are joined with spaces, and a stray space before question marks in the Quran transcription is taken out. When a speech runs on past the verse, the verse keeps its opening quote mark without a closing one, as the translation prints it. Only verses short enough to show whole are kept, and no commentary or headings are added.
 - **Why these:** each is a full, respected translation that anyone may copy, so the verses can ship inside the widget with no service, key or request.
 
+## Built-in lists in 033 to 042
+
+- **Used by:** [034 Journal Prompt](../widgets/034-journal-prompt/) (128 prompts), [040 Daily Riddle](../widgets/040-daily-riddle/) (109 riddles), [041 Quote of the Day](../widgets/041-quote-of-the-day/) (121 quotes) and [042 Capital Quiz](../widgets/042-capital-quiz/) (193 countries).
+- **What it is:** text kept inside the widget's code. Nothing is fetched.
+- **Where it comes from:** the prompts are written for this repo, and the riddles are traditional folk riddles or written for this repo, all shared under its [MIT license](../LICENSE). The quotes are public domain: authors who died before 1950, from works first published before 1929, with old public-domain translations (Long, Legge, Gummere, Jowett, Ross). Each quote names its author and work. The capitals are public facts, checked as of December 2026, for the 193 member states of the United Nations, with split or disputed capitals described in neutral words.
+
 ## What you tell Claude
 
 - **Used by:** [014 Bills Due](../widgets/014-bills-due/), [017 Big Day Countdown](../widgets/017-big-day-countdown/), [024 Sober Days](../widgets/024-sober-days/), [025 Cycle Day](../widgets/025-cycle-day/), [028 Safe to Spend](../widgets/028-safe-to-spend/) and [029 Card of the Day](../widgets/029-card-of-the-day/).
