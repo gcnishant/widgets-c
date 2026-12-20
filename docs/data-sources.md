@@ -47,6 +47,16 @@ Every outside source a widget reads, what its terms are, and why it was picked. 
 - **Where it comes from:** written for this repo, in plain words, and shared under its [MIT license](../LICENSE). The definitions are not copied from any dictionary, and no line quotes a book, song or person.
 - **Kitchen Converter:** the grams per cup are typical published kitchen values for a US cup (about 237 ml), rounded. A real cup can weigh a little more or less depending on how it is filled.
 
+## Worked out on the phone in 073 to 082
+
+- **Used by:** [073 Mini Sudoku](../widgets/073-mini-sudoku/), [074 Make 24](../widgets/074-make-24/), [076 Holiday Countdown](../widgets/076-holiday-countdown/), [077 Week Number](../widgets/077-week-number/) and [078 Roman Date](../widgets/078-roman-date/).
+- **What it is:** rules kept in the widget's code. Nothing is fetched and no location is read.
+- **Mini Sudoku and Make 24:** each day's puzzle is made from the date with a fixed random seed. A solver in the code checks every sudoku for exactly one answer and every set of four numbers for at least one way to 24 before it is shown.
+- **Holiday Countdown:** the 11 federal holidays in [5 U.S.C. 6103](https://www.law.cornell.edu/uscode/text/5/6103), with the observed day off moved to the Friday before a Saturday holiday or the Monday after a Sunday one, as the [Office of Personnel Management](https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/) describes. Inauguration Day is left out.
+- **Week Number:** ISO 8601 weeks, which start on Monday, with week 1 holding the year's first Thursday.
+- **Roman Date:** standard Roman numerals with subtractive pairs (IV, IX, XL, XC, CD, CM).
+- **Gift Ideas:** [081 Gift Ideas](../widgets/081-gift-ideas/) uses a `data.json` of what you tell Claude, like the widgets under "What you tell Claude" below. It ships empty.
+
 ## Public-domain scripture translations
 
 - **Used by:** [030 Gita Verse](../widgets/030-gita-verse/) (283 verses), [031 Bible Verse](../widgets/031-bible-verse/) (366 verses) and [032 Quran Verse](../widgets/032-quran-verse/) (357 verses).

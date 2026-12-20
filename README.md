@@ -80,6 +80,16 @@ Each widget is a small piece of code that runs inside the Claude app on iPhone o
 | 070 | [Morse Practice](widgets/070-morse-practice/) | A Morse letter or digit a day with its dots and dashes, which you can hide to test yourself. | _coming soon_ |
 | 071 | [Star of the Month](widgets/071-star-of-the-month/) | A constellation that's easy to spot this month, and where it stands at 9 PM tonight. | _coming soon_ |
 | 072 | [Weekly Reset](widgets/072-weekly-reset/) | A short Sunday checklist that clears itself each week, with a tick on each task. | _coming soon_ |
+| 073 | [Mini Sudoku](widgets/073-mini-sudoku/) | A fresh 6-by-6 sudoku each day, made on the phone and checked to have exactly one answer. | _coming soon_ |
+| 074 | [Make 24](widgets/074-make-24/) | Four numbers a day to combine into exactly 24 with + − × ÷, always with at least one way to do it. | _coming soon_ |
+| 075 | [Rock Paper Scissors](widgets/075-rock-paper-scissors/) | Play a round of rock paper scissors against the widget with a tap, with a running score. | _coming soon_ |
+| 076 | [Holiday Countdown](widgets/076-holiday-countdown/) | Days until the next US federal holiday, with the observed day off when it moves to a Friday or Monday. | _coming soon_ |
+| 077 | [Week Number](widgets/077-week-number/) | Today's ISO week number and day of the year, with this week's dates and the weeks left. | _coming soon_ |
+| 078 | [Roman Date](widgets/078-roman-date/) | Today's day, month and year in Roman numerals, with how each numeral breaks down. | _coming soon_ |
+| 079 | [Pace Calculator](widgets/079-pace-calculator/) | Tap a race distance and set a finish time with buttons to see the running pace per km or mile. | _coming soon_ |
+| 080 | [Caffeine Count](widgets/080-caffeine-count/) | A tap for each coffee or tea today, with undo and how many you had on the last days. | _coming soon_ |
+| 081 | [Gift Ideas](widgets/081-gift-ideas/) | A private list of gift ideas for each person, from what you tell Claude, with a Got it tick for each. | _coming soon_ |
+| 082 | [Pixel Doodle](widgets/082-pixel-doodle/) | An 8-by-8 pegboard you tap to draw on in four colors, with undo and clear. | _coming soon_ |
 | 083 | [Month Calendar](widgets/083-month-calendar/) | This month at a glance with today marked, and buttons to look at other months. | _coming soon_ |
 | 084 | [Sticky Note](widgets/084-sticky-note/) | One short note you set by telling Claude, on a yellow sticky note. | _coming soon_ |
 | 085 | [Sleep Log](widgets/085-sleep-log/) | A tap at bedtime and on waking, with last night's sleep and your weekly average. | _coming soon_ |

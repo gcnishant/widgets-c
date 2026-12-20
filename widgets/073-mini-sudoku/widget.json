@@ -1,0 +1,26 @@
+{
+ "skill": "48b56b1a.088e7ea7",
+ "harness": "1.1",
+ "name": "Mini Sudoku",
+ "prompt": "A fresh 6-by-6 sudoku puzzle each day.",
+ "look": {
+  "level": 3,
+  "style": "Graph paper board",
+  "idea": "Today's little sudoku, and how much is left",
+  "hero": "the 6 by 6 board, given numbers in white, mine in gold",
+  "archetype": "board",
+  "palette": "deep red ground, darker red given cells, white and gold digits",
+  "type": "rounded"
+ },
+ "hosts": [],
+ "location": false,
+ "settings": [],
+ "connector": null,
+ "updates": [
+  {
+   "kind": "clock",
+   "origin": "inferred",
+   "every": 1440
+  }
+ ]
+}

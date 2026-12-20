@@ -1,0 +1,26 @@
+{
+ "skill": "48b56b1a.2aed94f2",
+ "harness": "1.1",
+ "name": "Holiday Countdown",
+ "prompt": "Days until the next US public holiday.",
+ "look": {
+  "level": 3,
+  "style": "Tear-off page",
+  "idea": "How many days until the next federal holiday",
+  "hero": "the days left, beside a tear-off calendar page",
+  "archetype": "number",
+  "palette": "light red ground, a rose calendar page with a deep red band; dark red in dark mode",
+  "type": "rounded"
+ },
+ "hosts": [],
+ "location": false,
+ "settings": [],
+ "connector": null,
+ "updates": [
+  {
+   "kind": "clock",
+   "origin": "inferred",
+   "every": 1440
+  }
+ ]
+}
