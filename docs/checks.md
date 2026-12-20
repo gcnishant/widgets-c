@@ -4,7 +4,7 @@ Every pull request and every push to `main` runs [`.github/workflows/checks.yml`
 
 - **Privacy:** a widget may list hosts in `widget.json`, turn on `location`, call `fetch` or use a connector only if [`.github/widget-checks.json`](../.github/widget-checks.json) allows it for that widget's folder. Any web address in a widget's code or JSON must use an allowed host, written out in full. `eval`, `import`, `globalThis` and similar ways to hide code are never allowed. Runtime assistant calls are also disallowed. The static checker recognizes restricted names in code and string literals, including common JavaScript escapes. Comments don't count.
 - **Secrets:** [gitleaks](https://github.com/gitleaks/gitleaks) scans the files and the new commits for keys and tokens. A `gitleaks:allow` comment does not skip it.
-- **Personal details:** no email addresses or phone numbers anywhere, and any latitude and longitude must be an allowed default place (today only New York). A widget's `data.json` must stay empty; its optional `at` marker may be an empty value or a valid UTC timestamp. Personal-detail findings omit detected values; the same applies to rejected commit identities and messages. Diagnostics avoid echoing rejected manifest values, JSON keys, gallery text and external parser errors. Paths containing detected personal details or control characters are withheld, and CI annotation properties are escaped.
+- **Personal details:** the checker looks for non-allowlisted email addresses, phone numbers and coordinates outside allowed default places (today only New York). A widget's `data.json` must stay empty; its optional `at` marker may be an empty value or a valid UTC timestamp. Personal-detail findings omit detected values; the same applies to rejected commit identities and messages. Diagnostics avoid echoing rejected manifest values, JSON keys, gallery text and external parser errors. Paths containing detected personal details or control characters are withheld, and CI annotation properties are escaped.
 - **Screenshots:** images must be real images and carry no GPS, place or owner metadata. To strip it: `exiftool -all= -overwrite_original path/to/image.png`.
 - **Structure:** valid JSON (no duplicate keys or non-finite numbers), every widget folder named like `043-tide-times` with `README.md`, `widget.js`, `widget.json` and `screenshots/`, no stray files, no repeated numbers (a gap only adds a note, since batches are built side by side), `widget.js` that parses, and one gallery row per widget, in number order, with the same name as `widget.json`. Manifest checks also validate non-empty metadata, nested look fields, update kind/intervals, and consistency between chat updates, the feed flag, and the empty data template.
 - **Runtime and regressions:** execute every widget in an offline Node 24 mock, test loading, rendering, actions, persisted state, timelines, controls and declared runtime permissions, and run every JavaScript regression suite.
@@ -14,17 +14,27 @@ Changing `.github/widget-checks.json` is how a new widget gets a host or locatio
 
 ## Running the checks yourself
 
-You need Python 3 and Node 24 for the full suite. Exiftool and gitleaks are required in CI; the local Python self-tests report skips if those tools are missing.
+Use Python 3 and Node 24; install ExifTool and Gitleaks for complete validation. Run the checks from the repository root after committing your proposed changes and before pushing.
 
-```
-python3 .github/scripts/check_widgets.py
-python3 .github/scripts/check_widgets.py --commits origin/main..HEAD
-python3 .github/scripts/test_check_widgets.py
-TZ=America/New_York node --test .github/scripts/test_*.js
-TZ=Asia/Kathmandu node --test .github/scripts/test_*.js
+Select the original repository's current main branch in the same shell. For a direct clone with `origin` pointing to this repository, run `git fetch origin` and set `base_ref=origin/main`. For a fork, configure an `upstream` remote pointing to the original repository if needed, run `git fetch upstream`, and set `base_ref=upstream/main`. Adjust the remote name if yours differs; check that the fetch succeeds before continuing. Confirm that the listed commits are the ones intended for your PR.
+
+```sh
+(
+  set -e
+  : "${base_ref:?Choose origin/main or upstream/main as described above}"
+  git rev-parse --verify "${base_ref}^{commit}" >/dev/null
+  commit_range="${base_ref}..HEAD"
+  git log --oneline "$commit_range"
+  python3 .github/scripts/check_widgets.py --require-tools --commits "$commit_range"
+  python3 .github/scripts/test_check_widgets.py --require-tools
+  TZ=America/New_York node --test .github/scripts/test_*.js
+  TZ=Asia/Kathmandu node --test .github/scripts/test_*.js
+  gitleaks dir . --no-banner --redact --ignore-gitleaks-allow
+  gitleaks git . --no-banner --redact --ignore-gitleaks-allow --log-opts="$commit_range"
+)
 ```
 
-The Python self-test copies the repo to a scratch folder, plants one problem at a time and confirms that the right check fails. For secrets, install gitleaks and run `gitleaks dir . --ignore-gitleaks-allow`.
+The Python self-test copies the repo to a scratch folder, plants one problem at a time and confirms that the right check fails. If a required tool is unavailable, you can omit `--require-tools` for a partial local run of the Python checks; report all skipped checks and do not claim complete validation. Keep validation output private until reviewed and do not share unredacted logs, even if a check fails.
 
 ## Privacy check limits
 
