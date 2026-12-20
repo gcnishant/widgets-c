@@ -13,6 +13,7 @@ Exit code 0 means every check passed, 1 means at least one problem was found.
 import argparse
 import bisect
 import json
+import math
 import os
 import re
 import shutil
@@ -136,6 +137,32 @@ def widget_dirs(root):
 
 
 _JSON_CACHE = {}
+_INVALID_JSON = object()
+
+
+def unique_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"duplicate JSON key {key!r}")
+        result[key] = value
+    return result
+
+
+def invalid_constant(value):
+    raise ValueError(f"non-JSON constant {value}")
+
+
+def finite_float(value):
+    number = float(value)
+    if not math.isfinite(number):
+        raise ValueError(f"non-finite JSON number {value}")
+    return number
+
+
+def parse_json(file):
+    return json.load(file, object_pairs_hook=unique_object, parse_constant=invalid_constant,
+                     parse_float=finite_float)
 
 
 def load_json(path, report):
@@ -143,16 +170,16 @@ def load_json(path, report):
     key = os.path.abspath(path)
     if key in _JSON_CACHE:
         return _JSON_CACHE[key]
-    _JSON_CACHE[key] = None
+    _JSON_CACHE[key] = _INVALID_JSON
     try:
         with open(path, encoding="utf-8") as f:
-            _JSON_CACHE[key] = json.load(f)
+            _JSON_CACHE[key] = parse_json(f)
             return _JSON_CACHE[key]
-    except (json.JSONDecodeError, UnicodeDecodeError) as e:
+    except (ValueError, UnicodeDecodeError) as e:
         report.add("structure", path, getattr(e, "lineno", None), f"not valid JSON: {e}")
     except OSError as e:
         report.add("structure", path, None, f"can't read: {e}")
-    return None
+    return _INVALID_JSON
 
 
 def json_strings(value):
@@ -542,8 +569,10 @@ process.stdout.write(JSON.stringify(out));
 
 def js_syntax_errors(node, files):
     r = subprocess.run([node, "-e", NODE_SYNTAX_CHECK, *files], capture_output=True, text=True, timeout=300)
+    if r.returncode != 0:
+        return [(None, None, "syntax checker exited with status " + str(r.returncode) + ": " + r.stderr.strip()[:200])]
     try:
-        return [(e["file"], e["line"], e["message"]) for e in json.loads(r.stdout or "[]")]
+        return [(e["file"], e["line"], e["message"]) for e in json.loads(r.stdout)]
     except ValueError:
         return [(None, None, "couldn't run the syntax check: " + (r.stderr or r.stdout).strip()[:200])]
 
@@ -574,6 +603,79 @@ def gallery_rows(root, report):
     if not found:
         report.add("structure", path, None, "README.md has no \"## Gallery\" section")
     return rows
+
+
+def check_manifest(path, manifest, present, report):
+    """Validate the repository's observed manifest contract, not a vendor SDK schema."""
+    def issue(message):
+        report.add("structure", path, None, message)
+
+    def nonblank(value):
+        return isinstance(value, str) and bool(value.strip())
+
+    def positive_int(value):
+        return type(value) is int and value > 0
+
+    for key in ("skill", "harness", "prompt"):
+        if isinstance(manifest.get(key), str) and not nonblank(manifest[key]):
+            issue(f'"{key}" must not be empty')
+    look = manifest.get("look")
+    if isinstance(look, dict):
+        if not positive_int(look.get("level")):
+            issue("look.level must be a positive integer")
+        for key in ("style", "idea", "hero", "archetype", "palette", "type"):
+            if not nonblank(look.get(key)):
+                issue(f"look.{key} must be a non-empty string")
+    hosts = manifest.get("hosts")
+    if isinstance(hosts, list):
+        # The privacy check owns host syntax/allowlisting; duplicates are a structure error.
+        strings = [h for h in hosts if isinstance(h, str)]
+        if len(strings) != len(set(strings)):
+            issue("hosts must not contain duplicate entries")
+    settings = manifest.get("settings")
+    if isinstance(settings, list):
+        for i, setting in enumerate(settings):
+            if not isinstance(setting, dict):
+                issue(f"settings[{i}] must be an object")
+    feed = manifest.get("feed", False)
+    if type(feed) is not bool:
+        issue("feed must be a boolean when present")
+    elif feed != ("data.json" in present):
+        issue("feed: true and a data.json template must be present together")
+    updates = manifest.get("updates")
+    if isinstance(updates, list):
+        has_chat = False
+        for i, update in enumerate(updates):
+            prefix = f"updates[{i}]"
+            if not isinstance(update, dict):
+                issue(f"{prefix} must be an object")
+                continue
+            kind = update.get("kind")
+            if kind not in ("clock", "poll", "chat"):
+                issue(f"{prefix}.kind must be clock, poll or chat")
+            if update.get("origin") not in ("asked", "inferred"):
+                issue(f"{prefix}.origin must be asked or inferred")
+            if "words" in update and not nonblank(update["words"]):
+                issue(f"{prefix}.words must be a non-empty string")
+            if kind == "clock":
+                every = update.get("every")
+                if not positive_int(every) and every != "second":
+                    issue(f"{prefix}.every must be a positive integer or 'second'")
+                if "minutes" in update:
+                    issue(f"{prefix}.minutes is only for poll updates")
+            elif kind == "poll":
+                if not positive_int(update.get("minutes")):
+                    issue(f"{prefix}.minutes must be a positive integer")
+                if "every" in update:
+                    issue(f"{prefix}.every is only for clock updates")
+            elif kind == "chat":
+                has_chat = True
+                if not nonblank(update.get("words")):
+                    issue(f"{prefix}.words is required for a chat update")
+                if "every" in update or "minutes" in update:
+                    issue(f"{prefix}: chat updates must not declare a schedule")
+        if type(feed) is bool and feed != has_chat:
+            issue("feed: true and a chat update must be declared together")
 
 
 def check_structure(root, cfg, report, require_tools):
@@ -612,10 +714,13 @@ def check_structure(root, cfg, report, require_tools):
         numbers.setdefault(m.group(1), []).append(folder)
         present = set(os.listdir(wdir))
         for need in sorted(WIDGET_FILES):
-            if need not in present:
+            if need not in present or not os.path.isfile(os.path.join(wdir, need)):
                 report.add("structure", wdir, None, f"missing {need}")
         if "screenshots" not in present or not os.path.isdir(os.path.join(wdir, "screenshots")):
             report.add("structure", wdir, None, "missing the screenshots/ folder")
+        for item in sorted(present & OPTIONAL_FILES):
+            if not os.path.isfile(os.path.join(wdir, item)):
+                report.add("structure", os.path.join(wdir, item), None, f"{item} must be a file")
         for item in sorted(present - WIDGET_FILES - OPTIONAL_FILES - {"screenshots"}):
             report.add("structure", os.path.join(wdir, item), None,
                        "unexpected file in a widget folder (allowed: README.md, widget.js, widget.json, data.json, "
@@ -629,7 +734,7 @@ def check_structure(root, cfg, report, require_tools):
                                    "only images and README.md belong in screenshots/")
         # widget.json shape
         wj = load_json(os.path.join(wdir, "widget.json"), report) if "widget.json" in present else None
-        if wj is not None:
+        if "widget.json" in present and wj is not _INVALID_JSON:
             if not isinstance(wj, dict):
                 report.add("structure", os.path.join(wdir, "widget.json"), None, "widget.json must be an object")
             else:
@@ -639,6 +744,7 @@ def check_structure(root, cfg, report, require_tools):
                     elif not isinstance(wj[key], kind):
                         report.add("structure", os.path.join(wdir, "widget.json"), None,
                                    f"\"{key}\" should be a {kind.__name__}, not {type(wj[key]).__name__}")
+                check_manifest(os.path.join(wdir, "widget.json"), wj, present, report)
                 if "connector" not in wj:
                     report.add("structure", os.path.join(wdir, "widget.json"), None, "missing \"connector\" (use null)")
                 if isinstance(wj.get("name"), str) and wj["name"].strip():
@@ -646,7 +752,7 @@ def check_structure(root, cfg, report, require_tools):
                 elif "name" in wj:
                     report.add("structure", os.path.join(wdir, "widget.json"), None, "\"name\" is empty")
         # README title matches
-        if "README.md" in present and folder in names:
+        if os.path.isfile(os.path.join(wdir, "README.md")) and folder in names:
             first = (read_text(os.path.join(wdir, "README.md")) or "").split("\n", 1)[0].strip()
             want = f"# {m.group(1)} {names[folder]}"
             if first != want:
@@ -689,7 +795,7 @@ def check_structure(root, cfg, report, require_tools):
         last = max(last, n)
         link = r["link"].rstrip("/")
         folder = os.path.basename(link)
-        if not link.startswith("widgets/") or not os.path.isdir(os.path.join(root, link)):
+        if link != "widgets/" + folder or not FOLDER_RE.fullmatch(folder) or not os.path.isdir(os.path.join(root, link)):
             report.add("structure", readme, r["line"], f"gallery link {r['link']!r} doesn't point to a widget folder")
             continue
         if not folder.startswith(r["num"] + "-"):
@@ -762,7 +868,7 @@ def main():
     cfg_path = args.config or os.path.join(root, ".github", "widget-checks.json")
     try:
         with open(cfg_path, encoding="utf-8") as f:
-            cfg = json.load(f)
+            cfg = parse_json(f)
     except (OSError, ValueError) as e:
         print(f"can't read the allowlist {cfg_path}: {e}")
         return 1
