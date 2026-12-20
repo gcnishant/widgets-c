@@ -2,7 +2,7 @@
  "skill": "48b56b1a.44ac74b1",
  "harness": "1.1",
  "name": "Sticky Note",
- "prompt": "A sticky note widget: one short note that I set by telling Claude in chat. Starts empty. Private-first: no location, no outside service, nothing sent anywhere.",
+ "prompt": "A sticky note widget: one short note that I set by telling Claude in chat. Starts empty. The widget code makes no web requests and requests no device location or connected app. Claude's privacy and retention policies still apply.",
  "look": {
   "level": 3,
   "style": "Yellow sticky",

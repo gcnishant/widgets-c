@@ -2,7 +2,7 @@
  "skill": "48b56b1a.e33603bc",
  "harness": "1.1",
  "name": "Sleep Log",
- "prompt": "A sleep log widget: tap at bedtime and on waking, and see last night's sleep and my weekly average. Private-first: no location, no outside service, nothing sent anywhere.",
+ "prompt": "A sleep log widget: tap at bedtime and on waking, and see last night's sleep and my weekly average. The widget code makes no web requests and requests no device location or connected app. Claude's privacy and retention policies still apply.",
  "look": {
   "level": 3,
   "style": "Moon ring",

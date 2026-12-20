@@ -1,6 +1,6 @@
 # Privacy and data handling
 
-These widgets are source templates intended to run in the Claude app. The repository does not operate a widget backend, collect analytics through the checked-in widget code, or supply shared API credentials. It cannot control the host app, a user's modified copy, or external services. A widget that makes no web requests is not a guarantee that host-managed information stays on the device.
+These widgets are source templates intended to run in the Claude app. The repository does not operate a widget backend, collect analytics through the checked-in widget code, or supply shared API credentials. It cannot control the host app, a user's modified copy, or external services. A widget that makes no web requests is not a guarantee that host-managed information stays on the device. Permission and privacy wording in widget manifests describes the intended behavior of the checked-in widget code, not a promise about how the host app handles chat, state or Lock Screen rendering.
 
 ## Network and location
 

@@ -2,7 +2,7 @@
  "skill": "48b56b1a.329ad960",
  "harness": "1.1",
  "name": "Together Since",
- "prompt": "A together since widget: days together since a date that I tell Claude in chat, plus the next anniversary. Starts empty. Private-first: no location, no outside service, nothing sent anywhere.",
+ "prompt": "A together since widget: days together since a date that I tell Claude in chat, plus the next anniversary. Starts empty. The widget code makes no web requests and requests no device location or connected app. Claude's privacy and retention policies still apply.",
  "look": {
   "level": 3,
   "style": "Year ring",

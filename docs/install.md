@@ -1,6 +1,6 @@
 # Getting a widget onto your Home Screen
 
-These widgets run inside the Claude app on iPhone or iPad (iOS 26.4 or later). A widget can't be shared directly from one person to another, so each person asks Claude to make their own copy. Review [privacy and data handling](privacy.md) before sharing personal information or enabling permissions.
+These widgets are intended for the Claude app on iPhone or iPad (iOS 26.4 or later). A widget can't be shared directly from one person to another, so each person asks Claude to make their own copy. This independent community project is in beta: [offline tests](checks.md) exercise the checked-in templates, but not every physical device, layout or OS version has been validated. The host app can change its behavior or availability. Try a widget with synthetic data first and review [privacy and data handling](privacy.md) before sharing personal information or enabling permissions.
 
 ## Steps
 

@@ -1,6 +1,6 @@
 {"skill": "48b56b1a.9111305c", "harness": "1.1", 
   "name": "Cycle Day",
-  "prompt": "A discreet cycle widget: today's cycle day and about how many days until the next cycle starts, from start dates the person tells Claude and an average length (28 days unless they say otherwise). A tap logs that a new cycle started today, with an undo. Neutral wording, no fertility or pregnancy predictions, nothing revealing on a locked phone.",
+  "prompt": "A discreet cycle widget: today's cycle day and about how many days until the next cycle starts, from start dates the person tells Claude and an average length (28 days unless they say otherwise). A tap logs that a new cycle started today, with an undo. Use neutral wording, with no fertility or pregnancy predictions. Request privacy rendering for sensitive values; actual visibility when locked depends on the host app and device settings.",
   "look": {
     "level": 2,
     "style": "Ring of days",

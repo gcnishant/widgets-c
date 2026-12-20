@@ -488,6 +488,13 @@ def diagnostic_cases(tmp):
             f.write("synthetic")
     code, out = run_checker(root, annotations=True)
     commands = [line for line in out.splitlines() if line.startswith("::")]
+    # Partial local validation deliberately emits one warning when ExifTool is absent.
+    # Only accept that specific warning; unexpected commands must still fail the test.
+    expected_warnings = [line for line in commands if re.fullmatch(
+        r"::warning::exiftool is not installed, so \d+ image\(s\) were not checked for location data "
+        r"\(install exiftool to run this check\)", line)]
+    if not REQUIRE and not shutil.which("exiftool") and len(expected_warnings) == 1:
+        commands.remove(expected_warnings[0])
     results.append(("diagnostics: escape annotation properties and suppress unsafe paths",
                     code == 1 and len(commands) == 2 and all(line.startswith("::error ") for line in commands)
                     and any("file=widgets/punctuation%2Cpercent%25%3Aname.txt," in line for line in commands)
