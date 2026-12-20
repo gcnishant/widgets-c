@@ -72,7 +72,7 @@ widget = {
     setToday(ctx, a) { const today = dayOf(ctx.now, ctx.timeZone); setDay(ctx.state, today, a?.value !== false, today); },
     flip(ctx, a) {
       const today = dayOf(ctx.now, ctx.timeZone), day = dayOf(a?.k, ctx.timeZone);
-      if (!(day <= today) || day < today - KEEP) return;
+      if (!(day <= today) || day < Math.max(today - KEEP, ctx.state.carry?.from ?? -Infinity)) return;
       setDay(ctx.state, day, !(ctx.state.days || []).includes(dkey(day)), today);
     },
   },

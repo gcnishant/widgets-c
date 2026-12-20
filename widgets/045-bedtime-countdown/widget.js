@@ -75,7 +75,7 @@ widget = {
   },
   timeline(ctx) { const out = [], step = 30 * 60000, start = Math.ceil(ctx.now / step) * step;
     for (let i = 0; i < 48; i++) out.push({ at: start + i * step + 1000, state: {} });
-    const { bed, end } = night(ctx); [bed, end, bed + DAY].forEach(at => { if (at > ctx.now) out.push({ at: at + 500, state: {} }); });
+    const { bed, end } = night(ctx); [bed, end, bedOf(new Date(ctx.now - MORNING * 3600000), -1)].forEach(at => { if (at > ctx.now) out.push({ at: at + 500, state: {} }); });
     return out.sort((a, b) => a.at - b.at).slice(0, 56); },
   relevantNow(ctx) { const st = state(ctx); return st.kind !== "in" && ctx.now > st.bed - 3600000 && ctx.now < st.bed + 2 * 3600000; },
   render(ctx) {

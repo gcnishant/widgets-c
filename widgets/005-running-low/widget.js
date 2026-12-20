@@ -68,7 +68,7 @@ widget = {
         withNames ? second(n ? fitList(low, 30) : "Nothing on the list", 15, { ...LEFT }) : null),
       Group({ margin: { trailing: -4 } }, tidy));
     // The staples, 3 to a row. Up to 4 rows fill the space; more go on pages (3 rows in extra large), with the page arrows under them.
-    const rowsOf = Math.ceil(STAPLES.length / 3);
+    const rowsOf = Math.max(1, Math.ceil(STAPLES.length / 3));
     const grid = (w, gh, shown = 4) => { const tw = (w - 16) / 3;
       if (rowsOf <= 4) { const rh = (gh - 8 * (rowsOf - 1)) / rowsOf;
         return VStack({ spacing: 8, width: w, height: gh, margin: { horizontal: -1 } }, chunk(STAPLES, 3).map(r => HStack({ spacing: 8, maxWidth: "infinity", frameAlign: "leading" }, r.map(nm => tile(nm, tw, rh))))); }

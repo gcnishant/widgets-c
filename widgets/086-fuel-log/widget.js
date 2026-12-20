@@ -1,5 +1,5 @@
 // Fuel Log: miles per gallon from the fill-ups you tell Claude in chat. They live in data.json and stay on your phone.
-// data.json: {"at": time, "units": "us" or "metric", "fills": [{"date": "YYYY-MM-DD", "odometer": 41230, "gallons": 10.4, "cost": 36.40}]}
+// data.json: {"at": time, "units": "us" or "metric", "currency": "" or a code like "EUR", "fills": [{"date": "YYYY-MM-DD", "odometer": 41230, "gallons": 10.4, "cost": 36.40}]}
 // Fill the tank to full each time: a fill-up's mpg is the miles since the fill-up before it, divided by the fuel it took.
 // "units" is "us" when empty. With "units": "metric", odometer is in km and "gallons" holds liters, and the widget shows L/100 km. "cost" is optional.
 // "currency" is an optional 3-letter code such as "EUR". When it is empty, costs show in the currency of the phone's region.
@@ -35,7 +35,8 @@ const EURO = "AT BE CY DE EE ES FI FR GR HR IE IT LT LU LV MT NL PT SI SK";
 const REGION = { US: "USD", GB: "GBP", CA: "CAD", AU: "AUD", NZ: "NZD", IN: "INR", JP: "JPY", CN: "CNY", KR: "KRW", CH: "CHF", SE: "SEK", NO: "NOK", DK: "DKK", PL: "PLN", CZ: "CZK", HU: "HUF",
   BR: "BRL", MX: "MXN", ZA: "ZAR", SG: "SGD", HK: "HKD", TW: "TWD", AE: "AED", SA: "SAR", TR: "TRY", IL: "ILS", ID: "IDR", PH: "PHP", TH: "THB", MY: "MYR", VN: "VND", NG: "NGN",
   KE: "KES", EG: "EGP", AR: "ARS", CL: "CLP", CO: "COP", PK: "PKR", RU: "RUB", IS: "ISK" };
-const valid = c => { try { new Intl.NumberFormat("en", { style: "currency", currency: c }); return true; } catch (e) { return false; } };
+// A code counts only if Intl knows the currency by name, so a typo such as "EUO" falls back to the region's currency.
+const valid = c => { try { const n = new Intl.DisplayNames("en", { type: "currency" }).of(c); return !!n && n !== c; } catch (e) { return false; } };
 const regionCurrency = locale => { try { const r = new Intl.Locale(locale).maximize().region; return r && EURO.includes(r) ? "EUR" : REGION[r] ?? "USD"; } catch (e) { return "USD"; } };
 const money = (ctx, v) => new Intl.NumberFormat(ctx.locale, { style: "currency", currency: ctx.state.currency || regionCurrency(ctx.locale) }).format(v);
 const metric = ctx => ctx.state.units === "metric";
