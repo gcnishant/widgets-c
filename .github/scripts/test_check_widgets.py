@@ -9,6 +9,7 @@ It also checks a few things that must NOT fail (no false alarms). The repo itsel
 Planted values are built at run time, so this file holds no email, phone, coordinate or key itself.
 """
 import concurrent.futures
+import json
 import os
 import random
 import re
@@ -136,6 +137,71 @@ def p_data_filled(r):
 def p_bad_json(r):
     edit(os.path.join(first_widget(r, "018"), "widget.json"), "{", "{,")
 
+def change_manifest(root, number, mutate):
+    path = os.path.join(first_widget(root, number), "widget.json")
+    with open(path, encoding="utf-8") as f:
+        manifest = json.load(f)
+    mutate(manifest)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(manifest, f)
+
+
+def p_duplicate_json(r):
+    path = os.path.join(first_widget(r, "005"), "widget.json")
+    edit(path, '"hosts": []', '"hosts": [], "hosts": []')
+
+
+def p_nonfinite_json(r):
+    change_manifest(r, "005", lambda m: m["look"].update(level=float("nan")))
+
+
+def p_null_manifest(r):
+    path = os.path.join(first_widget(r, "005"), "widget.json")
+    with open(path, "w", encoding="utf-8") as f:
+        f.write("null")
+
+
+def p_blank_prompt(r):
+    change_manifest(r, "005", lambda m: m.update(prompt=" "))
+
+
+def p_bad_look(r):
+    change_manifest(r, "005", lambda m: m["look"].update(level=True))
+
+
+def p_duplicate_hosts(r):
+    change_manifest(r, "001", lambda m: m["hosts"].append(m["hosts"][0]))
+
+
+def p_bad_setting(r):
+    change_manifest(r, "005", lambda m: m.update(settings=["invalid"]))
+
+
+def p_clock_interval(r):
+    change_manifest(r, "006", lambda m: m["updates"][0].update(every=0))
+
+
+def p_poll_interval(r):
+    change_manifest(r, "002", lambda m: m["updates"][0].update(minutes=True))
+
+
+def p_bad_update(r):
+    change_manifest(r, "005", lambda m: m["updates"].append({"kind": "unknown", "origin": "inferred"}))
+
+
+def p_missing_feed_template(r):
+    os.remove(os.path.join(first_widget(r, "014"), "data.json"))
+
+
+def p_missing_chat(r):
+    change_manifest(r, "014", lambda m: m.update(updates=[u for u in m["updates"] if u["kind"] != "chat"]))
+
+
+def p_gallery_alias(r):
+    folder = os.path.basename(first_widget(r, "030"))
+    edit(os.path.join(r, "README.md"), f"](widgets/{folder}/)", f"](widgets/../widgets/{folder}/)")
+
+
 def p_missing_readme(r):
     os.remove(os.path.join(first_widget(r, "019"), "README.md"))
 
@@ -234,6 +300,19 @@ CASES = [
     ("bare coordinate pair", "personal", "latitude, longitude pair", p_coords_pair),
     ("filled-in data.json", "personal", "must stay empty", p_data_filled),
     ("invalid JSON", "structure", "not valid JSON", p_bad_json),
+    ("duplicate JSON keys", "structure", "duplicate JSON key", p_duplicate_json),
+    ("non-finite JSON", "structure", "non-JSON constant", p_nonfinite_json),
+    ("null manifest", "structure", "widget.json must be an object", p_null_manifest),
+    ("blank prompt", "structure", '"prompt" must not be empty', p_blank_prompt),
+    ("boolean look level", "structure", "look.level must be a positive integer", p_bad_look),
+    ("duplicate hosts", "structure", "hosts must not contain duplicate entries", p_duplicate_hosts),
+    ("invalid settings entry", "structure", "settings[0] must be an object", p_bad_setting),
+    ("invalid clock interval", "structure", "every must be a positive integer", p_clock_interval),
+    ("boolean poll interval", "structure", "minutes must be a positive integer", p_poll_interval),
+    ("unknown update kind", "structure", "kind must be clock, poll or chat", p_bad_update),
+    ("missing feed template", "structure", "data.json template must be present together", p_missing_feed_template),
+    ("missing chat update", "structure", "chat update must be declared together", p_missing_chat),
+    ("non-canonical gallery path", "structure", "doesn't point to a widget folder", p_gallery_alias),
     ("missing README.md", "structure", "missing README.md", p_missing_readme),
     ("duplicate number", "structure", "used by more than one folder", p_duplicate_number),
     ("bad folder name", "structure", "three-digit number", p_bad_folder),
