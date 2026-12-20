@@ -8,7 +8,7 @@ Gives a plain yes or no on whether you need an umbrella today in your city, with
 - **Extra large and iPad:** adds the next few days, wet or dry.
 - **Lock Screen:** the hour rain starts, or "Dry". The wide one also names the city.
 
-An hour counts as wet when the chance of rain is 50% or more, or at least 0.5 mm is expected. Snow counts too. After 8 PM it looks ahead to tomorrow. Hours show on your phone's own clock.
+An hour counts as wet when the chance of rain is 50% or more, or at least 0.5 mm is expected. Snow counts when reported by the amount or the snow weather code. After 8 PM it looks ahead to tomorrow, from 6 AM onward. Hours show on your phone's own clock, including daylight-saving changes. The forecast needs complete valid hourly data for the displayed window; incomplete forecasts show as unavailable rather than dry. The last downloaded forecast for the configured coordinates is used for up to six hours if a reload fails, then marked outdated. Changing the coordinates requires a successful refresh before a new verdict appears. The API's precipitation values cover the hour ending at their timestamp.
 
 ## Get it
 

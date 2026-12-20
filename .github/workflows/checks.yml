@@ -80,3 +80,33 @@ jobs:
       - name: Self-test (each check still catches a planted problem)
         if: always()
         run: python3 .github/scripts/test_check_widgets.py --require-tools
+
+  runtime:
+    name: Widget runtime (Node 24, ${{ matrix.timezone }})
+    runs-on: ubuntu-24.04
+    needs: checks
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        timezone: [America/New_York, Asia/Kathmandu]
+    env:
+      TZ: ${{ matrix.timezone }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@395ad3262231945c25e8478fd5baf05154b1d79f # v6.1.0
+        with:
+          node-version: '24.x'
+          package-manager-cache: false
+
+      # Discover test files so regression suites added by independent widget fixes run
+      # automatically when merged; no npm dependencies or live service credentials.
+      - name: Runtime contract and data regressions
+        run: |
+          node --version
+          node --test .github/scripts/test_*.js

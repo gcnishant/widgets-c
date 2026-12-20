@@ -46,8 +46,8 @@ function regionCurrency(locale) { try { const r = new Intl.Locale(locale).maximi
 const cur = ctx => (ctx.state.d?.currency && valid(ctx.state.d.currency) ? ctx.state.d.currency : regionCurrency(ctx.locale));
 const quick = (ctx, k) => QUICK[k] * (STEP[cur(ctx)] ?? 1);
 function money(ctx, x, short) {
-  const a = Math.abs(x), o = short && a >= 1000 || a >= 100000 ? { notation: "compact", minimumFractionDigits: 0, maximumFractionDigits: 1 }
-    : a >= 100 || Math.round(a * 100) % 100 === 0 ? { minimumFractionDigits: 0, maximumFractionDigits: 0 } : { minimumFractionDigits: 2, maximumFractionDigits: 2 };
+  const a = Math.abs(x), o = short && a >= 1000 ? { notation: "compact", minimumFractionDigits: 0, maximumFractionDigits: 1 }
+    : Math.round(a * 100) % 100 === 0 ? { minimumFractionDigits: 0, maximumFractionDigits: 0 } : { minimumFractionDigits: 2, maximumFractionDigits: 2 };
   try { return new Intl.NumberFormat(ctx.locale, { style: "currency", currency: cur(ctx), ...o }).format(x); } catch (e) { return Math.round(x) + " " + cur(ctx); }
 }
 function firstWeekday(ctx) {
@@ -61,15 +61,44 @@ function week(ctx) {
   const today = dayOf(ctx.now, ctx.timeZone), fw = firstWeekday(ctx), days = weekOf(today, fw);
   return { today, fw, days, start: days[0], end: days[6], left: days[6] - today + 1 };
 }
-const cents = x => Math.round(x * 100) / 100;
+// Keep arithmetic in integer cents. The upper bound leaves room for reliable
+// conversion back to display amounts and guards against malformed numeric feeds.
+const MAX_CENTS = 100_000_000_000_000;
+function toCents(value) {
+  if (typeof value !== "number" || !Number.isFinite(value) || value <= 0) return null;
+  // Shift the decimal exponent before rounding; direct multiplication can turn
+  // amounts such as 10.075 into 1007.4999999999999 and round down incorrectly.
+  const [digits, exponent = "0"] = String(value).split("e");
+  const n = Math.round(Number(digits + "e" + (Number(exponent) + 2)));
+  return Number.isSafeInteger(n) && n > 0 && n <= MAX_CENTS ? n : null;
+}
+// Reject impossible calendar dates instead of letting Date.UTC roll them into the next month.
+const validDay = value => {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const day = dayAt(+value.slice(0, 4), +value.slice(5, 7), +value.slice(8, 10));
+  return new Date(day * DAY).toISOString().slice(0, 10) === value;
+};
 function model(ctx) {
   const w = week(ctx), d = ctx.state.d, inWeek = e => e.day >= w.start && e.day <= w.end;
   const feed = (d?.spent ?? []).map((e, i) => ({ day: dayOf(e.day, ctx.timeZone), amount: e.amount, label: e.label || "Spend", at: -i }));
   const taps = (ctx.state.taps ?? []).map(e => ({ ...e, label: "Quick add" }));
   const list = [...feed, ...taps].filter(inWeek).sort((a, b) => b.day - a.day || b.at - a.at);
-  const spent = cents(list.reduce((s, e) => s + e.amount, 0)), budget = d?.budget ?? null, left = budget === null ? null : cents(budget - spent);
-  const state = budget === null ? "none" : left >= 0 ? "ok" : "over";
-  return { w, list, spent, budget, left, state, perDay: state === "ok" ? left / w.left : 0, taps: taps.some(inWeek), resets: sayDay(w.end + 1, ctx.locale, { weekday: "short" }) };
+  let spentCents = 0, invalid = !!(d?.invalidBudget || d?.invalidFeed ||
+    d?.invalidDays?.some(date => inWeek({ day: dayOf(date, ctx.timeZone) })));
+  for (const e of list) {
+    const amount = toCents(e.amount);
+    if (amount === null || spentCents + amount > MAX_CENTS) { invalid = true; break; }
+    spentCents += amount;
+  }
+  const budgetCents = d?.budget == null ? null : toCents(d.budget);
+  if (d?.budget != null && budgetCents === null) invalid = true;
+  const budget = budgetCents === null ? null : budgetCents / 100;
+  const leftCents = invalid || budgetCents === null ? null : budgetCents - spentCents;
+  const state = invalid ? "invalid" : budget === null ? "none" : leftCents >= 0 ? "ok" : "over";
+  return { w, list, spent: invalid ? null : spentCents / 100, budget,
+    left: leftCents === null ? null : leftCents / 100, state,
+    perDay: state === "ok" ? Math.floor(leftCents / w.left) / 100 : 0, taps: taps.some(inWeek),
+    resets: sayDay(w.end + 1, ctx.locale, { weekday: "short" }) };
 }
 
 // The parts
@@ -123,20 +152,33 @@ widget = {
   // The iPhone puts the newest data.json into the storage under "data". Each field can be missing: it is checked here.
   async load(ctx) {
     const d = storage.get("data", null);
-    if (!d || typeof d !== "object") { ctx.state.d = null; return; }
-    const budget = typeof d.budget === "number" && isFinite(d.budget) && d.budget > 0 ? cents(d.budget) : null;
+    if (d == null) { ctx.state.d = null; return; }
+    if (typeof d !== "object" || Array.isArray(d)) {
+      ctx.state.d = { budget: null, spent: [], invalidFeed: true };
+      return;
+    }
+    const budgetCents = toCents(d.budget), budget = budgetCents === null ? null : budgetCents / 100;
+    const invalidBudget = d.budget != null && budgetCents === null;
     const currency = typeof d.currency === "string" && /^[A-Za-z]{3}$/.test(d.currency.trim()) ? d.currency.trim().toUpperCase() : null;
     const weekStarts = d.weekStarts === "monday" || d.weekStarts === "sunday" ? d.weekStarts : null;
-    const spent = (Array.isArray(d.spent) ? d.spent : []).filter(e => e && typeof e.day === "string" && /^\d{4}-\d{2}-\d{2}/.test(e.day) && typeof e.amount === "number" && isFinite(e.amount) && e.amount > 0)
-      .slice(-200).map(e => ({ day: e.day.slice(0, 10), amount: cents(e.amount), label: text(e.label, 20) }));
-    ctx.state.d = { budget, currency, weekStarts, spent };
+    const spent = [], invalidDays = [];
+    for (const e of Array.isArray(d.spent) ? d.spent : []) {
+      if (!e || !validDay(e.day)) continue;
+      const amount = toCents(e.amount);
+      if (amount === null) { invalidDays.push(e.day); continue; }
+      spent.push({ day: e.day, amount: amount / 100, label: text(e.label, 20) });
+    }
+    ctx.state.d = { budget, currency, weekStarts, spent, invalidBudget, invalidDays,
+      invalidFeed: d.spent != null && !Array.isArray(d.spent) };
   },
   // A new day changes the days left and the per day amount, a new week starts again: 1 picture at each of the next midnights.
   timeline(ctx) { return midnights(ctx.now); },
   actions: {
     add(ctx, args) {
+      if (model(ctx).state === "invalid") return;
       const k = Math.min(2, Math.max(0, Math.floor(Number(args?.k) || 0))), w = week(ctx);
-      ctx.state.taps = (ctx.state.taps ?? []).filter(e => e.day >= w.start && e.day <= w.end).slice(-59);
+      // Keep every in-week spend (including undo history). Only the receipt display is limited.
+      ctx.state.taps = (ctx.state.taps ?? []).filter(e => e.day >= w.start && e.day <= w.end);
       ctx.state.taps.push({ day: w.today, amount: quick(ctx, k), at: ctx.now });
     },
     undo(ctx) {
@@ -147,6 +189,10 @@ widget = {
   },
   render(ctx) {
     const m = model(ctx), f = ctx.family, gap = n => Spacer({ minLength: n, maxHeight: n }), W = ctx.width - 40;
+    if (m.state === "invalid") return VStack({ ...root, align: "leading", spacing: 8 },
+      t("Check amounts", 24, "bold", { ...LEFT, minScale: 0.7 }),
+      second("Update your budget or spends", 13, { ...LEFT, lineLimit: 2 }),
+      Spacer({ minLength: 0 }), undoBtn(m));
     if (f === "small") {
       const [a] = lines(ctx, m);
       return VStack({ ...root, align: "leading", spacing: 0 }, hero(ctx, m, 28),
@@ -171,16 +217,20 @@ widget = {
   extraWide: ctx => widget.render(ctx),
   lockScreen: {
     circular: ctx => { const m = model(ctx);
+      if (m.state === "invalid") return Text("Check amounts", { font: 13, weight: "semibold", lineLimit: 2, minScale: 0.7 });
       return m.state === "none" ? VStack({ spacing: 0 }, Icon("wallet", { font: 17, label: "Spent" }), Text(money(ctx, m.spent, true), { font: 15, weight: "semibold", lineLimit: 1, minScale: 0.6, privacy: true }))
         : Gauge({ value: Math.max(0, m.left), min: 0, max: m.budget, valueLabel: money(ctx, m.left, true), label: "Left", style: "circularCapacity", privacy: true }); },
-    rectangular: ctx => { const m = model(ctx), [a, b] = lines(ctx, m);
+    rectangular: ctx => { const m = model(ctx);
+      if (m.state === "invalid") return Text("Safe to Spend · Check amounts", { font: 15, lineLimit: 2 });
+      const [a, b] = lines(ctx, m);
       return VStack({ align: "leading", spacing: 0, maxWidth: "infinity", frameAlign: "leading" }, Text("Safe to spend", { font: 15, weight: "semibold", lineLimit: 1 }),
         Text((m.state === "over" ? "Over by " : "") + money(ctx, m.state === "none" ? m.spent : Math.abs(m.left)) + (m.state === "none" ? " spent" : m.state === "ok" ? " left" : ""), { font: 15, lineLimit: 1, minScale: 0.6, privacy: true }),
         Text(daily(m) ? a + " · " + b : b, { font: 15, lineLimit: 1, minScale: 0.6, color: "secondary", ...(daily(m) ? PRIV : {}) })); },
     inline: ctx => { const m = model(ctx);
+      if (m.state === "invalid") return Text("Check spending amounts", { lineLimit: 1 });
       return Text(m.state === "none" ? "Spent " + money(ctx, m.spent, true) : m.state === "ok" ? money(ctx, m.left, true) + " left to spend" : "Over budget by " + money(ctx, -m.left, true), { lineLimit: 1, minScale: 0.6, privacy: true }); },
   },
   control: ctx => { const m = model(ctx);
-    return { title: "Add " + money(ctx, quick(ctx, 0)), value: m.state === "none" ? money(ctx, m.spent, true) + " spent" : m.state === "ok" ? money(ctx, m.left, true) + " left" : "Over budget",
+    return { title: "Add " + money(ctx, quick(ctx, 0)), value: m.state === "invalid" ? "Check amounts" : m.state === "none" ? money(ctx, m.spent, true) + " spent" : m.state === "ok" ? money(ctx, m.left, true) + " left" : "Over budget",
       icon: "coins", action: "add", args: { k: 0 }, privacy: true }; },
 };
