@@ -4,7 +4,7 @@
 Run from anywhere:  python3 .github/scripts/check_widgets.py
 Options:
   --root DIR         repo to check (default: the repo this script lives in)
-  --commits RANGE    also check commit emails in a git range, e.g. origin/main..HEAD
+  --commits RANGE    also check commit identity and message privacy in a git range, e.g. origin/main..HEAD
   --require-tools    fail, instead of skipping, when node or exiftool is missing (CI uses this)
 
 Standard library only. Allowlists live in .github/widget-checks.json.
@@ -89,23 +89,61 @@ class Report:
             total += len(items)
             print(f"{check}: {'OK' if not items else str(len(items)) + ' problem' + ('s' if len(items) != 1 else '')}")
             for rel, line, msg in items:
-                where = rel or "(repo)"
+                # Relative paths are useful, but must not disclose detected personal details
+                # or carry raw control characters into console output or annotation properties.
+                file = safe_path(rel)
+                where = file or ("[path redacted]" if rel else "(repo)")
                 if line:
                     where += f":{line}"
-                print(f"  {where}: {msg}")
+                clean = redact_diagnostic(msg)
+                print(f"  {console_text(where)}: {console_text(clean)}")
                 if self.annotate:
-                    loc = f" file={rel}" + (f",line={line}" if line else "") if rel else ""
-                    clean = msg.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
-                    print(f"::error{loc},title={check} check::{clean}")
+                    props = ([f"file={escape_command(file, property_value=True)}"] if file else [])
+                    if file and line:
+                        props.append(f"line={line}")
+                    props.append(f"title={check} check")
+                    print(f"::error {','.join(props)}::{escape_command(clean)}")
         for n in self.notes:
-            print(f"note: {n}")
+            clean = redact_diagnostic(n)
+            print(f"note: {console_text(clean)}")
             if self.annotate:
-                print(f"::warning::{n}")
+                print(f"::warning::{escape_command(clean)}")
         print("All checks passed." if total == 0 else f"{total} problem{'s' if total != 1 else ''} found.")
         return 0 if total == 0 else 1
 
 
 # ---------- helpers ----------
+
+def redact_diagnostic(value):
+    """Defense in depth: diagnostics should already avoid echoing untrusted values."""
+    value = EMAIL_RE.sub("[redacted]", value)
+    for rx in PHONE_RES:
+        value = rx.sub(lambda m: "[redacted]" if 7 <= len(re.sub(r"\D", "", m.group(0))) <= 15
+                       else m.group(0), value)
+    for rx in (LAT_RE, LON_RE, PAIR_RE):
+        value = rx.sub("[redacted]", value)
+    return value
+
+
+def safe_path(path):
+    if not path or path.startswith("../") or os.path.isabs(path):
+        return None
+    if redact_diagnostic(path) != path or any(not c.isprintable() for c in path):
+        return None
+    return path
+
+
+def console_text(value):
+    # Keep even malformed input on one printable line, without workflow-command delimiters.
+    return "".join(c if c.isprintable() else ascii(c)[1:-1] for c in value).replace("::", ": :")
+
+
+def escape_command(value, property_value=False):
+    # Match GitHub Actions' command data/property escaping, including literal percent signs.
+    value = "".join(c if c in "\r\n" or c.isprintable() else ascii(c)[1:-1] for c in value)
+    value = value.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+    return value.replace(":", "%3A").replace(",", "%2C") if property_value else value
+
 
 def read_text(path):
     with open(path, "rb") as f:
@@ -147,19 +185,19 @@ def unique_object(pairs):
     result = {}
     for key, value in pairs:
         if key in result:
-            raise ValueError(f"duplicate JSON key {key!r}")
+            raise ValueError("duplicate JSON key (key redacted)")
         result[key] = value
     return result
 
 
 def invalid_constant(value):
-    raise ValueError(f"non-JSON constant {value}")
+    raise ValueError("non-JSON constant")
 
 
 def finite_float(value):
     number = float(value)
     if not math.isfinite(number):
-        raise ValueError(f"non-finite JSON number {value}")
+        raise ValueError("non-finite JSON number")
     return number
 
 
@@ -178,10 +216,18 @@ def load_json(path, report):
         with open(path, encoding="utf-8") as f:
             _JSON_CACHE[key] = parse_json(f)
             return _JSON_CACHE[key]
-    except (ValueError, UnicodeDecodeError) as e:
-        report.add("structure", path, getattr(e, "lineno", None), f"not valid JSON: {e}")
-    except OSError as e:
-        report.add("structure", path, None, f"can't read: {e}")
+    except json.JSONDecodeError as e:
+        report.add("structure", path, e.lineno, f"not valid JSON: {e.msg}")
+    except UnicodeDecodeError:
+        report.add("structure", path, None, "not valid JSON: invalid UTF-8")
+    except ValueError as e:
+        # Our parser callbacks raise only constant, value-free messages. Other exceptions
+        # (e.g. integer conversion limits) are not safe to echo.
+        reason = str(e) if str(e) in ("duplicate JSON key (key redacted)", "non-JSON constant",
+                                      "non-finite JSON number") else "invalid value"
+        report.add("structure", path, None, f"not valid JSON: {reason}")
+    except OSError:
+        report.add("structure", path, None, "can't read JSON file")
     return _INVALID_JSON
 
 
@@ -195,6 +241,42 @@ def json_strings(value):
     elif isinstance(value, list):
         for v in value:
             yield from json_strings(v)
+
+
+# JavaScript allows Unicode escapes in identifiers and several escape forms in literals.
+# Decode only once (a literal backslash followed by "u..." is not another escape).
+JS_UNICODE_ESCAPE = re.compile(r"\\u(?:\{([0-9a-fA-F]+)\}|([0-9a-fA-F]{4}))")
+JS_STRING_ESCAPE = re.compile(r"\\(?:u\{[0-9a-fA-F]+\}|u[0-9a-fA-F]{4}|x[0-9a-fA-F]{2}|[0-3][0-7]{1,2}|[0-7][0-7]?|\r\n|[\s\S])")
+
+
+def unicode_escape(match):
+    digits = (match.group(1) or match.group(2)).lstrip("0") or "0"
+    # Don't attempt huge integer conversions on invalid source.
+    return chr(int(digits, 16)) if len(digits) <= 6 and int(digits, 16) <= 0x10FFFF else match.group(0)
+
+
+def normalize_identifiers(code):
+    def replace(m):
+        ch = unicode_escape(m)
+        return ch if len(ch) == 1 and (ch in "_$\u200c\u200d" or ("a" + ch).isidentifier()) else m.group(0)
+    return JS_UNICODE_ESCAPE.sub(replace, code) if "\\" in code else code
+
+
+def decode_js_string(text):
+    def replace(m):
+        esc = m.group(0)
+        unicode_match = JS_UNICODE_ESCAPE.fullmatch(esc)
+        if unicode_match:
+            return unicode_escape(unicode_match)
+        if esc.startswith("\\x") and len(esc) == 4:
+            return chr(int(esc[2:], 16))
+        if re.fullmatch(r"[0-7]{1,3}", esc[1:]):
+            return chr(int(esc[1:], 8))
+        if esc[1:] in ("\n", "\r", "\r\n", "\u2028", "\u2029"):
+            return ""
+        return {"n": "\n", "r": "\r", "t": "\t", "b": "\b", "f": "\f", "v": "\v",
+                "0": "\0"}.get(esc[1:], esc[1:])
+    return JS_STRING_ESCAPE.sub(replace, text) if "\\" in text else text
 
 
 def lex_js(src):
@@ -225,16 +307,16 @@ def lex_js(src):
                 j += 2
                 continue
             if c == "`":
-                strings.append((start, "".join(buf)))
+                strings.append((start, decode_js_string("".join(buf))))
                 blank(start, j)
                 return j + 1, False
             if c == "$" and j + 1 < n and src[j + 1] == "{":
-                strings.append((start, "".join(buf)))
+                strings.append((start, decode_js_string("".join(buf))))
                 blank(start, j)
                 return j + 2, True
             buf.append(c)
             j += 1
-        strings.append((start, "".join(buf)))
+        strings.append((start, decode_js_string("".join(buf))))
         blank(start, n)
         return n, False
 
@@ -260,12 +342,13 @@ def lex_js(src):
             j, buf = i + 1, []
             while j < n and src[j] != c and src[j] != "\n":
                 if src[j] == "\\":
-                    buf.append(src[j:j + 2])
-                    j += 2
+                    end = j + (3 if src.startswith("\\\r\n", j) else 2)
+                    buf.append(src[j:end])
+                    j = end
                     continue
                 buf.append(src[j])
                 j += 1
-            strings.append((i + 1, "".join(buf)))
+            strings.append((i + 1, decode_js_string("".join(buf))))
             blank(i + 1, j)
             i, prev, prev_word = j + 1, '"', ""
             continue
@@ -310,11 +393,17 @@ def lex_js(src):
                 i, prev, prev_word = j, '"', ""
                 continue
             depth -= 1
-        if c.isalnum() or c in "_$":
+        if c.isalnum() or c in "_$" or (c == "\\" and JS_UNICODE_ESCAPE.match(src, i)):
             j = i
-            while j < n and (src[j].isalnum() or src[j] in "_$"):
-                j += 1
-            prev_word, prev = src[i:j], "a"
+            while j < n:
+                escape = JS_UNICODE_ESCAPE.match(src, j) if src[j] == "\\" else None
+                if escape:
+                    j = escape.end()
+                elif src[j].isalnum() or src[j] in "_$":
+                    j += 1
+                else:
+                    break
+            prev_word, prev = normalize_identifiers(src[i:j]), "a"
             i = j
             continue
         prev, prev_word = c, ""
@@ -358,22 +447,21 @@ def check_privacy(root, cfg, report):
         if isinstance(wj, dict):
             hosts = wj.get("hosts")
             if isinstance(hosts, list):
-                for h in hosts:
-                    if not isinstance(h, str) or not HOST_RE.match(h):
+                for i, h in enumerate(hosts):
+                    if not isinstance(h, str) or not HOST_RE.fullmatch(h):
                         report.add("privacy", wjson_path, None,
-                                   f"hosts entry {h!r} is not a plain host name like api.example.com")
+                                   f"hosts[{i}] is not a plain host name (value redacted)")
                         continue
                     declared.add(h)
                     if h not in allow:
                         report.add("privacy", wjson_path, None,
-                                   f"host {h!r} is not allowed for {folder} "
-                                   f"(allowed: {sorted(allow) or 'none'}); see .github/widget-checks.json")
+                                   f"hosts[{i}] contains a host that is not allowed (value redacted); see .github/widget-checks.json")
             if wj.get("location") is True and folder not in may_locate:
                 report.add("privacy", wjson_path, None,
-                           f"\"location\": true, but only {sorted(may_locate) or 'no widget'} may use location")
+                           "location: true is not allowed for this widget; see .github/widget-checks.json")
             if wj.get("connector") not in (None, "", [], {}) and folder not in may_connect:
                 report.add("privacy", wjson_path, None,
-                           f"\"connector\" is {wj.get('connector')!r}; no widget may read a connected app")
+                           "connector is not empty (value redacted); no widget may read a connected app")
         # URLs inside any of the widget's JSON files
         for name in ("widget.json", "look.json", "data.json"):
             p = os.path.join(wdir, name)
@@ -387,7 +475,7 @@ def check_privacy(root, cfg, report):
             for s in json_strings(data):
                 for h in sorted(hosts_in(s, bare=False)):
                     if h not in allow:
-                        report.add("privacy", p, None, f"web address with host {h!r}, which {folder} may not use")
+                        report.add("privacy", p, None, "web address with a disallowed host (value redacted); see .github/widget-checks.json")
         # widget.js
         js_path = os.path.join(wdir, "widget.js")
         if not os.path.isfile(js_path):
@@ -395,22 +483,24 @@ def check_privacy(root, cfg, report):
         src = read_text(js_path) or ""
         line_of = line_index(src)
         code, strings = lex_js(src)
+        code = normalize_identifiers(code)
+        code_line = line_index(code)
 
         def flag_names(names, allowed, what):
             for name in names:
-                for m in re.finditer(r"(?<![\w$])" + re.escape(name) + r"(?![\w$])", code):
+                for m in re.finditer(r"(?<![\w$\u200c\u200d])" + re.escape(name) + r"(?![\w$\u200c\u200d])", code):
                     if not allowed:
-                        report.add("privacy", js_path, line_of(m.start()),
+                        report.add("privacy", js_path, code_line(m.start()),
                                    f"uses {name}, {what}")
         flag_names(NETWORK_NAMES, folder in may_fetch,
-                   f"which makes web requests, but {folder} isn't allowed to (may_fetch in .github/widget-checks.json)")
+                   "which makes web requests, but this widget is not allowed to (may_fetch in .github/widget-checks.json)")
         flag_names(LOCATION_NAMES, folder in may_locate,
-                   f"which reads the phone's location, but {folder} isn't allowed to (location in .github/widget-checks.json)")
+                   "which reads the phone's location, but this widget is not allowed to (location in .github/widget-checks.json)")
         flag_names(HIDDEN_CODE_NAMES, False,
                    "which can load or hide code or reach the network unseen; no widget may use it")
         for m in re.finditer(r"\bnavigator\s*\.\s*geolocation\b", code):
             if folder not in may_locate:
-                report.add("privacy", js_path, line_of(m.start()), "uses navigator.geolocation")
+                report.add("privacy", js_path, code_line(m.start()), "uses navigator.geolocation")
         flag_names(ASSISTANT_NAMES, False, "which can invoke an assistant; no widget may use it from runtime code")
         sensitive = set(NETWORK_NAMES + LOCATION_NAMES + HIDDEN_CODE_NAMES + ASSISTANT_NAMES)
         for off, text in strings:
@@ -423,11 +513,10 @@ def check_privacy(root, cfg, report):
             for h in sorted(hosts_in(text)):
                 if h not in allow:
                     report.add("privacy", js_path, line_of(off),
-                               f"web address or host {h!r}, which {folder} may not use "
-                               f"(allowed: {sorted(allow) or 'none'})")
+                               "web address or host not allowed (value redacted); see .github/widget-checks.json")
                 elif h not in declared:
                     report.add("privacy", js_path, line_of(off),
-                               f"host {h!r} is used here but not listed in widget.json \"hosts\"")
+                               "host is used here but not listed in widget.json \"hosts\"")
 
 
 def near_place(lat, lon, cfg):
@@ -438,51 +527,54 @@ def near_place(lat, lon, cfg):
     return False
 
 
+def personal_findings(text, cfg, allowed_emails=None):
+    """Yield offsets and value-free diagnostics for files, paths and commit messages."""
+    for m in EMAIL_RE.finditer(text):
+        if allowed_emails is not None and m.group(0).lower() not in allowed_emails:
+            yield m.start(), ("email address detected (value redacted)")
+    seen = set()
+    for rx in PHONE_RES:
+        for m in rx.finditer(text):
+            digits = re.sub(r"\D", "", m.group(0))
+            if 7 <= len(digits) <= 15 and m.start() not in seen:
+                seen.add(m.start())
+                yield m.start(), ("looks like a phone number (value redacted)")
+    # Coordinates written as lat/lon keys, paired within a short span of text
+    lons = [(m.start(), float(m.group(2))) for m in LON_RE.finditer(text)]
+    used_lon = set()
+    for m in LAT_RE.finditer(text):
+        lat = float(m.group(2))
+        match = next(((pos, lon) for pos, lon in lons if 0 < pos - m.start() <= 200 and pos not in used_lon), None)
+        if match is None:
+            if abs(lat) > 0.0001:
+                yield m.start(), ("a latitude with no longitude next to it; coordinates must be an allowed default place")
+            continue
+        used_lon.add(match[0])
+        if not near_place(lat, match[1], cfg):
+            yield m.start(), ("coordinates are not an allowed default place; "
+                       "use the placeholder city, never a real personal place")
+    for pos, lon in lons:
+        if pos not in used_lon and abs(lon) > 0.0001:
+            yield pos, ("a longitude with no latitude before it; coordinates must be an allowed default place")
+    for m in PAIR_RE.finditer(text):
+        lat, lon = float(m.group(1)), float(m.group(2))
+        if abs(lat) <= 90 and abs(lon) <= 180 and max(abs(lat), abs(lon)) >= 1 and not near_place(lat, lon, cfg):
+            yield m.start(), ("looks like a latitude, longitude pair that isn't an allowed default place")
+
+
 def check_personal(root, cfg, report):
     allowed_emails = {e.lower() for e in cfg.get("emails", [])}
-    place_names = ", ".join(p["name"] for p in cfg.get("places", [])) or "none"
     for path in all_files(root):
+        for _, message in personal_findings(os.path.relpath(path, root), cfg, allowed_emails):
+            report.add("personal", path, None, "filename: " + message)
         if os.path.splitext(path)[1].lower() in IMAGE_EXTS:
             continue
         text = read_text(path)
         if text is None:
             continue
         line_of = line_index(text)
-        for m in EMAIL_RE.finditer(text):
-            if m.group(0).lower() not in allowed_emails:
-                report.add("personal", path, line_of(m.start()), "email address detected (value redacted)")
-        seen = set()
-        for rx in PHONE_RES:
-            for m in rx.finditer(text):
-                digits = re.sub(r"\D", "", m.group(0))
-                if 7 <= len(digits) <= 15 and m.start() not in seen:
-                    seen.add(m.start())
-                    report.add("personal", path, line_of(m.start()), "looks like a phone number (value redacted)")
-        # Coordinates written as lat/lon keys, paired within a short span of text
-        lons = [(m.start(), float(m.group(2))) for m in LON_RE.finditer(text)]
-        used_lon = set()
-        for m in LAT_RE.finditer(text):
-            lat = float(m.group(2))
-            match = next(((pos, lon) for pos, lon in lons if 0 < pos - m.start() <= 200 and pos not in used_lon), None)
-            if match is None:
-                if abs(lat) > 0.0001:
-                    report.add("personal", path, line_of(m.start()),
-                               f"a latitude with no longitude next to it; coordinates must be one of: {place_names}")
-                continue
-            used_lon.add(match[0])
-            if not near_place(lat, match[1], cfg):
-                report.add("personal", path, line_of(m.start()),
-                           "coordinates are not an allowed default place (" + place_names + "); "
-                           "use the placeholder city, never a real personal place")
-        for pos, lon in lons:
-            if pos not in used_lon and abs(lon) > 0.0001:
-                report.add("personal", path, line_of(pos),
-                           f"a longitude with no latitude before it; coordinates must be one of: {place_names}")
-        for m in PAIR_RE.finditer(text):
-            lat, lon = float(m.group(1)), float(m.group(2))
-            if abs(lat) <= 90 and abs(lon) <= 180 and max(abs(lat), abs(lon)) >= 1 and not near_place(lat, lon, cfg):
-                report.add("personal", path, line_of(m.start()),
-                           f"looks like a latitude, longitude pair that isn't an allowed default place ({place_names})")
+        for offset, message in personal_findings(text, cfg, allowed_emails):
+            report.add("personal", path, line_of(offset), message)
     # data.json ships empty: a filled copy holds someone's own bills, dates or cards
     for wdir in widget_dirs(root):
         p = os.path.join(wdir, "data.json")
@@ -538,7 +630,7 @@ def check_screenshots(root, cfg, report, require_tools):
                 found[os.path.abspath(item.get("SourceFile", ""))] = item
         except (subprocess.SubprocessError, ValueError) as e:
             for path in batch:
-                report.add("screenshots", path, None, f"exiftool couldn't read this image: {e}")
+                report.add("screenshots", path, None, "exiftool couldn't read this image")
             continue
     for path in images:
         tags = found.get(os.path.abspath(path))
@@ -548,10 +640,10 @@ def check_screenshots(root, cfg, report, require_tools):
             continue
         mime = str(tags.get("File:MIMEType", ""))
         if not mime.startswith("image/"):
-            report.add("screenshots", path, None, f"not a real image (exiftool reads it as {mime or 'unknown'})")
+            report.add("screenshots", path, None, "not a real image (exiftool did not identify an image MIME type)")
             continue
         if "ExifTool:Error" in tags:
-            report.add("screenshots", path, None, f"exiftool: {tags['ExifTool:Error']}")
+            report.add("screenshots", path, None, "exiftool reported an image error (details redacted)")
         bad = []
         for key, value in tags.items():
             group, _, name = key.rpartition(":")
@@ -561,8 +653,8 @@ def check_screenshots(root, cfg, report, require_tools):
                 bad.append(key)
         if bad:
             report.add("screenshots", path, None,
-                       "image metadata holds location or personal tags: " + ", ".join(sorted(bad)) +
-                       ". Strip them with: exiftool -all= -overwrite_original " + os.path.relpath(path, root))
+                       "image metadata holds location or personal tags (names and values redacted). "
+                       "Strip metadata with exiftool before committing.")
 
 
 # Parses every widget.js in one node process (the same parse as `node --check`, without running
@@ -574,7 +666,7 @@ for (const f of process.argv.slice(1)) {
   try { new vm.Script(fs.readFileSync(f, "utf8"), { filename: f }); }
   catch (e) {
     const m = String(e.stack || "").match(/:(\d+)\n/);
-    out.push({ file: f, line: m ? +m[1] : null, message: e.name + ": " + e.message });
+    out.push({ file: f, line: m ? +m[1] : null, message: "invalid JavaScript source (parser detail redacted)" });
   }
 }
 process.stdout.write(JSON.stringify(out));
@@ -584,11 +676,11 @@ process.stdout.write(JSON.stringify(out));
 def js_syntax_errors(node, files):
     r = subprocess.run([node, "-e", NODE_SYNTAX_CHECK, *files], capture_output=True, text=True, timeout=300)
     if r.returncode != 0:
-        return [(None, None, "syntax checker exited with status " + str(r.returncode) + ": " + r.stderr.strip()[:200])]
+        return [(None, None, "syntax checker exited with status " + str(r.returncode))]
     try:
         return [(e["file"], e["line"], e["message"]) for e in json.loads(r.stdout)]
     except ValueError:
-        return [(None, None, "couldn't run the syntax check: " + (r.stderr or r.stdout).strip()[:200])]
+        return [(None, None, "couldn't run the syntax check")]
 
 
 def gallery_rows(root, report):
@@ -723,7 +815,7 @@ def check_structure(root, cfg, report, require_tools):
         m = FOLDER_RE.match(folder)
         if not m:
             report.add("structure", wdir, None,
-                       f"folder name {folder!r} must be a three-digit number and a lowercase name, like 043-tide-times")
+                       "folder name must be a three-digit number and a lowercase name, like 043-tide-times")
             continue
         numbers.setdefault(m.group(1), []).append(folder)
         present = set(os.listdir(wdir))
@@ -771,7 +863,7 @@ def check_structure(root, cfg, report, require_tools):
             want = f"# {m.group(1)} {names[folder]}"
             if first != want:
                 report.add("structure", os.path.join(wdir, "README.md"), 1,
-                           f"first line should be {want!r} (from widget.json), found {first!r}")
+                           "first line must match the widget number and widget.json name (values redacted)")
         # widget.js
         js = os.path.join(wdir, "widget.js")
         if os.path.isfile(js):
@@ -786,7 +878,7 @@ def check_structure(root, cfg, report, require_tools):
             report.add("structure", js, line, f"JavaScript syntax error: {detail}")
     for num, folders in sorted(numbers.items()):
         if len(folders) > 1:
-            report.add("structure", "widgets", None, f"number {num} is used by more than one folder: {', '.join(folders)}")
+            report.add("structure", "widgets", None, f"number {num} is used by more than one folder")
     nums = sorted(int(n) for n in numbers)
     if nums:
         missing = sorted(set(range(1, nums[-1] + 1)) - set(nums))
@@ -810,45 +902,47 @@ def check_structure(root, cfg, report, require_tools):
         link = r["link"].rstrip("/")
         folder = os.path.basename(link)
         if link != "widgets/" + folder or not FOLDER_RE.fullmatch(folder) or not os.path.isdir(os.path.join(root, link)):
-            report.add("structure", readme, r["line"], f"gallery link {r['link']!r} doesn't point to a widget folder")
+            report.add("structure", readme, r["line"], "gallery link doesn't point to a widget folder (value redacted)")
             continue
         if not folder.startswith(r["num"] + "-"):
-            report.add("structure", readme, r["line"], f"gallery row number {r['num']} doesn't match its folder {folder}")
+            report.add("structure", readme, r["line"], f"gallery row number {r['num']} doesn't match its folder")
         if folder in listed:
-            report.add("structure", readme, r["line"], f"{folder} is listed twice in the gallery (also line {listed[folder]})")
+            report.add("structure", readme, r["line"], f"widget is listed twice in the gallery (also line {listed[folder]})")
         listed.setdefault(folder, r["line"])
         if folder in names and r["name"] != names[folder]:
-            report.add("structure", readme, r["line"], f"gallery name {r['name']!r} doesn't match widget.json name {names[folder]!r}")
+            report.add("structure", readme, r["line"], "gallery name doesn't match widget.json name (values redacted)")
         if not r["what"]:
             report.add("structure", readme, r["line"], "gallery row has no \"What it solves\" text")
     for wdir in widget_dirs(root):
         folder = os.path.basename(wdir)
         if FOLDER_RE.match(folder) and folder not in listed:
-            report.add("structure", readme, None, f"{folder} has no row in the README gallery")
+            report.add("structure", wdir, None, "widget has no row in the README gallery")
 
 
 def check_commits(root, cfg, report, rng):
     ok_exact = {e.lower() for e in cfg.get("commit_emails", [])}
     ok_suffix = [s.lower() for s in cfg.get("commit_email_suffixes", [])]
     if ".." in rng:
-        args = ["git", "-C", root, "log", "--format=%H%x00%ae%x00%ce%x00%B%x1e", rng]
+        args = ["git", "-C", root, "log", "-z", "--format=%H%x00%ae%x00%ce%x00%B", rng]
     else:
-        args = ["git", "-C", root, "log", "-1", "--format=%H%x00%ae%x00%ce%x00%B%x1e", rng]
+        args = ["git", "-C", root, "log", "-1", "-z", "--format=%H%x00%ae%x00%ce%x00%B", rng]
     r = subprocess.run(args, capture_output=True, text=True)
     if r.returncode != 0:
-        report.add("commits", None, None, f"couldn't read commits {rng!r}: {r.stderr.strip()}")
+        report.add("commits", None, None, "couldn't read requested commits (git error details redacted)")
         return
 
     def ok(email):
         e = email.strip().lower()
         return e in ok_exact or any(e.endswith(s) and len(e) > len(s) for s in ok_suffix)
 
+    fields = r.stdout.split("\x00")
+    if fields and fields[-1] == "":
+        fields.pop()
+    if len(fields) % 4 or any(not re.fullmatch(r"[a-f0-9]{40,64}", sha) for sha in fields[::4]):
+        report.add("commits", None, None, "couldn't parse commit records (details redacted)")
+        return
     count = 0
-    for rec in r.stdout.split("\x1e"):
-        rec = rec.strip("\n")
-        if not rec:
-            continue
-        sha, author, committer, body = (rec.split("\x00", 3) + ["", "", ""])[:4]
+    for sha, author, committer, body in zip(fields[::4], fields[1::4], fields[2::4], fields[3::4]):
         count += 1
         short = sha[:7]
         if not ok(author):
@@ -858,9 +952,11 @@ def check_commits(root, cfg, report, rng):
         for m in re.finditer(r"(?im)^(?:co-authored-by|signed-off-by):.*<([^>]*)>", body):
             if not ok(m.group(1)):
                 report.add("commits", None, None, f"commit {short} has a trailer with a non-allowlisted email (redacted); use a noreply address")
-        for m in EMAIL_RE.finditer(re.sub(r"(?im)^(?:co-authored-by|signed-off-by):.*$", "", body)):
+        for m in EMAIL_RE.finditer(re.sub(r"(?im)^((?:co-authored-by|signed-off-by):[^\n]*?)<[^>\n]*>", r"\1", body)):
             if m.group(0).lower() not in ok_exact and not ok(m.group(0)):
                 report.add("commits", None, None, f"commit {short} message contains a non-allowlisted email address (redacted)")
+        for _, message in personal_findings(body, cfg):
+            report.add("commits", None, None, f"commit {short} message: {message}")
     if ".." in rng:
         changed = subprocess.run(["git", "-C", root, "diff", "--name-only", rng.replace("...", ".."), "--",
                                   ".github/widget-checks.json"], capture_output=True, text=True)
@@ -874,7 +970,7 @@ def main():
     ap = argparse.ArgumentParser(description="Check widgets-c for privacy, personal details and structure.")
     ap.add_argument("--root", default=os.path.abspath(os.path.join(here, "..", "..")))
     ap.add_argument("--config", default=None)
-    ap.add_argument("--commits", default=None, help="git range to check commit emails in, e.g. origin/main..HEAD")
+    ap.add_argument("--commits", default=None, help="git range to check commit identity and message privacy in, e.g. origin/main..HEAD")
     ap.add_argument("--require-tools", action="store_true", help="fail when node or exiftool is missing")
     ap.add_argument("--only", default=None, help="comma-separated checks to run: " + ",".join(CHECKS))
     args = ap.parse_args()
@@ -883,8 +979,8 @@ def main():
     try:
         with open(cfg_path, encoding="utf-8") as f:
             cfg = parse_json(f)
-    except (OSError, ValueError) as e:
-        print(f"can't read the allowlist {cfg_path}: {e}")
+    except (OSError, ValueError):
+        print("can't read the allowlist (path and error details redacted)")
         return 1
     report = Report(root)
     ran = set(args.only.split(",")) if args.only else set(CHECKS) - ({"commits"} if not args.commits else set())
@@ -902,4 +998,8 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except (OSError, ValueError, TypeError, KeyError, AttributeError, subprocess.SubprocessError):
+        print("validation could not complete (input or tool error; details redacted)")
+        sys.exit(1)

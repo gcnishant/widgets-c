@@ -60,10 +60,12 @@ def exif(path, *tags):
     subprocess.run(["exiftool", "-q", "-overwrite_original", *tags, path], check=True)
 
 
-def run_checker(root, *extra):
+def run_checker(root, *extra, annotations=False):
     args = [sys.executable, "-I", CHECKER, "--root", root] + (["--require-tools"] if REQUIRE else []) + list(extra)
     env = dict(os.environ)
     env.pop("GITHUB_ACTIONS", None)
+    if annotations:
+        env["GITHUB_ACTIONS"] = "true"
     r = subprocess.run(args, capture_output=True, text=True, env=env, timeout=600)
     return r.returncode, r.stdout + r.stderr
 
@@ -150,6 +152,51 @@ def p_assistant(r):
 
 def p_assistant_string(r):
     append(os.path.join(first_widget(r, "013"), "widget.js"), '\nconst key = "claude";\n')
+
+
+def p_escaped_identifier(r):
+    append(os.path.join(first_widget(r, "013"), "widget.js"),
+           "\n" + r"const ask = () => cl\u0061ude.ask('hello');" + "\n")
+
+
+def p_escaped_identifier_template(r):
+    append(os.path.join(first_widget(r, "013"), "widget.js"),
+           "\n" + r"const answer = () => `result: ${cl\u{61}ude.ask('hello')}`;" + "\n")
+
+
+def p_escaped_string(r):
+    append(os.path.join(first_widget(r, "013"), "widget.js"),
+           "\n" + r'const key = "cl\x61\u{75}de";' + "\n")
+
+
+def p_escaped_template(r):
+    append(os.path.join(first_widget(r, "013"), "widget.js"),
+           "\n" + r"const key = `cl\u0061ude`;" + "\n")
+
+
+def p_escaped_octal(r):
+    append(os.path.join(first_widget(r, "013"), "widget.js"),
+           "\n" + r'const key = "cl\141ude";' + "\n")
+
+
+def p_escaped_continuation(r):
+    append(os.path.join(first_widget(r, "013"), "widget.js"),
+           '\nconst key = "cl' + "\\\n" + 'aude";\n')
+
+
+def p_escaped_fetch(r):
+    append(os.path.join(first_widget(r, "013"), "widget.js"),
+           "\n" + r"const request = () => f\u0065tch('/x');" + "\n")
+
+
+def p_escaped_host(r):
+    append(os.path.join(first_widget(r, "013"), "widget.js"),
+           "\n" + r'const url = "https\x3a//synthetic.example.net/path";' + "\n")
+
+
+def ok_escape_text(r):
+    append(os.path.join(first_widget(r, "013"), "widget.js"),
+           "\n" + r'const display = "cl\\u0061ude";' + "\n" + r"// cl\u0061ude" + "\n")
 
 
 def p_bad_json(r):
@@ -299,20 +346,28 @@ def p_screenshot_not_image(r):
         f.write("draft\n")
 
 CASES = [
-    ("host not allowed in widget.json", "privacy", "tracker.example.net", p_host),
-    ("location turned on", "privacy", "only ['004-parking-meter'] may use location", p_location_json),
+    ("host not allowed in widget.json", "privacy", "contains a host that is not allowed", p_host),
+    ("location turned on", "privacy", "location: true is not allowed", p_location_json),
     ("connector turned on", "privacy", "no widget may read a connected app", p_connector),
     ("fetch in a widget with no network", "privacy", "uses fetch", p_fetch),
     ("globalThis to hide a call", "privacy", "uses globalThis", p_fetch_alias),
     ("restricted name as a string", "privacy", "names a restricted feature", p_fetch_string),
-    ("URL to a host not on the list", "privacy", "stats.example.org", p_url),
+    ("URL to a host not on the list", "privacy", "web address or host not allowed", p_url),
     ("URL in a template literal", "privacy", "host is filled in by code", p_url_template),
-    ("bare host name in a string", "privacy", "collector.example.io", p_bare_host),
-    ("URL inside widget.json", "privacy", "example.com", p_url_json),
+    ("bare host name in a string", "privacy", "web address or host not allowed", p_bare_host),
+    ("URL inside widget.json", "privacy", "web address with a disallowed host", p_url_json),
     ("location API in code", "privacy", "reads the phone's location", p_location_js),
     ("eval", "privacy", "uses eval", p_eval),
     ("assistant call", "privacy", "uses claude", p_assistant),
     ("assistant name as string", "privacy", "names a restricted feature", p_assistant_string),
+    ("Unicode escape in restricted identifier", "privacy", "uses claude", p_escaped_identifier),
+    ("braced Unicode escape in template expression", "privacy", "uses claude", p_escaped_identifier_template),
+    ("hex and Unicode escapes in restricted string", "privacy", "names a restricted feature", p_escaped_string),
+    ("Unicode escape in restricted template literal", "privacy", "names a restricted feature", p_escaped_template),
+    ("legacy octal escape in restricted string", "privacy", "names a restricted feature", p_escaped_octal),
+    ("line continuation in restricted string", "privacy", "names a restricted feature", p_escaped_continuation),
+    ("escaped network identifier", "privacy", "uses fetch", p_escaped_fetch),
+    ("escaped URL scheme", "privacy", "web address or host not allowed", p_escaped_host),
     ("email address", "personal", "email address", p_email),
     ("US phone number", "personal", "phone number", p_phone),
     ("international phone number", "personal", "phone number", p_phone_intl),
@@ -343,8 +398,8 @@ CASES = [
     ("gallery out of order", "structure", "out of order", p_gallery_order),
     ("gallery row missing", "structure", "has no row in the README gallery", p_gallery_missing),
     ("name differs from gallery", "structure", "doesn't match widget.json name", p_name_mismatch),
-    ("screenshot with GPS", "screenshots", "GPSLatitude", p_screenshot_gps),
-    ("screenshot with city and creator", "screenshots", "City", p_screenshot_city),
+    ("screenshot with GPS", "screenshots", "metadata holds location or personal tags", p_screenshot_gps),
+    ("screenshot with city and creator", "screenshots", "metadata holds location or personal tags", p_screenshot_city),
     ("non-image in screenshots/", "structure", "only images and README.md", p_screenshot_not_image),
     ("text file named .png", "screenshots", "not a real image", p_screenshot_fake_png),
     ("cache file committed", "structure", "shouldn't be committed", p_junk_file),
@@ -373,6 +428,7 @@ def ok_regex_and_division(r):
 
 PASSES = [
     ("fetch and eval named only in comments", ok_comment),
+    ("literal escaped backslash and commented escape", ok_escape_text),
     ("outside link in a README", ok_readme_link),
     ("default city coordinates", ok_default_city),
     ("clean screenshot", ok_clean_screenshot),
@@ -406,6 +462,39 @@ def gitleaks_cases(tmp):
     return results
 
 
+def diagnostic_cases(tmp):
+    # Cross-check privacy, personal and structure together, not just the redacted finding.
+    root = fresh(tmp, "private-diagnostics")
+    email = "synthetic-diagnostic" + AT + "example.com"
+    secret = "private-" + "diagnostic-marker"
+    change_manifest(root, "006", lambda m: m.update(connector=email, hosts=[secret], name=secret))
+    with open(os.path.join(root, "duplicate.json"), "w", encoding="utf-8") as f:
+        f.write("{" + json.dumps(email) + ":null," + json.dumps(email) + ":null}")
+    with open(os.path.join(root, "widgets", email + ".txt"), "w", encoding="utf-8") as f:
+        f.write("synthetic filename")
+    results = []
+    for annotations in (False, True):
+        code, out = run_checker(root, annotations=annotations)
+        ok = (code == 1 and failing_checks(out) == {"privacy", "personal", "structure"}
+              and "duplicate JSON key" in out and "connector is not empty" in out
+              and "first line must match" in out and "filename: email address" in out
+              and email not in out and secret not in out and "[path redacted]" in out
+              and (not annotations or "::error " in out))
+        results.append(("diagnostics: all checks redact values (" + ("CI" if annotations else "console") + ")", ok))
+    root = fresh(tmp, "annotation-properties")
+    # One path whose punctuation needs escaping, and one that must not be logged at all.
+    for name in ("punctuation,percent%:name.txt", "line\n::warning::synthetic-command.txt"):
+        with open(os.path.join(root, "widgets", name), "w", encoding="utf-8") as f:
+            f.write("synthetic")
+    code, out = run_checker(root, annotations=True)
+    commands = [line for line in out.splitlines() if line.startswith("::")]
+    results.append(("diagnostics: escape annotation properties and suppress unsafe paths",
+                    code == 1 and len(commands) == 2 and all(line.startswith("::error ") for line in commands)
+                    and any("file=widgets/punctuation%2Cpercent%25%3Aname.txt," in line for line in commands)
+                    and "synthetic-command" not in out and "[path redacted]" in out))
+    return results
+
+
 def commit_cases(tmp):
     results = []
     repo = os.path.join(tmp, "commits")
@@ -426,6 +515,22 @@ def commit_cases(tmp):
     git("commit", "-q", "--allow-empty", "-m", "trailer\n\nCo-authored-by: Pal <pal" + AT + "example.com>")
     code, out = run_checker(repo, "--only", "commits", "--commits", "HEAD~1..HEAD", *root_cfg)
     results.append(("commits: personal co-author trailer fails", code == 1 and "trailer" in out and "pal" + AT + "example.com" not in out))
+    phone = "+1 " + "202" + "-555-" + "0100"
+    lat, lon = str(12.0 + 0.3456), str(98.0 + 0.7654)
+    git("commit", "-q", "--allow-empty", "-m", "Contact " + phone + "\nPlace: " + lat + ", " + lon)
+    for annotations in (False, True):
+        code, out = run_checker(repo, "--only", "commits", "--commits", "HEAD~1..HEAD", *root_cfg,
+                                annotations=annotations)
+        results.append(("commits: phone and coordinates redacted (" + ("CI" if annotations else "console") + ")",
+                        code == 1 and "phone number" in out and "latitude, longitude pair" in out
+                        and all(v not in out for v in (phone, lat, lon))))
+    git("commit", "-q", "--allow-empty", "-m", "Default lat: 40.7128, lon: -74.006")
+    code, out = run_checker(repo, "--only", "commits", "--commits", "HEAD~1..HEAD", *root_cfg)
+    results.append(("commits: allowlisted default coordinates pass", code == 0))
+    git("commit", "-q", "--allow-empty", "-m", "Record separator " + chr(30) + " contact " + phone)
+    code, out = run_checker(repo, "--only", "commits", "--commits", "HEAD~2..HEAD", *root_cfg)
+    results.append(("commits: delimiters in message do not split records", code == 1 and "phone number" in out
+                    and "couldn't parse commit" not in out and phone not in out))
     return results
 
 
@@ -475,7 +580,7 @@ def main():
         with concurrent.futures.ThreadPoolExecutor(max_workers=max(2, os.cpu_count() or 2)) as pool:
             for label, ok, out in pool.map(run_job, jobs):
                 report(label, ok, out)
-        for label, ok in commit_cases(tmp):
+        for label, ok in diagnostic_cases(tmp) + commit_cases(tmp):
             report(label, ok)
         gl = gitleaks_cases(tmp)
         if gl is None:
