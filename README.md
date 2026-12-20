@@ -99,6 +99,16 @@ Each widget is a small piece of code that runs inside the Claude app on iPhone o
 | 089 | [Prayer Times](widgets/089-prayer-times/) | The five daily prayers for a set city by the ISNA method, worked out on the phone. | _coming soon_ |
 | 090 | [Shabbat Times](widgets/090-shabbat-times/) | Candle lighting and Havdalah for a set city, worked out on the phone. | _coming soon_ |
 | 091 | [Hijri Date](widgets/091-hijri-date/) | Today's Islamic calendar date by the tabular calculation, with the occasions ahead. | _coming soon_ |
+| 092 | [Nepali Date](widgets/092-nepali-date/) | Today's date in Nepal's Bikram Sambat calendar in Devanagari and Latin digits, with the Gregorian date and the whole month. | _coming soon_ |
+| 093 | [Color of the Day](widgets/093-color-of-the-day/) | A new named color every day with its hex and RGB, a matching five-color palette, and buttons to look back at earlier days. | _coming soon_ |
+| 094 | [Seasonal Produce](widgets/094-seasonal-produce/) | What fruit and vegetables are in season in the US Northeast this month, with what's new, what's ending and what comes from storage. | _coming soon_ |
+| 095 | [Recipe Idea](widgets/095-recipe-idea/) | One simple meal to cook today, with how long it takes, what you need and the steps, and a tap for another idea. | _coming soon_ |
+| 096 | [Guitar Chord](widgets/096-guitar-chord/) | One guitar chord a day, drawn as a finger chart with the notes it plays, with buttons to step through 47 common chords. | _coming soon_ |
+| 097 | [Code Kata](widgets/097-code-kata/) | A small coding challenge each day, with an example to test your answer and a hint you can reveal when you're stuck. | _coming soon_ |
+| 098 | [Tic-Tac-Toe](widgets/098-tic-tac-toe/) | Classic noughts and crosses against the widget, with an Easy level and a Hard one that never loses. | _coming soon_ |
+| 099 | [Memory Match](widgets/099-memory-match/) | A pairs game: flip tiles to find matching icons in as few moves as you can, with a best score for each board size. | _coming soon_ |
+| 100 | [Bird of the Day](widgets/100-bird-of-the-day/) | A common North American bird each day, with how to spot it, where and when to look, its song, and its size on a sparrow-to-goose ruler. | _coming soon_ |
+| 101 | [Knot of the Day](widgets/101-knot-of-the-day/) | A useful knot each day, with what it's for, its tying steps one at a time, and where it can slip or jam. | _coming soon_ |
 
 ## How to get one
 
