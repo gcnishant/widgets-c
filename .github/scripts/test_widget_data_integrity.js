@@ -127,3 +127,32 @@ test("all 31 valid bills remain visible, including after one is paid", async () 
   const x = bills(Array.from({ length: 31 }, (_, i) => bill("Bill " + i))); await x.load();
   assert.equal(x.run("due(ctx).length"), 31); pay(x); assert.equal(x.run("due(ctx).length"), 30);
 });
+test("ambiguous duplicate removal does not hide the remaining bill", async () => {
+  const a = bill("Insurance"), x = bills([a, a]); await x.load(); pay(x);
+  x.set({ bills: [a] }); await x.load();
+  assert.equal(x.run("due(ctx).length"), 1);
+  assert.equal(x.ctx.state.undo.length, 0);
+});
+test("growing an indistinguishable group requires payment reconfirmation", async () => {
+  const a = bill("Insurance"), x = bills([a]); await x.load(); pay(x);
+  x.set({ bills: [a, a] }); await x.load();
+  assert.equal(x.run("due(ctx).length"), 2);
+});
+test("removing one explicitly identified duplicate preserves the other's unpaid status", async () => {
+  const a = {...bill("Insurance"), id: "a"}, b = {...a, id: "b"}, x = bills([a,b]); await x.load(); pay(x);
+  x.set({bills:[b]}); await x.load(); assert.deepEqual(x.run("due(ctx).map(b => b.id)"), ["b"]);
+});
+test("balance display preserves cents even above $100", async () => {
+  const x = spend({...budget([{ day: "2026-12-19", amount: 0.25 }]), budget: 150.75}); await x.load();
+  assert.equal(x.run("model(ctx).left"), 150.5);
+  assert.equal(x.run("money(ctx,model(ctx).left)"), "$150.50");
+});
+test("daily estimate is rounded down without overstating remaining balance", async () => {
+  const x = spend({...budget([]), budget: 10}); x.ctx.now = Date.parse("2026-12-13T12:00:00-05:00"); await x.load();
+  assert.equal(x.run("model(ctx).perDay"), 1.42);
+  assert.ok(x.run("model(ctx).perDay * model(ctx).w.left <= model(ctx).left"));
+});
+test("malformed spend date suffixes are rejected", async () => {
+  const x = spend(budget([{ day: "2026-12-19nonsense", amount: 9 }, {day:"2026-12-19", amount:2}])); await x.load();
+  assert.equal(x.run("model(ctx).spent"), 2);
+});

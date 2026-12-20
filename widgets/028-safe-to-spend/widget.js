@@ -46,8 +46,8 @@ function regionCurrency(locale) { try { const r = new Intl.Locale(locale).maximi
 const cur = ctx => (ctx.state.d?.currency && valid(ctx.state.d.currency) ? ctx.state.d.currency : regionCurrency(ctx.locale));
 const quick = (ctx, k) => QUICK[k] * (STEP[cur(ctx)] ?? 1);
 function money(ctx, x, short) {
-  const a = Math.abs(x), o = short && a >= 1000 || a >= 100000 ? { notation: "compact", minimumFractionDigits: 0, maximumFractionDigits: 1 }
-    : a >= 100 || Math.round(a * 100) % 100 === 0 ? { minimumFractionDigits: 0, maximumFractionDigits: 0 } : { minimumFractionDigits: 2, maximumFractionDigits: 2 };
+  const a = Math.abs(x), o = short && a >= 1000 ? { notation: "compact", minimumFractionDigits: 0, maximumFractionDigits: 1 }
+    : Math.round(a * 100) % 100 === 0 ? { minimumFractionDigits: 0, maximumFractionDigits: 0 } : { minimumFractionDigits: 2, maximumFractionDigits: 2 };
   try { return new Intl.NumberFormat(ctx.locale, { style: "currency", currency: cur(ctx), ...o }).format(x); } catch (e) { return Math.round(x) + " " + cur(ctx); }
 }
 function firstWeekday(ctx) {
@@ -75,7 +75,7 @@ function model(ctx) {
   const list = [...feed, ...taps].filter(inWeek).sort((a, b) => b.day - a.day || b.at - a.at);
   const spent = cents(list.reduce((s, e) => s + e.amount, 0)), budget = d?.budget ?? null, left = budget === null ? null : cents(budget - spent);
   const state = budget === null ? "none" : left >= 0 ? "ok" : "over";
-  return { w, list, spent, budget, left, state, perDay: state === "ok" ? left / w.left : 0, taps: taps.some(inWeek), resets: sayDay(w.end + 1, ctx.locale, { weekday: "short" }) };
+  return { w, list, spent, budget, left, state, perDay: state === "ok" ? Math.floor(Math.round(left * 100) / w.left) / 100 : 0, taps: taps.some(inWeek), resets: sayDay(w.end + 1, ctx.locale, { weekday: "short" }) };
 }
 
 // The parts
@@ -133,8 +133,8 @@ widget = {
     const budget = typeof d.budget === "number" && isFinite(d.budget) && d.budget > 0 ? cents(d.budget) : null;
     const currency = typeof d.currency === "string" && /^[A-Za-z]{3}$/.test(d.currency.trim()) ? d.currency.trim().toUpperCase() : null;
     const weekStarts = d.weekStarts === "monday" || d.weekStarts === "sunday" ? d.weekStarts : null;
-    const spent = (Array.isArray(d.spent) ? d.spent : []).filter(e => e && typeof e.day === "string" && validDay(e.day.slice(0, 10)) && typeof e.amount === "number" && isFinite(e.amount) && e.amount > 0)
-      .map(e => ({ day: e.day.slice(0, 10), amount: cents(e.amount), label: text(e.label, 20) }));
+    const spent = (Array.isArray(d.spent) ? d.spent : []).filter(e => e && typeof e.day === "string" && validDay(e.day) && typeof e.amount === "number" && isFinite(e.amount) && e.amount > 0)
+      .map(e => ({ day: e.day, amount: cents(e.amount), label: text(e.label, 20) }));
     ctx.state.d = { budget, currency, weekStarts, spent };
   },
   // A new day changes the days left and the per day amount, a new week starts again: 1 picture at each of the next midnights.

@@ -10,7 +10,7 @@ Your next bills and the days left for each, from what you tell Claude in the cha
 
 Paid is a mark on the widget only. It pays nothing. A bill that repeats each week, month or year moves on to its next date when you mark it paid. Undo takes back the last mark. A paid one-time bill stays paid while it remains in the feed.
 
-Use real dates in `YYYY-MM-DD` format. Claude can optionally assign each bill a unique, stable string `id` in `data.json`; ask it to keep this ID when updating a bill. Without IDs, the widget distinguishes bills by their name, due date, repeat schedule, amount and duplicate number. Changing those fields can require confirming the Paid mark again. Identical bills should have separate IDs if they need to be tracked independently. Older saved Paid marks that cannot be matched unambiguously are not carried forward; confirm those bills again.
+Use real dates in `YYYY-MM-DD` format. Claude can optionally assign each bill a unique, stable string `id` in `data.json`; ask it to keep this ID when updating a bill. Without IDs, the widget distinguishes bills by their name, due date, repeat schedule, amount and duplicate number. Changing those fields can require confirming the Paid mark again. Identical bills should have separate IDs if they need to be tracked independently. If the number of identical bills without IDs changes, their Paid marks must be confirmed again. Older saved Paid marks that cannot be matched unambiguously are not carried forward; confirm those bills again.
 
 ## Get it
 

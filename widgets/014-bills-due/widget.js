@@ -39,12 +39,13 @@ const validDay = value => {
 };
 // Use explicit IDs when supplied. Otherwise derive an identity from the normalized bill
 // and a separate ordinal for identical rows, so reordering distinct bills is safe.
+const fallbackFields = b => ["bill", b.name, b.due, b.every, b.amount];
 function identify(list) {
   const ids = new Map(), seen = new Map();
   for (const b of list) if (b.id) ids.set(b.id, (ids.get(b.id) ?? 0) + 1);
   return list.map(b => {
     const explicit = b.id && ids.get(b.id) === 1;
-    const fields = explicit ? ["id", b.id] : ["bill", b.name, b.due, b.every, b.amount];
+    const fields = explicit ? ["id", b.id] : fallbackFields(b);
     const key = JSON.stringify(fields), ordinal = seen.get(key) ?? 0;
     seen.set(key, ordinal + 1);
     return { ...b, identity: JSON.stringify([...fields, ordinal]) };
@@ -102,6 +103,14 @@ function reconcilePayments(ctx, bills) {
     if (matches.length !== 1) continue;
     const b = matches[0];
     if (!matchesOccurrence(b, day) || (b.every && day <= old)) continue;
+    // If an indistinguishable group grows or shrinks, its ordinal no longer
+    // identifies the same bill. Never silently carry over an ambiguous mark.
+    const group = JSON.stringify(fallbackFields(b));
+    if (b.identity.startsWith('["bill",')) {
+      const groupSize = list => list.filter(item => JSON.stringify(fallbackFields(item)) === group && item.identity?.startsWith('["bill",')).length;
+      const before = groupSize(ctx.state.bills ?? []), after = groupSize(bills);
+      if (before && before !== after && Math.max(before, after) > 1) continue;
+    }
     const next = keyOf(b, day);
     paid[next] = true;
     migrated.set(key, next);
