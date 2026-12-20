@@ -2,9 +2,8 @@
 // Private-first: no phone location. Set CITY to your own city (name, latitude, longitude, and an optional short name for the smallest sizes); only these coordinates go to Open-Meteo.
 const CITY = { name: "New York", short: "NYC", lat: 40.71, lon: -74.01 };
 const SHORT = CITY.short || CITY.name;
-// Hours show on the phone's own clock, so "from 3 PM" matches the time on your Lock Screen.
-const zoneOffset = ctx => { const p = {}; for (const { type, value } of new Intl.DateTimeFormat("en-US", { timeZone: ctx.timeZone, hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }).formatToParts(new Date(ctx.now))) p[type] = +value;
-  return Math.round((Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second) - ctx.now) / 60000) * 60; };
+// Hourly timestamps are UTC seconds. Use the phone's time zone for each timestamp,
+// rather than a fixed offset that becomes wrong across daylight-saving changes.
 const DAY = 86400000;
 const dayAt = (year, month, day) => Date.UTC(year, month - 1, day) / DAY;
 const FORMATS = new Map(), formatOf = (locale, options) => { const key = locale + JSON.stringify(options); if (!FORMATS.has(key)) FORMATS.set(key, new Intl.DateTimeFormat(locale, options)); return FORMATS.get(key); };
@@ -23,6 +22,16 @@ const WET = { ground: { light: "#1C4FD6", dark: "#0E2456" }, well: { light: "#18
 const DRY = { ground: { light: "#EAF3FC", dark: "#0F1828" }, well: { light: "#D6E6F7", dark: "#1A2539" }, ink: { light: "#0B2545", dark: "#E9F1FB" }, gray: { light: "#0B2545B8", dark: "#E9F1FBB3" }, accent: { light: "#2563EB", dark: "#7FB0FF" }, muted: { light: "#0B2545A6", dark: "#E9F1FB99" } };
 const SNOW_CODES = [71, 73, 75, 77, 85, 86];
 const WET_CHANCE = 50, WET_MM = 0.5, LATE = 20, DAY_FROM = 6;
+const HOUR = 3600, MAX_CACHE_AGE = 6 * 3600000;
+const validTime = t => Number.isSafeInteger(t) && t > 0 && t < 8640000000000;
+const validNumber = n => typeof n === "number" && Number.isFinite(n) && n >= 0;
+const fresh = ctx => Number.isFinite(ctx.state.fetchedAt) && ctx.state.fetchedAt > 0 &&
+  ctx.now >= ctx.state.fetchedAt && ctx.now - ctx.state.fetchedAt < MAX_CACHE_AGE;
+const clockOf = (t, zone) => {
+  const p = {};
+  for (const { type, value } of formatOf("en-US", { timeZone: zone, hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric" }).formatToParts(new Date(t * 1000))) p[type] = +value;
+  return { day: dayAt(p.year, p.month, p.day), hour: p.hour, minute: p.minute };
+};
 
 // The umbrella: an open canopy with a scalloped edge, or a closed one. Both with a hooked handle.
 const CANOPY = [["M", 0.04, 0.5], ["A", 0.5, 0.5, 0.46, 180, 360], ["Q", 0.845, 0.41, 0.73, 0.5], ["Q", 0.615, 0.41, 0.5, 0.5], ["Q", 0.385, 0.41, 0.27, 0.5], ["Q", 0.155, 0.41, 0.04, 0.5], ["Z"]];
@@ -32,46 +41,80 @@ const umbrella = (size, open, look, faint) => ZStack({ width: size, height: size
   Path({ d: open ? CANOPY : FOLDED, fill: look.accent, width: size, height: size }),
   Path({ d: HOOK(open ? 0.5 : 0.64), ...line(look.ink, Math.max(2, size / 22)), width: size, height: size }));
 
-const hourText = (h, ctx) => ctx.units.hours === 12 ? ((h % 12) || 12) + (h % 24 < 12 ? " AM" : " PM") : String(h % 24).padStart(2, "0") + ":00";
+const hourText = (t, ctx) => {
+  const { hour, minute } = clockOf(t, ctx.timeZone), mm = String(minute).padStart(2, "0");
+  return ctx.units.hours === 12 ? ((hour % 12) || 12) + (minute ? ":" + mm : "") + (hour < 12 ? " AM" : " PM") : String(hour).padStart(2, "0") + ":" + mm;
+};
 const amount = (mm, ctx) => ctx.units.system === "us" ? (mm / 25.4).toFixed(2) + " in" : (mm < 10 ? Math.round(mm * 10) / 10 : Math.round(mm)) + " mm";
 
-// What the stored forecast says for the window: the rest of today, or tomorrow after 8 PM.
-const hoursOf = (s, day, from) => s.t.map((t, i) => ({ t, i, day: Math.floor((t + s.off) / 86400), hour: new Date((t + s.off) * 1000).getUTCHours() }))
-  .filter(x => x.day === day && x.hour >= from)
-  .map(({ i, hour }) => { const p = s.p[i] ?? 0, mm = s.mm[i] ?? 0; return { hour, p, mm, snow: (s.sn[i] ?? 0) > 0 || SNOW_CODES.includes(s.c[i]), wet: p >= WET_CHANCE || mm >= WET_MM }; });
-const summary = hours => { const wet = hours.filter(h => h.wet), first = wet[0], last = wet[wet.length - 1];
-  return { hours, wet, first, end: last ? last.hour + 1 : 0, kind: first ? (first.snow ? "Snow" : "Rain") : "", peak: Math.max(0, ...hours.map(h => h.p)), total: hours.reduce((a, h) => a + h.mm, 0) }; };
+// Open-Meteo precipitation values describe the preceding hour. A sample at
+// 15:00 describes 14:00–15:00. Build expected intervals before assessing dryness;
+// missing, duplicate or invalid data must never become a zero-precipitation hour.
+function hoursOf(ctx, day, from, after = -Infinity) {
+  const s = ctx.state, times = Array.isArray(s.t) ? s.t : [], zone = ctx.timeZone;
+  const first = times.find(validTime); if (first === undefined) return [];
+  const phase = first % HOUR, index = new Map(), hours = [];
+  times.forEach((t, i) => { if (validTime(t)) index.set(t, index.has(t) ? -1 : i); });
+  const inWindow = t => { const c = clockOf(t, zone); return c.day === day && c.hour >= from && t >= after; };
+  // Scan a UTC range wide enough for every time zone and daylight-saving transition.
+  const start = (day - 1) * 86400 + phase, stop = (day + 2) * 86400 + phase;
+  for (let end = start; end <= stop; end += HOUR) {
+    const begin = end - HOUR;
+    if (!inWindow(begin) && !inWindow(end - 1)) continue;
+    const i = index.get(end), p = s.p?.[i], mm = s.mm?.[i], sn = s.sn?.[i], code = s.c?.[i];
+    const valid = i >= 0 && validNumber(p) && p <= 100 && validNumber(mm) && validNumber(sn);
+    hours.push({ start: begin, end, p: valid ? p : null, mm: valid ? mm : null, valid,
+      snow: valid && (sn > 0 || SNOW_CODES.includes(code)), wet: valid && (p >= WET_CHANCE || mm >= WET_MM || sn > 0) });
+  }
+  return hours;
+}
+const summary = hours => {
+  const complete = hours.length > 0 && hours.every(h => h.valid), wet = hours.filter(h => h.wet), first = wet[0];
+  let end = first?.end ?? 0;
+  // Do not describe separated wet spells as one continuous stretch.
+  if (first) for (const h of wet.slice(1)) { if (h.start !== end) break; end = h.end; }
+  return { hours, complete, wet, first, end, kind: first ? (first.snow ? "Snow" : "Rain") : "",
+    peak: complete ? Math.max(...hours.map(h => h.p)) : null, total: complete ? hours.reduce((a, h) => a + h.mm, 0) : null };
+};
 const derive = ctx => {
-  const s = ctx.state; if (!s.t || !s.t.length) return null;
-  const nowSec = Math.floor(ctx.now / 1000), today = Math.floor((nowSec + s.off) / 86400), hourNow = new Date((nowSec + s.off) * 1000).getUTCHours(), late = hourNow >= LATE;
-  const day = today + (late ? 1 : 0), m = summary(hoursOf(s, day, late ? DAY_FROM : hourNow));
-  if (m.hours.length < 2) return null;
-  return { ...m, late, day, today, startsNow: !late && m.first && m.first.hour === hourNow,
-    next: [1, 2, 3].map(k => ({ day: day + k, ...summary(hoursOf(s, day + k, DAY_FROM)) })).filter(x => x.hours.length > 6) };
+  if (!fresh(ctx)) return null;
+  const nowSec = Math.floor(ctx.now / 1000), local = clockOf(nowSec, ctx.timeZone), today = local.day, late = local.hour >= LATE;
+  const day = today + (late ? 1 : 0), m = summary(hoursOf(ctx, day, late ? DAY_FROM : 0, late ? -Infinity : nowSec));
+  if (!m.complete) return null;
+  return { ...m, late, day, today, startsNow: !late && !!m.first && m.first.start <= nowSec && m.first.end > nowSec,
+    next: [1, 2, 3].map(k => ({ day: day + k, ...summary(hoursOf(ctx, day + k, DAY_FROM)) })) };
 };
 const verdictLine = (m, ctx, withDay) => {
-  if (!m.first) return m.late ? "Dry all day" + (withDay ? " tomorrow" : "") : "Dry until midnight";
-  const until = m.end < 24 ? (m.startsNow ? ", until " : " to ") + hourText(m.end, ctx) : "";
-  return m.kind + (m.startsNow ? " now" : " from " + hourText(m.first.hour, ctx)) + (withDay ? (m.late ? " tomorrow" : "") : until);
+  if (!m.first) return m.late ? "Dry from " + (ctx.units.hours === 12 ? "6 AM" : "06:00") + (withDay ? " tomorrow" : "") : "Dry until midnight";
+  const until = clockOf(m.end, ctx.timeZone).day === m.day ? (m.startsNow ? ", until " : " to ") + hourText(m.end, ctx) : "";
+  return m.kind + (m.startsNow ? " now" : " from " + hourText(m.first.start, ctx)) + (withDay ? (m.late ? " tomorrow" : "") : until);
 };
+const missingLine = ctx => ctx.state.t?.length ? (fresh(ctx) ? "Incomplete forecast" : "Forecast outdated") : ctx.loadError || fresh(ctx) ? "No forecast yet" : "Looking at the sky";
 
 widget = {
   layout: 2,
-  initialState: { t: [], p: [], mm: [], sn: [], c: [], off: 0 },
+  initialState: { t: [], p: [], mm: [], sn: [], c: [], fetchedAt: null },
   refreshMinutes: 60,
   async load(ctx) {
     const r = await fetch("https://api.open-meteo.com/v1/forecast?latitude=" + CITY.lat.toFixed(2) + "&longitude=" + CITY.lon.toFixed(2) + "&hourly=precipitation_probability,precipitation,snowfall,weather_code&forecast_days=5&timezone=auto&timeformat=unixtime");
     if (!r.ok) throw new Error("HTTP " + r.status + " for forecast: " + (await r.text()).slice(0, 200));
     const d = await r.json(), h = d.hourly;
     if (!h || !Array.isArray(h.time)) throw new Error("No hourly forecast in the reply");
-    const keep = h.time.map((t, i) => i).filter(i => h.time[i] >= ctx.now / 1000 - 7200), pick = a => keep.map(i => (a || [])[i] ?? null);
-    Object.assign(ctx.state, { t: pick(h.time), p: pick(h.precipitation_probability), mm: pick(h.precipitation), sn: pick(h.snowfall), c: pick(h.weather_code), off: zoneOffset(ctx) });
+    const keep = h.time.map((t, i) => i).filter(i => validTime(h.time[i]) && h.time[i] >= ctx.now / 1000 - 7200), pick = a => keep.map(i => Array.isArray(a) ? a[i] ?? null : null);
+    Object.assign(ctx.state, { t: pick(h.time), p: pick(h.precipitation_probability), mm: pick(h.precipitation), sn: pick(h.snowfall), c: pick(h.weather_code), fetchedAt: ctx.now });
   },
   timeline(ctx) {
-    const off = ctx.state.off || 0, next = (Math.floor((Math.floor(ctx.now / 1000) + off) / 3600) + 1) * 3600 - off;
-    return Array.from({ length: 6 }, (_, i) => ({ at: (next + i * 3600) * 1000 + 1000, state: {} }));
+    const now = Math.floor(ctx.now / 1000), phase = (ctx.state.t?.find(validTime) ?? 0) % HOUR;
+    const next = (Math.floor((now - phase) / HOUR) + 1) * HOUR + phase;
+    const localNext = now - now % 60 - clockOf(now, ctx.timeZone).minute * 60 + HOUR;
+    const ticks = new Set();
+    for (let i = 0; i < 6; i++) { ticks.add(next + i * HOUR); ticks.add(localNext + i * HOUR); }
+    const timeline = [...ticks].map(t => t * 1000 + 1000);
+    const expires = ctx.state.fetchedAt + MAX_CACHE_AGE;
+    if (fresh(ctx) && expires > ctx.now) timeline.push(expires);
+    return [...new Set(timeline)].sort((a, b) => a - b).map(at => ({ at, state: {} }));
   },
-  relevantNow(ctx) { const m = derive(ctx); if (!m || !m.first || m.late) return false; const h = new Date((Math.floor(ctx.now / 1000) + ctx.state.off) * 1000).getUTCHours(); return m.first.hour - h <= 1; },
+  relevantNow(ctx) { const m = derive(ctx); if (!m || !m.first || m.late) return false; return m.first.start - Math.floor(ctx.now / 1000) <= HOUR; },
   render(ctx) {
     const f = ctx.family, m = derive(ctx), look = m && m.first ? WET : DRY, S = system(look), { t, second } = S;
     const root = { ...S.root, design: "rounded", align: "leading", spacing: 0 }, wide = f === "extraWide";
@@ -79,7 +122,7 @@ widget = {
     const refresh = S.round("arrow-clockwise", "Refresh", "refresh", null, { frameAlign: "topTrailing" });
     const label = (m ? "Umbrella " + (m.late ? "tomorrow" : "today") : "Umbrella") + " · " + SHORT;
     const yes = m ? (m.first ? "Yes" : "No") : "–";
-    const lineText = m ? verdictLine(m, ctx, false) : (ctx.loadError ? "No forecast yet" : "Looking at the sky");
+    const lineText = m ? verdictLine(m, ctx, false) : missingLine(ctx);
     if (f === "small") return VStack(root,
       HStack({ spacing: 4, ...LEFT }, second("Umbrella", 15, { fixedSize: true }), Spacer({ minLength: 4 }), second(SHORT, 15, { color: S.muted, lineLimit: 1, minScale: 0.8 })),
       HStack({ align: "center", spacing: 4, maxWidth: "infinity" },
@@ -97,7 +140,7 @@ widget = {
     const strip = (w, h, big) => { const n = m.hours.length, bw = big ? Math.min(12, (w - 2 * (n - 1)) / n) : 6, gap = (w - bw * n) / Math.max(1, n - 1);
       return VStack({ spacing: 4, maxWidth: "infinity" },
         HStack({ align: "bottom", spacing: gap, height: h, maxWidth: "infinity", label: "Chance of rain by hour" }, m.hours.map(x => Capsule({ fill: x.wet ? S.accent : { color: S.ink, opacity: 0.25 }, width: bw, height: Math.max(bw, h * x.p / 100) }))),
-        HStack({ maxWidth: "infinity" }, second(hourText(m.hours[0].hour, ctx), 13, { color: S.muted }), Spacer(), big ? second("Chance of rain", 13, { color: S.muted }) : credit(13), Spacer(), second(hourText(m.hours[m.hours.length - 1].hour, ctx), 13, { color: S.muted }))); };
+        HStack({ maxWidth: "infinity" }, second(hourText(m.hours[0].start, ctx), 13, { color: S.muted }), Spacer(), big ? second("Chance of rain", 13, { color: S.muted }) : credit(13), Spacer(), second(hourText(m.hours[m.hours.length - 1].end, ctx), 13, { color: S.muted }))); };
     if (!m) return ZStack({ ...root, align: "topTrailing" },
       VStack({ align: "leading", spacing: 0, ...FULL }, second(label, 15, { lineLimit: 1, minScale: 0.8 }), Spacer({ minLength: 8 }),
         HStack({ maxWidth: "infinity" }, umbrella(Math.min(W * 0.6, H - 110), false, look, true)), Spacer({ minLength: 8 }), t(lineText, 17, "semibold", LEFT)),
@@ -112,8 +155,8 @@ widget = {
       Header({ height: 32, padding: { trailing: wide ? 32 : 0 } }, t("Next days", 17, "semibold", { minScale: 0.8, ...LEFT })),
       m.next.map(x => HStack({ spacing: 12, height: rowH, maxWidth: "infinity" },
         t(sayDay(x.day, ctx.locale, { weekday: "short" }), 15, "semibold", { width: 48, frameAlign: "leading" }),
-        second(x.first ? x.kind + " from " + hourText(x.first.hour, ctx) : "Dry", 15, LEFT),
-        Icon(x.first ? "umbrella" : "sun", { font: 17, color: x.first ? S.accent : S.gray, label: x.first ? "Umbrella" : "Dry" }))));
+        second(!x.complete ? "Incomplete forecast" : x.first ? x.kind + " from " + hourText(x.first.start, ctx) : "Dry from " + (ctx.units.hours === 12 ? "6 AM" : "06:00"), 15, LEFT),
+        Icon(!x.complete ? "question" : x.first ? "umbrella" : "sun", { font: 17, color: x.complete && x.first ? S.accent : S.gray, label: !x.complete ? "Unavailable" : x.first ? "Umbrella" : "Dry" }))));
     if (f === "large") return VStack(root, body(H - 308, true), Spacer({ minLength: 8 }), credit(15));
     if (wide) return HStack({ ...root, align: "top", spacing: 32 }, VStack({ width: W, maxHeight: "infinity" }, body(H - 210, false), Spacer({ minLength: 8 }), credit(15)),
       ZStack({ align: "topTrailing", width: W, maxHeight: "infinity" }, VStack({ align: "leading", spacing: 0, ...FULL }, tiles, Spacer({ minLength: 16 }), days(56)), refresh));
@@ -121,12 +164,12 @@ widget = {
   },
   extraWide: ctx => widget.render(ctx),
   lockScreen: {
-    circular: ctx => { const m = derive(ctx); return VStack({ spacing: 0 }, Icon("umbrella", { font: 20, label: "Umbrella" }), Text(!m ? "–" : m.first ? (m.startsNow ? "Now" : hourText(m.first.hour, ctx)) : "Dry", { font: 13, weight: "semibold", lineLimit: 1, minScale: 0.6 })); },
+    circular: ctx => { const m = derive(ctx); return VStack({ spacing: 0 }, Icon("umbrella", { font: 20, label: "Umbrella" }), Text(!m ? "–" : m.first ? (m.startsNow ? "Now" : hourText(m.first.start, ctx)) : m.late ? "Dry tmrw" : "Dry", { font: 13, weight: "semibold", lineLimit: 1, minScale: 0.6 })); },
     rectangular: ctx => { const m = derive(ctx); return VStack({ align: "leading", spacing: 0, maxWidth: "infinity", frameAlign: "leading" },
       Text((!m ? "Umbrella" : m.first ? "Umbrella: yes" : "No umbrella") + " · " + SHORT, { font: 15, weight: "semibold", lineLimit: 1, minScale: 0.8 }),
-      Text(!m ? "No forecast yet" : verdictLine(m, ctx, false), { font: 15, lineLimit: 1, minScale: 0.6 }),
+      Text(!m ? missingLine(ctx) : verdictLine(m, ctx, false), { font: 15, lineLimit: 1, minScale: 0.6 }),
       Text(!m ? "" : (m.late ? "Tomorrow" : "Today") + ", top chance " + m.peak + "%", { font: 15, lineLimit: 1, minScale: 0.6, color: "secondary" })); },
-    inline: ctx => { const m = derive(ctx); return Text(!m ? "Umbrella forecast" : m.first ? "Umbrella " + (m.startsNow ? "now" : "from " + hourText(m.first.hour, ctx)) : "No umbrella " + (m.late ? "tomorrow" : "today")); },
+    inline: ctx => { const m = derive(ctx); return Text(!m ? "Umbrella: unavailable" : m.first ? "Umbrella " + (m.startsNow ? "now" : "from " + hourText(m.first.start, ctx)) : m.late ? "Dry tomorrow from " + (ctx.units.hours === 12 ? "6 AM" : "06:00") : "No umbrella today"); },
   },
   actions: {
     async refresh(ctx) { await widget.load(ctx); },

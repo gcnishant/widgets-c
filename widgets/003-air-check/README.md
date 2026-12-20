@@ -10,6 +10,8 @@ A calm green, amber or red signal for the air and the pollen in your city, in wo
 
 Air bands use the US Air Quality Index: clean up to 50, fair from 51 to 100, poor above 100. The readings are model forecasts for an area about 11 to 45 km wide, not a sensor on your street. Pollen is only available in Europe during the pollen season. Elsewhere the widget says "No pollen data".
 
+Current AQI, pollutant and pollen readings expire after one hour. During refresh gaps, the widget can show the valid hourly AQI forecast covering the present time, identified as a forecast; it does not reuse stale pollutant or pollen readings. The downloaded forecast expires after six hours, and incomplete forecasts are not shown as reassuring trends or daily worst-hour values. If a reading is unavailable, the widget uses a neutral signal rather than showing old conditions as current.
+
 ## Get it
 
 Paste this into Claude in the Claude app, followed by the contents of [widget.js](widget.js):
