@@ -10,6 +10,10 @@ Today's date in the Bikram Sambat calendar used in Nepal, with the matching Greg
 
 The widget goes by your own phone's date and time zone, and turns to the new day at midnight. BS month lengths follow no fixed rule, so the code holds a published table for BS 2075 to 2095 (April 2018 to April 2039) and counts from one known date: 1 Baisakh 2080 is 14 April 2023. The table was checked against published Nepali calendars; years after 2083 are the usual projected lengths, since Nepal publishes each official calendar about a year ahead. Outside the table it shows "Out of range" instead of a wrong date.
 
+## Data and licensing
+
+The month-length table incorporates data from [medic/bikram-sambat](https://github.com/medic/bikram-sambat) (BS 2075–2090, [Apache-2.0](../../docs/licenses/bikram-sambat-Apache-2.0.txt)) and [npdatetime v0.2.4](https://github.com/4mritGiri/npdatetime/tree/v0.2.4) (BS 2091–2095, [MIT](../../docs/licenses/npdatetime-MIT.txt)). The values were extracted and reformatted as a JavaScript table. Retain these notices and license texts when redistributing the widget. See [third-party notices](../../docs/third-party-notices.md).
+
 ## Get it
 
 Paste this into Claude in the Claude app, followed by the contents of [widget.js](widget.js):

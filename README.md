@@ -143,4 +143,4 @@ widgets-c/
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+Original repository code and content are MIT-licensed; see [LICENSE](LICENSE). Third-party material retains its own licensing and attribution requirements; see [third-party notices](docs/third-party-notices.md) and [data sources](docs/data-sources.md).

@@ -23,8 +23,10 @@ const midnights = (now, n = 3) => Array.from({ length: n }, (_, i) => { const d 
 const weekdayLabels = (locale, firstWeekday = 0, width = "narrow") => Array.from({ length: 7 }, (_, i) => sayDay(3 + firstWeekday + i, locale, { weekday: width }));
 
 // BS month lengths, Baisakh to Chaitra. They follow no rule, so they come from a table.
-// 2075 to 2090: the data of the open-source bikram-sambat library (medic), checked against published Nepali calendars.
-// 2091 to 2095: projected lengths (npdatetime data); Nepal publishes each official calendar about a year ahead.
+// 2075 to 2090: medic/bikram-sambat (Apache-2.0), https://github.com/medic/bikram-sambat.
+// 2091 to 2095: npdatetime v0.2.4 (MIT), Copyright (c) 2026 Amrit Giri, https://github.com/4mritGiri/npdatetime.
+// Month lengths extracted and reformatted as this JavaScript table; later years are projections.
+// Retain the upstream licenses with redistributed copies: docs/licenses/ and docs/third-party-notices.md.
 const BS = {
   2075: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30], 2076: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 30], 2077: [31, 32, 31, 32, 31, 30, 30, 30, 29, 30, 29, 31],
   2078: [31, 31, 31, 32, 31, 31, 30, 29, 30, 29, 30, 30], 2079: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30], 2080: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 30],
