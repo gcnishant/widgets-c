@@ -120,7 +120,7 @@ The full steps are in [docs/install.md](docs/install.md). Every outside service 
 
 ## Private first
 
-These widgets ask for as little as they can. None of them signs in or holds a key. Widgets that need a city use one you set in the code, not your phone's location, so only that city's coordinates ever leave your phone. Parking Meter is the one widget that reads your location, once when you tap Parked, and it keeps the spot on your phone.
+These widgets ask for as little as they can. None of the checked-in widgets signs in to an external service or holds an API key. Coding Streak requests a public GitHub contribution page for the configured username; the weather widgets send the configured city's coordinates. Parking Meter reads device location when you tap Parked, stores the spot in widget state, and opens Apple Maps with those coordinates only if you tap its link. The host app handles information you provide in chat and widget state under its own privacy controls. See [privacy and data handling](docs/privacy.md), or [report a security concern](SECURITY.md).
 
 ## Repo layout
 
