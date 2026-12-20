@@ -7,17 +7,18 @@ const { test } = require("node:test");
 const ROOT = process.env.WIDGET_TEST_ROOT || path.resolve(__dirname, "../..");
 const NOW = Date.parse("2026-12-19T12:00:00-05:00"), DAY = 86400000;
 const clone = x => JSON.parse(JSON.stringify(x));
-function harness(folder, input) {
+function harness(folder, input, username) {
   const box = { storage: { get: (_, fallback) => input ?? fallback }, fetch: async () => ({ ok: true, text: async () => input }) };
   for (const k of "Text VStack HStack ZStack Spacer Icon Button Link Gauge Dots Path Capsule Circle Rectangle RoundedRectangle Ellipse Grid GridRow Chart List Header Group Progress".split(" ")) box[k] = (...args) => ({ k, args });
   vm.createContext(box);
-  vm.runInContext(fs.readFileSync(path.join(ROOT,"widgets",folder,"widget.js"),"utf8"),box);
+  const src = fs.readFileSync(path.join(ROOT,"widgets",folder,"widget.js"),"utf8");
+  vm.runInContext(username ? src.replace('const USER = "your-github-username";', 'const USER = ' + JSON.stringify(username) + ";") : src,box);
   const widget = box.widget, ctx = { state: clone(widget.initialState), now: NOW, timeZone: "America/New_York", locale:"en-US", units:{hours:12,system:"us"}, width:342,height:162,family:"medium" };
   box.ctx = ctx;
   function strings(tree) { const result=[]; function walk(v) { if (!v || typeof v!=="object") return; if(v.k==="Text") result.push(String(v.args[0])); Object.values(v).forEach(walk); } walk(tree); return result; }
   return {ctx,widget,load:()=>widget.load(ctx),set:d=>input=d,run:e=>clone(vm.runInContext(e,box)),texts:()=>strings(widget.render(ctx)),lockTexts:()=>Object.values(widget.lockScreen).flatMap(fn=>strings(fn(ctx)))};
 }
-const streak = html => harness("001-coding-streak",html);
+const streak = (html, username) => harness("001-coding-streak",html,username);
 const fridge = list => harness("049-leftovers",{dishes:list});
 const cell = (id,date,level,count) => '<td id="'+id+'" data-date="'+date+'" '+(level===null?"":'data-level="'+level+'" ')+(count===undefined?"":'data-count="'+count+'"')+'></td>';
 const tip = (id,text) => '<tool-tip for="'+id+'">'+text+'</tool-tip>';
@@ -152,4 +153,54 @@ test("a future storage date remains unconfirmed when the date arrives", async()=
  x.ctx.now += DAY;assert.equal(x.run("fridge(ctx)[0].age"),null);
  await x.load();assert.equal(x.run("fridge(ctx)[0].age"),null);
  x.set({dishes:[{...a,in:date(0)}]});await x.load();assert.equal(x.run("fridge(ctx)[0].age"),1);
+});
+
+test("changing GitHub username invalidates a fresh cache until the new profile loads", async () => {
+ const a=streak(cell("a",date(0),4,12),"example-account-one");await a.load();
+ const b=streak(cell("b",date(0),0),"example-account-two");b.ctx.state=clone(a.ctx.state);
+ assert.equal(b.run("info(ctx).loaded"),false);
+ assert.equal(b.run("info(ctx).todayCount"),null);
+ assert.match(b.texts().join(" "),/Refresh calendar/);
+ b.set("<html>Unavailable</html>");await assert.rejects(b.load(),/no contribution calendar/);
+ assert.equal(b.run("info(ctx).loaded"),false);
+ b.set(cell("b",date(0),0));await b.load();assert.equal(b.run("info(ctx).todayCount"),0);
+});
+test("future calendar cells cannot become observed contributions at midnight", async () => {
+ const x=streak(cell("a",date(0),1,2)+cell("b",date(1),4,42));await x.load();
+ x.ctx.now += 13*3600000;
+ assert.equal(x.run("info(ctx).loaded"),true);
+ assert.equal(x.run("info(ctx).todayMark"),null);
+ assert.equal(x.run("info(ctx).streakText"),"≥1 day");
+ x.set(cell("a",date(0),1,2)+cell("b",date(1),1,3));await x.load();
+ assert.equal(x.run("info(ctx).todayCount"),3);
+});
+test("stale Gone action cannot hide a dish after an indistinguishable batch count changes", async () => {
+ const a=dish("Soup",date(-1)),x=fridge([a,a]);await x.load();
+ const key=x.run("fridge(ctx)[0].key");
+ x.set({dishes:[a]});await x.load();x.widget.actions.gone(x.ctx,{key});
+ assert.equal(x.run("fridge(ctx).length"),1);
+ const current=x.run("fridge(ctx)[0].key");
+ x.set({dishes:[a,a]});await x.load();x.widget.actions.gone(x.ctx,{key:current});
+ x.widget.actions.gone(x.ctx,{key});
+ assert.equal(x.run("fridge(ctx).length"),2);
+ gone(x);assert.equal(x.run("fridge(ctx).length"),1);
+ x.widget.actions.undo(x.ctx);assert.equal(x.run("fridge(ctx).length"),2);
+});
+test("future date remains unconfirmed when duplicate IDs are repaired", async () => {
+ const a={...dish("Soup",date(1)),id:"duplicate"},x=fridge([a,a]);await x.load();
+ x.ctx.now+=DAY;
+ x.set({dishes:[{...a,id:"batch-one"},{...a,id:"batch-two"}]});await x.load();
+ assert.deepEqual(x.run("fridge(ctx).map(d=>d.age)"),[null,null]);
+ x.set({dishes:[{...a,id:"batch-one",in:date(0)},{...a,id:"batch-two"}]});await x.load();
+ assert.deepEqual(x.run("fridge(ctx).map(d=>d.age)"),[null,1]);
+});
+
+test("an unlabelled batch re-added after removal receives a new action key", async () => {
+ const a=dish("Soup",date(-1)),x=fridge([a]);await x.load();
+ const key=x.run("fridge(ctx)[0].key");
+ await x.load();assert.equal(x.run("fridge(ctx)[0].key"),key);
+ x.set({dishes:[]});await x.load();
+ x.set({dishes:[a]});await x.load();x.widget.actions.gone(x.ctx,{key});
+ assert.equal(x.run("fridge(ctx).length"),1);
+ assert.notEqual(x.run("fridge(ctx)[0].key"),key);
 });

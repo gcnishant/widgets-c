@@ -7,7 +7,7 @@ Shows your consecutive days of GitHub contribution activity, read from your cont
 - **Large and extra large:** the streak, a grid of the last 15 to 20 weeks, this week day by day, and stats (days this week, best streak, contributions in the last year).
 - **Lock Screen:** the streak with a flame that fills once you've coded today.
 
-A day counts if GitHub shows at least one contribution for it. The streak stays alive until the end of today, so "None yet today" means there's still time. The calendar's color intensity shows activity but is not an exact number; missing exact counts are shown as unavailable, and missing calendar days make streaks lower bounds (marked ≥). The annual total comes from GitHub's reported total, not a sum of color levels. Calendar data older than 24 hours requires a refresh.
+A day counts if GitHub shows at least one contribution for it. The streak stays alive until the end of today, so "None yet today" means there's still time. The calendar's color intensity shows activity but is not an exact number; missing exact counts are shown as unavailable, and missing calendar days make streaks lower bounds (marked ≥). The annual total comes from GitHub's reported total, not a sum of color levels. Calendar data older than 24 hours or belonging to a different username requires a refresh. Dates after the day the calendar was fetched are not treated as observed activity.
 
 ## Get it
 

@@ -38,14 +38,28 @@ const groupOf = d => JSON.stringify([d.name, d.in]);
 const legacyKey = d => d.name + "|" + d.in;
 const fallback = d => d.identity?.startsWith('["dish",') === true;
 const keyOf = d => d.identity ? JSON.stringify([d.identity, d.in]) : legacyKey(d);
-function identify(list) {
-  const ids = new Map(), seen = new Map();
-  for (const d of list) if (d.id) ids.set(d.id, (ids.get(d.id) ?? 0) + 1);
+function identify(list, previous, revision) {
+  const ids = new Map(), seen = new Map(), sizes = new Map();
+  for (const d of list) {
+    if (d.id) ids.set(d.id, (ids.get(d.id) ?? 0) + 1);
+    const group = groupOf(d); sizes.set(group, (sizes.get(group) ?? 0) + 1);
+  }
+  const fallbackSizes = new Map();
+  for (const d of list) if (!d.id || ids.get(d.id) !== 1) {
+    const group = groupOf(d); fallbackSizes.set(group, (fallbackSizes.get(group) ?? 0) + 1);
+  }
+  const prior = new Map(previous.filter(fallback).map(d => [d.groupShape, d.generation]));
   return list.map(d => {
     const explicit = d.id && ids.get(d.id) === 1;
-    const fields = explicit ? ["id", d.id] : ["dish", d.name, d.in], group = JSON.stringify(fields);
+    // Include the group shape so an action from a prior ambiguous set cannot
+    // hide a different dish after its membership changes.
+    const fields = explicit ? ["id", d.id] : ["dish", d.name, d.in, sizes.get(groupOf(d)), fallbackSizes.get(groupOf(d))], group = JSON.stringify(fields);
     const ordinal = seen.get(group) ?? 0; seen.set(group, ordinal + 1);
-    return { ...d, identity: JSON.stringify([...fields, ordinal]) };
+    if (explicit) return { ...d, identity: JSON.stringify([...fields, ordinal]) };
+    // Reuse a generation only while the group is continuously present with
+    // the same shape; a group removed and re-added gets a different key.
+    const generation = prior.get(group) ?? revision;
+    return { ...d, groupShape: group, generation, identity: JSON.stringify([...fields, generation, ordinal]) };
   });
 }
 // Keep unambiguous Gone marks; changed duplicate groups must be confirmed again.
@@ -113,24 +127,26 @@ const tiles = (list, w) => { const n = k => list.filter(d => level(d) === k).len
 
 widget = {
   layout: 2,
-  initialState: { dishes: [], gone: {}, undo: [] },
+  initialState: { dishes: [], gone: {}, undo: [], revision: 0 },
   refreshMinutes: 60,
   async load(ctx) {
     const d = storage.get("data", null);
     if (!Array.isArray(d?.dishes)) return;
     const today = todayOf(ctx), previous = ctx.state.dishes ?? [];
+    const revision = (ctx.state.revision ?? 0) + 1;
     const dishes = identify(d.dishes.filter(x => x && typeof x.name === "string" && x.name.trim())
-      .map(x => ({ id: typeof x.id === "string" ? x.id.trim() : "", name: x.name.trim().slice(0, 40), in: typeof x.in === "string" ? x.in.trim() : "" })))
+      .map(x => ({ id: typeof x.id === "string" ? x.id.trim() : "", name: x.name.trim().slice(0, 40), in: typeof x.in === "string" ? x.in.trim() : "" })), previous, revision)
       .map(d => {
         const day = storageDay(d.in);
         // A date entered in the future is not evidence that the dish was actually
         // refrigerated when that date arrives. Keep it flagged until corrected.
         const pending = previous.some(old => old.datePending && old.in === d.in &&
-          (keyOf(old) === keyOf(d) || (!old.id && groupOf(old) === groupOf(d))));
+          (keyOf(old) === keyOf(d) || ((fallback(old) || fallback(d) || !old.identity) && groupOf(old) === groupOf(d))));
         return { ...d, datePending: pending || (day !== null && day > today) };
       });
     reconcileGone(ctx, dishes);
     ctx.state.dishes = dishes;
+    ctx.state.revision = revision;
   },
   timeline(ctx) { return midnights(ctx.now); },
   relevantNow(ctx) { return fridge(ctx).some(attention); },

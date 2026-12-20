@@ -2,7 +2,7 @@
 // Set USER to your own GitHub username before you use this widget.
 const USER = "your-github-username";
 const SOURCE = "https://github.com/users/" + USER + "/contributions";
-const PROFILE = "https://github.com/" + USER;
+const PROFILE_KEY = USER.toLowerCase();
 const DAY = 86400000;
 const dayAt = (year, month, day) => Date.UTC(year, month - 1, day) / DAY;
 const FORMATS = new Map(), formatOf = (locale, options) => { const key = locale + JSON.stringify(options); if (!FORMATS.has(key)) FORMATS.set(key, new Intl.DateTimeFormat(locale, options)); return FORMATS.get(key); };
@@ -62,7 +62,7 @@ function readCalendar(html, today) {
   };
   for (const m of html.matchAll(/<td\b[^>]*>/gi)) {
     const day = calendarDay(attr(m[0], "data-date"));
-    if (day === null || day < today - 400 || day > today + 1) continue;
+    if (day === null || day < today - 400 || day > today) continue;
     const rawLevel = attr(m[0], "data-level"), parsedLevel = rawLevel === null ? null : Number(rawLevel);
     const level = /^[0-4]$/.test(rawLevel ?? "") && validLevel(parsedLevel) ? parsedLevel : null;
     const exact = parseCount(attr(m[0], "data-count")), id = attr(m[0], "id");
@@ -104,7 +104,7 @@ const strength = (s, d) => {
 
 // Preserve activity-only information while making unavailable exact totals clear.
 const info = ctx => {
-  const today = dayOf(ctx.now, ctx.timeZone), loaded = ctx.state.schema === 2 && Number.isFinite(ctx.state.at) &&
+  const today = dayOf(ctx.now, ctx.timeZone), loaded = ctx.state.schema === 2 && ctx.state.profile === PROFILE_KEY && Number.isFinite(ctx.state.at) &&
     ctx.state.at > 0 && ctx.now >= ctx.state.at && ctx.now - ctx.state.at < MAX_CACHE_AGE;
   const days = loaded ? ctx.state.days ?? {} : {}, levels = loaded ? ctx.state.levels ?? {} : {};
   const exact = d => validCount(days[d]) ? days[d] : null;
@@ -152,7 +152,7 @@ const stats = s => HStack({ spacing: 12, maxWidth: "infinity" },
 
 widget = {
   layout: 2,
-  initialState: { schema: 2, days: {}, levels: {}, total: null, at: 0 },
+  initialState: { schema: 2, profile: null, days: {}, levels: {}, total: null, at: 0 },
   refreshMinutes: 240,   // every few hours, to go easy on GitHub
   timeline(ctx) {
     const ticks = midnights(ctx.now), expires = ctx.state.at + MAX_CACHE_AGE;
@@ -163,7 +163,7 @@ widget = {
     const r = await fetch(SOURCE, { headers: { Accept: "text/html" } });
     if (!r.ok) throw new Error("HTTP " + r.status + " for contributions: " + (await r.text()).slice(0, 200));
     const calendar = readCalendar(await r.text(), dayOf(ctx.now, ctx.timeZone));
-    Object.assign(ctx.state, calendar, { schema: 2, at: ctx.now });
+    Object.assign(ctx.state, calendar, { schema: 2, profile: PROFILE_KEY, at: ctx.now });
   },
   actions: {
     async refresh(ctx) { await widget.load(ctx); },
