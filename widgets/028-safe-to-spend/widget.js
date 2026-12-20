@@ -62,6 +62,12 @@ function week(ctx) {
   return { today, fw, days, start: days[0], end: days[6], left: days[6] - today + 1 };
 }
 const cents = x => Math.round(x * 100) / 100;
+// Reject impossible calendar dates instead of letting Date.UTC roll them into the next month.
+const validDay = value => {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const day = dayAt(+value.slice(0, 4), +value.slice(5, 7), +value.slice(8, 10));
+  return new Date(day * DAY).toISOString().slice(0, 10) === value;
+};
 function model(ctx) {
   const w = week(ctx), d = ctx.state.d, inWeek = e => e.day >= w.start && e.day <= w.end;
   const feed = (d?.spent ?? []).map((e, i) => ({ day: dayOf(e.day, ctx.timeZone), amount: e.amount, label: e.label || "Spend", at: -i }));
@@ -127,8 +133,8 @@ widget = {
     const budget = typeof d.budget === "number" && isFinite(d.budget) && d.budget > 0 ? cents(d.budget) : null;
     const currency = typeof d.currency === "string" && /^[A-Za-z]{3}$/.test(d.currency.trim()) ? d.currency.trim().toUpperCase() : null;
     const weekStarts = d.weekStarts === "monday" || d.weekStarts === "sunday" ? d.weekStarts : null;
-    const spent = (Array.isArray(d.spent) ? d.spent : []).filter(e => e && typeof e.day === "string" && /^\d{4}-\d{2}-\d{2}/.test(e.day) && typeof e.amount === "number" && isFinite(e.amount) && e.amount > 0)
-      .slice(-200).map(e => ({ day: e.day.slice(0, 10), amount: cents(e.amount), label: text(e.label, 20) }));
+    const spent = (Array.isArray(d.spent) ? d.spent : []).filter(e => e && typeof e.day === "string" && validDay(e.day.slice(0, 10)) && typeof e.amount === "number" && isFinite(e.amount) && e.amount > 0)
+      .map(e => ({ day: e.day.slice(0, 10), amount: cents(e.amount), label: text(e.label, 20) }));
     ctx.state.d = { budget, currency, weekStarts, spent };
   },
   // A new day changes the days left and the per day amount, a new week starts again: 1 picture at each of the next midnights.
@@ -136,7 +142,8 @@ widget = {
   actions: {
     add(ctx, args) {
       const k = Math.min(2, Math.max(0, Math.floor(Number(args?.k) || 0))), w = week(ctx);
-      ctx.state.taps = (ctx.state.taps ?? []).filter(e => e.day >= w.start && e.day <= w.end).slice(-59);
+      // Keep every in-week spend (including undo history). Only the receipt display is limited.
+      ctx.state.taps = (ctx.state.taps ?? []).filter(e => e.day >= w.start && e.day <= w.end);
       ctx.state.taps.push({ day: w.today, amount: quick(ctx, k), at: ctx.now });
     },
     undo(ctx) {

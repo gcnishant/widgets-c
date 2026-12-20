@@ -8,13 +8,15 @@ Your next bills and the days left for each, from what you tell Claude in the cha
 - **Extra large and iPad:** adds the next 30 days as a line with a dot on each due day.
 - **Lock Screen:** the next bill and when it's due.
 
-Paid is a mark on the widget only. It pays nothing. A bill that repeats each week, month or year moves on to its next date when you mark it paid. Undo takes back the last mark.
+Paid is a mark on the widget only. It pays nothing. A bill that repeats each week, month or year moves on to its next date when you mark it paid. Undo takes back the last mark. A paid one-time bill stays paid while it remains in the feed.
+
+Use real dates in `YYYY-MM-DD` format. Claude can optionally assign each bill a unique, stable string `id` in `data.json`; ask it to keep this ID when updating a bill. Without IDs, the widget distinguishes bills by their name, due date, repeat schedule, amount and duplicate number. Changing those fields can require confirming the Paid mark again. Identical bills should have separate IDs if they need to be tracked independently. Older saved Paid marks that cannot be matched unambiguously are not carried forward; confirm those bills again.
 
 ## Get it
 
 Paste this into Claude in the Claude app, followed by the contents of [widget.js](widget.js):
 
-> Make me a Home Screen widget from the Bills Due code below. Keep the code as it is. My bills are: ______ (name, due date, how often it repeats, and the amount if you want it shown).
+> Make me a Home Screen widget from the Bills Due code below. Keep the code as it is. My bills are: ______ (name, due date, how often it repeats, and the amount if you want it shown). Give every bill a unique stable ID in the feed, and preserve it when I update the bill.
 
 Then follow [docs/install.md](../../docs/install.md) to add it to your Home Screen.
 

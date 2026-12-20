@@ -1,5 +1,5 @@
 // Bills Due: the next bills and the days left, from what you tell Claude in chat (data.json). "Paid" is a mark on this widget only: it pays nothing.
-// data.json: {"at": time, "bills": [{"name": "Rent", "due": "YYYY-MM-DD", "every": "month" | "week" | "year" | "", "amount": "$1,200"}]}
+// data.json (id is optional but should stay stable): {"at": time, "bills": [{"id": "rent", "name": "Rent", "due": "YYYY-MM-DD", "every": "month" | "week" | "year" | "", "amount": "$1,200"}]}
 const DAY = 86400000;
 const dayAt = (year, month, day) => Date.UTC(year, month - 1, day) / DAY;
 const FORMATS = new Map(), formatOf = (locale, options) => { const key = locale + JSON.stringify(options); if (!FORMATS.has(key)) FORMATS.set(key, new Intl.DateTimeFormat(locale, options)); return FORMATS.get(key); };
@@ -32,16 +32,88 @@ const LEFT = { maxWidth: "infinity", frameAlign: "leading" };
 const KINDS = [["house", "Rent or mortgage"], ["lightning", "Power and gas"], ["drop", "Water"], ["phone", "Phone and internet"], ["credit-card", "Cards and loans"], ["car", "Car and insurance"], ["music-note", "Streaming and apps"]];
 
 const todayOf = ctx => dayOf(ctx.now, ctx.timeZone);
+const validDay = value => {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const day = dayAt(+value.slice(0, 4), +value.slice(5, 7), +value.slice(8, 10));
+  return new Date(day * DAY).toISOString().slice(0, 10) === value;
+};
+// Use explicit IDs when supplied. Otherwise derive an identity from the normalized bill
+// and a separate ordinal for identical rows, so reordering distinct bills is safe.
+function identify(list) {
+  const ids = new Map(), seen = new Map();
+  for (const b of list) if (b.id) ids.set(b.id, (ids.get(b.id) ?? 0) + 1);
+  return list.map(b => {
+    const explicit = b.id && ids.get(b.id) === 1;
+    const fields = explicit ? ["id", b.id] : ["bill", b.name, b.due, b.every, b.amount];
+    const key = JSON.stringify(fields), ordinal = seen.get(key) ?? 0;
+    seen.set(key, ordinal + 1);
+    return { ...b, identity: JSON.stringify([...fields, ordinal]) };
+  });
+}
 // The i-th date of a bill: the same day of the month (or the last day of a short month), week or year.
 const occ = (b, i) => { const base = dayOf(b.due, "UTC"), p = partsOf(base);
   if (b.every === "week") return base + 7 * i;
   if (b.every === "month") { const m = p.month - 1 + i, y = p.year + Math.floor(m / 12), mm = (m % 12) + 1; return dayAt(y, mm, Math.min(p.n, daysInMonth(y, mm))); }
   if (b.every === "year") { const y = p.year + i; return dayAt(y, p.month, Math.min(p.n, daysInMonth(y, p.month))); }
   return i === 0 ? base : NaN; };
-const keyOf = (b, day) => b.name + "|" + day;
+// The old name/date key is only used until the next load migrates persisted state.
+const keyOf = (b, day) => b.identity ? JSON.stringify([b.identity, day]) : b.name + "|" + day;
+function occurrenceIndex(b, day) {
+  const base = dayOf(b.due, "UTC"), p = partsOf(base), q = partsOf(day);
+  if (b.every === "week") return (day - base) / 7;
+  if (b.every === "month") return (q.year - p.year) * 12 + q.month - p.month;
+  if (b.every === "year") return q.year - p.year;
+  return 0;
+}
+function matchesOccurrence(b, day) {
+  if (!Number.isSafeInteger(day) || Math.abs(day) > 100000000) return false;
+  const i = occurrenceIndex(b, day);
+  return Number.isSafeInteger(i) && i >= 0 && occ(b, i) === day;
+}
+// Preserve valid payment marks, including old one-time bills. Ambiguous legacy marks
+// cannot identify which bill was paid, so leave those bills visible for confirmation.
+function reconcilePayments(ctx, bills) {
+  const old = todayOf(ctx) - 400, paid = {}, migrated = new Map();
+  for (const [key, marked] of Object.entries(ctx.state.paid ?? {})) {
+    if (!marked) continue;
+    let matches, day;
+    try {
+      const parsed = JSON.parse(key);
+      if (Array.isArray(parsed) && parsed.length === 2) {
+        day = parsed[1];
+        matches = bills.filter(b => b.identity === parsed[0]);
+      }
+    } catch (e) {}
+    if (!matches) {
+      const split = key.lastIndexOf("|");
+      if (split < 0) continue;
+      const rawDay = key.slice(split + 1);
+      if (!/^-?\d+$/.test(rawDay)) continue;
+      day = Number(rawDay);
+      const name = key.slice(0, split);
+      matches = bills.filter(b => b.name === name && matchesOccurrence(b, day));
+      // If an old feed was saved, use it to avoid transferring a mark from a
+      // removed or ambiguous bill to a different one with the same name.
+      const previous = (ctx.state.bills ?? []).filter(b => b.name === name && matchesOccurrence(b, day));
+      if (previous.length > 1) continue;
+      if (previous.length === 1) matches = matches.filter(b => ["name", "due", "every", "amount"].every(k => b[k] === previous[0][k]));
+      else if ((ctx.state.bills ?? []).length) continue;
+    }
+    if (matches.length !== 1) continue;
+    const b = matches[0];
+    if (!matchesOccurrence(b, day) || (b.every && day <= old)) continue;
+    const next = keyOf(b, day);
+    paid[next] = true;
+    migrated.set(key, next);
+  }
+  ctx.state.paid = paid;
+  ctx.state.undo = [...new Set((ctx.state.undo ?? []).map(k => migrated.get(k)).filter(Boolean))];
+}
 // The date a bill waits on now: its first date not marked paid (dates over 60 days old are skipped). Null when a one-time bill is paid.
 const current = (ctx, b) => { const today = todayOf(ctx), paid = ctx.state.paid ?? {};
-  for (let i = 0; i < 800; i++) { const d = occ(b, i); if (isNaN(d)) return null; if (b.every && d < today - 60) continue; if (!paid[keyOf(b, d)]) return { ...b, day: d, left: d - today, key: keyOf(b, d) }; }
+  // Skip directly near the oldest date we consider for recurring bills.
+  const start = b.every ? Math.max(0, Math.floor(occurrenceIndex(b, today - 60)) - 1) : 0;
+  for (let i = start; i < start + 800; i++) { const d = occ(b, i); if (isNaN(d)) return null; if (b.every && d < today - 60) continue; if (!paid[keyOf(b, d)]) return { ...b, day: d, left: d - today, key: keyOf(b, d) }; }
   return null; };
 const due = ctx => (ctx.state.bills ?? []).map(b => current(ctx, b)).filter(Boolean).sort((a, b) => (a.left < -14) - (b.left < -14) || a.day - b.day || a.name.localeCompare(b.name));
 const when = b => (b.left < 0 ? count(-b.left, "day") + " late" : b.left === 0 ? "Due today" : b.left === 1 ? "Due tomorrow" : "In " + b.left + " days");
@@ -76,17 +148,18 @@ widget = {
   initialState: { bills: [], paid: {}, undo: [] },
   refreshMinutes: 60,
   async load(ctx) {
-    const d = storage.get("data", null), list = Array.isArray(d?.bills) ? d.bills : [];
-    ctx.state.bills = list.filter(b => b && typeof b.name === "string" && b.name.trim() && !isNaN(dayOf(b.due, "UTC"))).slice(0, 30)
-      .map(b => ({ name: b.name.trim().slice(0, 40), due: String(b.due).slice(0, 10), every: ["week", "month", "year"].includes(b.every) ? b.every : "", amount: typeof b.amount === "string" ? b.amount.trim().slice(0, 16) : "" }));
-    const names = ctx.state.bills.map(b => b.name + "|"), old = todayOf(ctx) - 400;
-    ctx.state.paid = Object.fromEntries(Object.entries(ctx.state.paid ?? {}).filter(([k]) => names.some(n => k.startsWith(n)) && +k.split("|").pop() > old));
-    ctx.state.undo = (ctx.state.undo ?? []).filter(k => ctx.state.paid[k]);
+    const d = storage.get("data", null);
+    if (!Array.isArray(d?.bills)) return;
+    const bills = identify(d.bills.filter(b => b && typeof b.name === "string" && b.name.trim() && validDay(b.due))
+      .map(b => ({ id: typeof b.id === "string" ? b.id.trim() : "", name: b.name.trim().slice(0, 40), due: b.due,
+        every: ["week", "month", "year"].includes(b.every) ? b.every : "", amount: typeof b.amount === "string" ? b.amount.trim().slice(0, 16) : "" })));
+    reconcilePayments(ctx, bills);
+    ctx.state.bills = bills;
   },
   timeline(ctx) { return midnights(ctx.now); },
   relevantNow(ctx) { const b = due(ctx)[0]; return !!b && b.left <= 1 && b.left >= -14; },
   actions: {
-    pay(ctx, a) { if (!a?.key || ctx.state.paid[a.key]) return; ctx.state.paid = { ...ctx.state.paid, [a.key]: true }; ctx.state.undo = [...(ctx.state.undo ?? []), a.key].slice(-20); },
+    pay(ctx, a) { if (!a?.key || ctx.state.paid[a.key] || !due(ctx).some(b => b.key === a.key)) return; ctx.state.paid = { ...ctx.state.paid, [a.key]: true }; ctx.state.undo = [...(ctx.state.undo ?? []), a.key].slice(-20); },
     undo(ctx) { const u = [...(ctx.state.undo ?? [])], k = u.pop(); if (k) { const p = { ...ctx.state.paid }; delete p[k]; ctx.state.paid = p; } ctx.state.undo = u; },
     async refresh(ctx) { await widget.load(ctx); },
   },
