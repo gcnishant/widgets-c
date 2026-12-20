@@ -25,7 +25,9 @@ Then follow [docs/install.md](../../docs/install.md) to add it to your Home Scre
 
 ## Privacy
 
-Only the days you revealed are kept, in the widget on your phone. Nothing is sent anywhere. The riddles are traditional folk riddles or original ones written for this repo, shared under its MIT license. None is copied from a puzzle book.
+Only the days you revealed are kept, in widget state. The checked-in widget code makes no web requests. The riddles are traditional folk riddles or original ones written for this repo, shared under its MIT license. None is copied from a puzzle book.
+
+See [privacy and data handling](../../docs/privacy.md) for host-app behavior.
 
 ## Files
 

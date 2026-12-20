@@ -26,7 +26,9 @@ Then follow [docs/install.md](../../docs/install.md) to add it to your Home Scre
 
 ## Privacy
 
-Nothing is stored but the month you stepped to, and nothing is sent anywhere.
+The widget remembers only the month you stepped to and makes no web requests.
+
+See [privacy and data handling](../../docs/privacy.md) for host-app behavior.
 
 ## Data source
 

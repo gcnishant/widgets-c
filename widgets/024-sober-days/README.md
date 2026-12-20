@@ -28,7 +28,9 @@ Then follow [docs/install.md](../../docs/install.md) to add it to your Home Scre
 
 ## Privacy
 
-The widget never says what the count is about: it uses only words like "Days", "Next milestone" and "Saved". Every number and date is marked private, so iOS hides it on a locked phone when Lock Screen Widgets is turned off in Settings > Face ID (or Touch ID) & Passcode. Your start date and amount stay in the widget on your phone, and nothing is sent anywhere.
+The widget never says what the count is about: it uses only words like "Days", "Next milestone" and "Saved". The code uses privacy flags for sensitive display values; review Lock Screen access settings and verify visibility on your device before using real data. Your start date and amount are supplied through Claude and used from the data feed. The checked-in widget code makes no web requests.
+
+Information entered in Claude chat is handled under the host's privacy and retention policies. See [privacy and data handling](../../docs/privacy.md) for host-app behavior.
 
 ## Files
 

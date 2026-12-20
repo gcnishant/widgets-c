@@ -1,6 +1,6 @@
 // Gift Ideas: a private list of gift ideas per person, from what you tell Claude, with a Got it tick for each.
 // The list lives in data.json, which starts empty: {"at": "...", "people": [{"name": "...", "date": "YYYY-MM-DD" (optional), "ideas": ["..."]}]}.
-// Ticks stay on the phone. Names and ideas hide on a locked iPhone when Lock Screen Widgets is off.
+// Ticks use widget state. Names and ideas use privacy flags.
 const FULL = { maxWidth: "infinity", maxHeight: "infinity" };
 const system = ({ ground = { light: "#FFFFFF", dark: "#1F1F1F" }, well = { light: "#F4F4F4", dark: "#2C2C2C" }, ink = { light: "#1A1A1A", dark: "#EFEFEF" }, gray = { light: "#1A1A1AB3", dark: "#EFEFEFB3" }, accent = ink, muted = { light: "#1A1A1A9E", dark: "#EFEFEF8C" } } = {}) => {
   const t = (s, font, weight, o = {}) => Text(String(s), { font, weight, color: ink, lineLimit: 1, ...o });

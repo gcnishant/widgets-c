@@ -25,7 +25,9 @@ Then follow [docs/install.md](../../docs/install.md) to add it to your Home Scre
 
 ## Privacy
 
-The tally and last flips are kept in the widget on your phone. Nothing is sent anywhere.
+The tally and last flips are kept in widget state. The checked-in widget code makes no web requests.
+
+See [privacy and data handling](../../docs/privacy.md) for host-app behavior.
 
 ## Files
 

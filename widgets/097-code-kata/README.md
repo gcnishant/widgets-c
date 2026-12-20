@@ -25,7 +25,9 @@ Then follow [docs/install.md](../../docs/install.md) to add it to your Home Scre
 
 ## Privacy
 
-Nothing leaves your phone. It only remembers which kata you are looking at today and which hints you opened today, and both reset the next day.
+The checked-in widget code makes no web requests. It only remembers which kata you are looking at today and which hints you opened today, and both reset the next day.
+
+See [privacy and data handling](../../docs/privacy.md) for host-app behavior.
 
 ## Files
 

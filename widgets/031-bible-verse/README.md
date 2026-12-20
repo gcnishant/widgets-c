@@ -25,7 +25,7 @@ Then follow [docs/install.md](../../docs/install.md) to add it to your Home Scre
 
 ## Translation and sources
 
-- **Text:** the World English Bible, as published on eBible.org (the `engwebp` edition, which writes the divine name as "LORD"). Its editors dedicated it to the public domain.
+- **Text:** the World English Bible, as published on eBible.org (the `engwebp` edition, which writes the divine name as "LORD"). Its editors dedicated it to the public domain. “World English Bible” identifies the translation and is a trademark; modified wording should not be presented as the World English Bible. See [the publisher’s copyright and trademark notice](https://ebible.org/engwebp/copyright.htm).
 - **Copied from:** eBible.org's own chapter pages, word for word, with its curly quotes and punctuation. Footnote marks are left out, and the lines of a poem are joined with spaces.
 - **Checked against:** the World English Bible on Project Gutenberg (eBook #8247, Proverbs). The first 25 Proverbs verses were read side by side and matched. The only differences come from the editions: the 2005 Gutenberg copy writes "Yahweh" where today's edition writes "LORD".
 - **Which verses:** 366 short, well-known verses that stand on their own, most from Psalms (136) and Proverbs (127), with others from Matthew, John, Romans, Isaiah, Lamentations, Galatians and other letters. Each one is 105 characters or fewer so that it shows whole. No commentary is added.

@@ -27,7 +27,9 @@ Then follow [docs/install.md](../../docs/install.md) to add it to your Home Scre
 
 ## Privacy
 
-Nothing leaves your phone. The times you tap In bed stay in the widget, for the last 60 nights.
+The checked-in widget code makes no web requests. The times you tap In bed stay in the widget, for the last 60 nights.
+
+See [privacy and data handling](../../docs/privacy.md) for host-app behavior.
 
 ## Files
 

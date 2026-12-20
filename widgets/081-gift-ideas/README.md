@@ -1,13 +1,13 @@
 # 081 Gift Ideas
 
-A private list of gift ideas for each person, from what you tell Claude.
+A list of gift ideas for each person, from what you tell Claude.
 
 - **Small:** one idea a page with who it's for and a tick. Turn the pages for the rest.
 - **Medium:** one idea a page with the person and their date, and how many ideas are left to get.
 - **Large:** the ideas as a list, each with its person, date and tick.
 - **Extra large and iPad:** adds each person with how many of their ideas you've got.
 
-People with a date coming up come first, and an idea listed twice for the same person shows once. Got it is a mark on the widget only, and the order never changes when you tick, so the next tick stays under your finger. Names and ideas are hidden on a locked iPhone when Lock Screen Widgets is off in Settings.
+People with a date coming up come first, and an idea listed twice for the same person shows once. Got it records a mark in widget state, and the order never changes when you tick, so the next tick stays under your finger. The code uses privacy flags for sensitive display values; review Lock Screen access settings and verify visibility on your device before using real data.
 
 ## Get it
 
@@ -27,7 +27,9 @@ Then follow [docs/install.md](../../docs/install.md) to add it to your Home Scre
 
 ## Privacy
 
-Your list stays in the widget on your phone, and nothing is sent anywhere. The widget has no Lock Screen sizes, so the list stays off the Lock Screen.
+Your list comes from the data feed; Got it marks are kept in widget state. The checked-in widget code makes no web requests. The checked-in widget has no Lock Screen callbacks.
+
+Information entered in Claude chat is handled under the host's privacy and retention policies. See [privacy and data handling](../../docs/privacy.md) for host-app behavior.
 
 ## Files
 

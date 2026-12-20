@@ -27,7 +27,9 @@ Then follow [docs/install.md](../../docs/install.md) to add it to your Home Scre
 
 ## Privacy
 
-Your sessions are kept in the widget on your phone, and nothing is sent anywhere.
+Your sessions are kept in widget state. The checked-in widget code makes no web requests.
+
+See [privacy and data handling](../../docs/privacy.md) for host-app behavior.
 
 ## Files
 

@@ -28,7 +28,9 @@ Then follow [docs/install.md](../../docs/install.md) to add it to your Home Scre
 
 ## Privacy
 
-Your books stay in the widget on your phone, and nothing is sent anywhere.
+Your book details come from the data feed. The checked-in widget code makes no web requests.
+
+Information entered in Claude chat is handled under the host's privacy and retention policies. See [privacy and data handling](../../docs/privacy.md) for host-app behavior.
 
 ## Files
 

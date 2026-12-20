@@ -27,7 +27,9 @@ Then follow [docs/install.md](../../docs/install.md) to add it to your Home Scre
 
 ## Privacy
 
-Nothing leaves your phone. The widget keeps today's puzzle number and the numbers you typed.
+The checked-in widget code makes no web requests. The widget keeps today's puzzle number and the numbers you typed.
+
+See [privacy and data handling](../../docs/privacy.md) for host-app behavior.
 
 ## Files
 

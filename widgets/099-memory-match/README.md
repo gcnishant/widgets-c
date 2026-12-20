@@ -25,7 +25,9 @@ Then follow [docs/install.md](../../docs/install.md) to add it to your Home Scre
 
 ## Privacy
 
-Nothing leaves your phone. It keeps the current board for each size and your fewest moves for each board size on the phone.
+The checked-in widget code makes no web requests. It keeps the current board for each size and your fewest moves for each board size in widget state.
+
+See [privacy and data handling](../../docs/privacy.md) for host-app behavior.
 
 ## Files
 

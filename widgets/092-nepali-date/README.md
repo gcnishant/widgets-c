@@ -10,11 +10,15 @@ Today's date in the Bikram Sambat calendar used in Nepal, with the matching Greg
 
 The widget goes by your own phone's date and time zone, and turns to the new day at midnight. BS month lengths follow no fixed rule, so the code holds a published table for BS 2075 to 2095 (April 2018 to April 2039) and counts from one known date: 1 Baisakh 2080 is 14 April 2023. The table was checked against published Nepali calendars; years after 2083 are the usual projected lengths, since Nepal publishes each official calendar about a year ahead. Outside the table it shows "Out of range" instead of a wrong date.
 
+## Data and licensing
+
+The month-length table incorporates data from [medic/bikram-sambat](https://github.com/medic/bikram-sambat) (BS 2075–2090, [Apache-2.0](../../docs/licenses/bikram-sambat-Apache-2.0.txt)) and [npdatetime v0.2.4](https://github.com/4mritGiri/npdatetime/tree/v0.2.4) (BS 2091–2095, [MIT](../../docs/licenses/npdatetime-MIT.txt)). The values were extracted and reformatted as a JavaScript table. The standalone [widget.js](widget.js) contains the complete applicable license texts (including the repository’s MIT license) in its final comment. Keep the comment and source notices intact when copying or redistributing it. See [third-party notices](../../docs/third-party-notices.md).
+
 ## Get it
 
-Paste this into Claude in the Claude app, followed by the contents of [widget.js](widget.js):
+Paste this into Claude in the Claude app, followed by the full contents of [widget.js](widget.js), including its final license comment:
 
-> Make me a Home Screen widget from the Nepali Date code below. Keep the code as it is.
+> Make me a Home Screen widget from the Nepali Date code below. Keep the code and all source and license comments as they are.
 
 Then follow [docs/install.md](../../docs/install.md) to add it to your Home Screen.
 
@@ -26,7 +30,9 @@ Then follow [docs/install.md](../../docs/install.md) to add it to your Home Scre
 
 ## Privacy
 
-Nothing leaves your phone. It keeps nothing on the phone: it works out the date fresh each time from the phone's clock.
+The checked-in widget code makes no web requests. It saves no widget state: it works out the date fresh each time from the phone's clock.
+
+See [privacy and data handling](../../docs/privacy.md) for host-app behavior.
 
 ## Files
 

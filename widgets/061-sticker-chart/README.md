@@ -26,7 +26,9 @@ Then follow [docs/install.md](../../docs/install.md) to add it to your Home Scre
 
 ## Privacy
 
-Nothing leaves your phone. The widget keeps the stars of the last 3 weeks. The child's name is hidden on a locked iPhone if you turn off Lock Screen Widgets in Settings.
+The checked-in widget code makes no web requests. The widget keeps the stars of the last 3 weeks. The code uses privacy flags for sensitive display values; review Lock Screen access settings and verify visibility on your device before using real data.
+
+See [privacy and data handling](../../docs/privacy.md) for host-app behavior.
 
 ## Files
 

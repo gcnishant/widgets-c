@@ -24,7 +24,9 @@ Then follow [docs/install.md](../../docs/install.md) to add it to your Home Scre
 
 ## Privacy
 
-The definitions and example sentences are original, written for this repo in plain words and shared under its MIT license. They are not copied from any dictionary. Nothing is sent anywhere.
+The definitions and example sentences are original, written for this repo in plain words and shared under its MIT license. They are not copied from any dictionary. The checked-in widget code makes no web requests.
+
+See [privacy and data handling](../../docs/privacy.md) for host-app behavior.
 
 ## Files
 

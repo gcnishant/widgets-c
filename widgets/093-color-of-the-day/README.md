@@ -25,7 +25,9 @@ Then follow [docs/install.md](../../docs/install.md) to add it to your Home Scre
 
 ## Privacy
 
-Nothing leaves your phone. It keeps only which day each size is showing, and that goes back to today at midnight.
+The checked-in widget code makes no web requests. It keeps only which day each size is showing, and that goes back to today at midnight.
+
+See [privacy and data handling](../../docs/privacy.md) for host-app behavior.
 
 ## Files
 

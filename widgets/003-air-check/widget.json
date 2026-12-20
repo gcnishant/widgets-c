@@ -13,7 +13,8 @@
   "type": "rounded"
  },
  "hosts": [
-  "air-quality-api.open-meteo.com"
+  "air-quality-api.open-meteo.com",
+  "open-meteo.com"
  ],
  "location": false,
  "settings": [],

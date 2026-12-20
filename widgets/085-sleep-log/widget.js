@@ -1,4 +1,4 @@
-// Sleep Log: tap at bedtime and again on waking. Shows last night, the last 7 nights and their average. Everything stays on the phone.
+// Sleep Log: tap at bedtime and again on waking. Shows last night, the last 7 nights and their average. The widget makes no web requests.
 // A night belongs to the day you wake up. A bedtime tap older than 18 hours with no wake tap is dropped as forgotten.
 const FULL = { maxWidth: "infinity", maxHeight: "infinity" };
 const system = ({ ground = { light: "#FFFFFF", dark: "#1F1F1F" }, well = { light: "#F4F4F4", dark: "#2C2C2C" }, ink = { light: "#1A1A1A", dark: "#EFEFEF" }, gray = { light: "#1A1A1AB3", dark: "#EFEFEFB3" }, accent = ink, muted = { light: "#1A1A1A9E", dark: "#EFEFEF8C" } } = {}) => {

@@ -26,7 +26,9 @@ To use your schedule, add: "My payday is ______" (for example every 2 weeks from
 
 ## Privacy
 
-The days left and the dates are hidden on a locked iPhone when Lock Screen widgets are set to hide private data. The schedule lives in the code on your phone. Nothing is sent anywhere.
+The code uses privacy flags for sensitive display values; review Lock Screen access settings and verify visibility on your device before using real data. The schedule is configured in the widget code. The checked-in widget code makes no web requests.
+
+See [privacy and data handling](../../docs/privacy.md) for host-app behavior.
 
 ## Files
 

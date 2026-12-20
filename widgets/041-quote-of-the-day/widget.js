@@ -26,15 +26,15 @@ const midnights = (now, n = 3) => Array.from({ length: n }, (_, i) => { const d 
 
 // Authors: [full name, short name for the small size, translator if the words are a translation]
 const A = { sh: ["William Shakespeare", "Shakespeare"], bf: ["Benjamin Franklin", "Franklin"], ma: ["Marcus Aurelius", "Aurelius", "George Long"], co: ["Confucius", "Confucius", "James Legge"],
-  se: ["Seneca", "Seneca", "R. M. Gummere"], th: ["Henry David Thoreau", "Thoreau"], em: ["Ralph Waldo Emerson", "Emerson"], ow: ["Oscar Wilde", "Wilde"], mt: ["Mark Twain", "Twain"], ja: ["Jane Austen", "Austen"],
+  se: ["Seneca", "Seneca", "Aubrey Stewart"], th: ["Henry David Thoreau", "Thoreau"], em: ["Ralph Waldo Emerson", "Emerson"], ow: ["Oscar Wilde", "Wilde"], mt: ["Mark Twain", "Twain"], ja: ["Jane Austen", "Austen"],
   cb: ["Charlotte Brontë", "C. Brontë"], eb: ["Emily Brontë", "E. Brontë"], ge: ["George Eliot", "G. Eliot"], la: ["Louisa May Alcott", "Alcott"], rs: ["Robert Louis Stevenson", "Stevenson"],
   fb: ["Francis Bacon", "Bacon"], ap: ["Alexander Pope", "Pope"], sj: ["Samuel Johnson", "Johnson"], ww: ["Walt Whitman", "Whitman"], ed: ["Emily Dickinson", "Dickinson"], wb: ["William Blake", "Blake"],
   jk: ["John Keats", "Keats"], ps: ["Percy Bysshe Shelley", "Shelley"], wo: ["William Wordsworth", "Wordsworth"], at: ["Alfred Tennyson", "Tennyson"], rb: ["Robert Browning", "Browning"],
   eh: ["Elizabeth Barrett Browning", "E. Browning"], jd: ["John Donne", "Donne"], lo: ["Lord Chesterfield", "Chesterfield"], jr: ["John Ruskin", "Ruskin"], hl: ["Henry W. Longfellow", "Longfellow"],
   ep2: ["Edgar Allan Poe", "Poe"], hm: ["Herman Melville", "Melville"], js: ["Jonathan Swift", "Swift"], gc: ["G. K. Chesterton", "Chesterton"], ac: ["Arthur Conan Doyle", "Conan Doyle"],
-  hj: ["Henry James", "H. James"], kg: ["Kahlil Gibran", "Gibran"], rt: ["Rabindranath Tagore", "Tagore"], pl: ["Plato", "Plato", "Benjamin Jowett"], ar: ["Aristotle", "Aristotle", "W. D. Ross"],
+  hj: ["Henry James", "H. James"], kg: ["Kahlil Gibran", "Gibran"], rt: ["Rabindranath Tagore", "Tagore"], pl: ["Plato", "Plato", "Benjamin Jowett"], ar: ["Aristotle", "Aristotle", "D. P. Chase"],
   in: ["Isaac Newton", "Newton"], bu: ["Robert Burns", "Burns"], by: ["Lord Byron", "Byron"], rk: ["Rudyard Kipling", "Kipling"], ab: ["Ambrose Bierce", "Bierce"] };
-const LONG = "Meditations", LEGGE = "Analects", GUM = "Moral Letters", PRA = "Poor Richard's Almanack", HAM = "Hamlet", MND = "A Midsummer Night's Dream", PDW = "Pudd'nhead Wilson", LWF = "Lady Windermere's Fan", DG = "The Picture of Dorian Gray", SR = "Self-Reliance";
+const LONG = "Meditations", LEGGE = "Analects", PRA = "Poor Richard's Almanack", HAM = "Hamlet", MND = "A Midsummer Night's Dream", PDW = "Pudd'nhead Wilson", LWF = "Lady Windermere's Fan", DG = "The Picture of Dorian Gray", SR = "Self-Reliance";
 // [the words, the author, the work they come from]. Each one fits 5 lines of the small size.
 const QUOTES = [
   ["All the world's a stage, and all the men and women merely players.", "sh", "As You Like It"],
@@ -72,11 +72,11 @@ const QUOTES = [
   ["Hold faithfulness and sincerity as first principles.", "co", LEGGE],
   ["When you have faults, do not fear to abandon them.", "co", LEGGE],
   ["The cautious seldom err.", "co", LEGGE],
-  ["Nothing, Lucilius, is ours, except time.", "se", GUM],
-  ["While we are postponing, life speeds by.", "se", GUM],
-  ["We suffer more often in imagination than in reality.", "se", GUM],
-  ["As long as you live, keep learning how to live.", "se", GUM],
-  ["No man was ever wise by chance.", "se", GUM],
+  ["Life is long enough, if you know how to use it.", "se", "On the Shortness of Life, II"],
+  ["The greatest remedy for anger is delay.", "se", "On Anger, II.29"],
+  ["Everything future is uncertain: live now straightway.", "se", "On the Shortness of Life, IX"],
+  ["A benefit is a common bond which connects two persons.", "se", "On Benefits, VI.41"],
+  ["That which is bestowed with a view to profit is not a benefit.", "se", "On Benefits, IV.13"],
   ["Our life is frittered away by detail.", "th", "Walden"],
   ["The mass of men lead lives of quiet desperation.", "th", "Walden"],
   ["Rather than love, than money, than fame, give me truth.", "th", "Walden"],
@@ -152,7 +152,7 @@ const QUOTES = [
   ["If you shed tears when you miss the sun, you also miss the stars.", "rt", "Stray Birds"],
   ["The unexamined life is not worth living.", "pl", "Apology"],
   ["The beginning is the most important part of any work.", "pl", "Republic"],
-  ["One swallow does not make a summer, nor does one day.", "ar", "Nicomachean Ethics"],
+  ["It is not one day or a short time that makes a man blessed and happy.", "ar", "Nicomachean Ethics, I.7"],
   ["If I have seen further it is by standing on the shoulders of giants.", "in", "Letter to Robert Hooke, 1675"],
   ["The best-laid schemes o' mice an' men gang aft agley.", "bu", "To a Mouse"],
   ["There is a pleasure in the pathless woods.", "by", "Childe Harold's Pilgrimage"],

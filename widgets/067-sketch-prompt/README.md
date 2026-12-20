@@ -9,7 +9,7 @@ One drawing idea a day from a list of 105, with a Drew it tick and the days you 
 - **Lock Screen:** the days drawn this week, and the prompt in the wide size.
 - **Control:** tick Drew it from Control Center, the Lock Screen or the Action button.
 
-The prompt changes at midnight. Another shows a different prompt for the rest of the day. Tap Drew it again to take today back. The days you drew stay on the phone, by date only, for about a year.
+The prompt changes at midnight. Another shows a different prompt for the rest of the day. Tap Drew it again to take today back. Drawing history records dates in widget state, not the drawings themselves.
 
 ## Get it
 
@@ -27,7 +27,9 @@ Then follow [docs/install.md](../../docs/install.md) to add it to your Home Scre
 
 ## Privacy
 
-Nothing leaves your phone. What you tick stays in the widget on your phone.
+The checked-in widget code makes no web requests. Drawing dates are stored in host-managed widget state.
+
+See [privacy and data handling](../../docs/privacy.md) for host-app behavior.
 
 ## Files
 

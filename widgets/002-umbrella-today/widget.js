@@ -2,6 +2,9 @@
 // Private-first: no phone location. Set CITY to your own city (name, latitude, longitude, and an optional short name for the smallest sizes); only these coordinates go to Open-Meteo.
 const CITY = { name: "New York", short: "NYC", lat: 40.71, lon: -74.01 };
 const SHORT = CITY.short || CITY.name;
+// Forecast values are summarized for this widget; the linked source page includes CC BY 4.0.
+const SOURCE = "https://open-meteo.com/en/licence";
+const sourceLink = child => Link(SOURCE, child);
 // Tie cached readings to the same rounded coordinates sent in the request.
 const cityKey = () => [CITY.lat.toFixed(2), CITY.lon.toFixed(2)].join(",");
 // Hourly timestamps are UTC seconds. Use the phone's time zone for each timestamp,
@@ -129,6 +132,7 @@ widget = {
     const f = ctx.family, m = derive(ctx), look = m && m.first ? WET : DRY, S = system(look), { t, second } = S;
     const root = { ...S.root, design: "rounded", align: "leading", spacing: 0 }, wide = f === "extraWide";
     const W = wide ? (ctx.width - 72) / 2 : ctx.width - 40, H = ctx.height;
+    const credit = (font = 11) => sourceLink(second("Open-Meteo · CC BY 4.0", font, { color: S.ink, minScale: 0.7, ...LEFT }));
     const refresh = S.round("arrow-clockwise", "Refresh", "refresh", null, { frameAlign: "topTrailing" });
     const label = (m ? "Umbrella " + (m.late ? "tomorrow" : "today") : "Umbrella") + " · " + SHORT;
     const yes = m ? (m.first ? "Yes" : "No") : "–";
@@ -137,25 +141,24 @@ widget = {
       HStack({ spacing: 4, ...LEFT }, second("Umbrella", 15, { fixedSize: true }), Spacer({ minLength: 4 }), second(SHORT, 15, { color: S.muted, lineLimit: 1, minScale: 0.8 })),
       HStack({ align: "center", spacing: 4, maxWidth: "infinity" },
         t(yes, 34, "bold", { accentable: true, contentTransition: "numericText" }),
-        Spacer({ minLength: 0 }), umbrella(48, !!(m && m.first), look, !m)),
-      Spacer({ minLength: 4 }),
-      t(m ? verdictLine(m, ctx, true) : lineText, 15, "semibold", { lineLimit: 2, ...LEFT }));
+        Spacer({ minLength: 0 }), umbrella(40, !!(m && m.first), look, !m)),
+      Spacer({ minLength: 2 }),
+      t(m ? verdictLine(m, ctx, true) : lineText, 15, "semibold", { lineLimit: 2, minScale: 0.8, ...LEFT }),
+      credit(11));
     const top = (canopy, withRefresh = true) => ZStack({ align: "topTrailing", maxWidth: "infinity" },
       HStack({ align: "top", spacing: 12, maxWidth: "infinity" }, umbrella(canopy, !!(m && m.first), look, !m),
         VStack({ align: "leading", spacing: 0, ...LEFT }, second(label, 15, { lineLimit: 1, minScale: 0.8 }), t(yes, 34, "bold", { accentable: true, contentTransition: "numericText" }), t(lineText, 15, "semibold", { lineLimit: 2, ...LEFT }))),
       withRefresh ? refresh : null);
     // The hours of the window: 1 bar each, its height the chance of rain or snow. Wet hours are solid.
-    // The data's licence (CC BY 4.0) asks for this credit.
-    const credit = (font = 13) => second("Weather by Open-Meteo", font, { color: S.muted });
     const strip = (w, h, big) => { const n = m.hours.length, bw = big ? Math.min(12, (w - 2 * (n - 1)) / n) : 6, gap = (w - bw * n) / Math.max(1, n - 1);
       return VStack({ spacing: 4, maxWidth: "infinity" },
         HStack({ align: "bottom", spacing: gap, height: h, maxWidth: "infinity", label: "Chance of rain by hour" }, m.hours.map(x => Capsule({ fill: x.wet ? S.accent : { color: S.ink, opacity: 0.25 }, width: bw, height: Math.max(bw, h * x.p / 100) }))),
-        HStack({ maxWidth: "infinity" }, second(hourText(m.hours[0].start, ctx), 13, { color: S.muted }), Spacer(), big ? second("Chance of rain", 13, { color: S.muted }) : credit(13), Spacer(), second(hourText(m.hours[m.hours.length - 1].end, ctx), 13, { color: S.muted }))); };
+        HStack({ maxWidth: "infinity" }, second(hourText(m.hours[0].start, ctx), 13, { color: S.muted }), Spacer(), second("Chance of rain", 13, { color: S.muted, minScale: 0.8 }), Spacer(), second(hourText(m.hours[m.hours.length - 1].end, ctx), 13, { color: S.muted }))); };
     if (!m) return ZStack({ ...root, align: "topTrailing" },
       VStack({ align: "leading", spacing: 0, ...FULL }, second(label, 15, { lineLimit: 1, minScale: 0.8 }), Spacer({ minLength: 8 }),
-        HStack({ maxWidth: "infinity" }, umbrella(Math.min(W * 0.6, H - 110), false, look, true)), Spacer({ minLength: 8 }), t(lineText, 17, "semibold", LEFT)),
+        HStack({ maxWidth: "infinity" }, umbrella(Math.max(20, Math.min(W * 0.6, H - 128)), false, look, true)), Spacer({ minLength: 4 }), t(lineText, 17, "semibold", LEFT), credit()),
       refresh);
-    if (f === "medium") return VStack(root, top(72), Spacer({ minLength: 6 }), strip(W, 16, false));
+    if (f === "medium") return VStack(root, top(58), Spacer({ minLength: 4 }), strip(W, 12, false), credit());
     const tile = (name, value) => VStack({ align: "leading", spacing: 2, ...LEFT }, second(name, 15), t(value, 17, "semibold", { lineLimit: 1, minScale: 0.8 }));
     const tiles = Grid({ hSpacing: 16, vSpacing: 12 },
       GridRow(tile("Place", CITY.name), tile("Top chance", m.peak + "%")),
@@ -167,19 +170,22 @@ widget = {
         t(sayDay(x.day, ctx.locale, { weekday: "short" }), 15, "semibold", { width: 48, frameAlign: "leading" }),
         second(!x.complete ? "Incomplete forecast" : x.first ? x.kind + " from " + hourText(x.first.start, ctx) : "Dry from " + (ctx.units.hours === 12 ? "6 AM" : "06:00"), 15, LEFT),
         Icon(!x.complete ? "question" : x.first ? "umbrella" : "sun", { font: 17, color: x.complete && x.first ? S.accent : S.gray, label: !x.complete ? "Unavailable" : x.first ? "Umbrella" : "Dry" }))));
-    if (f === "large") return VStack(root, body(H - 308, true), Spacer({ minLength: 8 }), credit(15));
-    if (wide) return HStack({ ...root, align: "top", spacing: 32 }, VStack({ width: W, maxHeight: "infinity" }, body(H - 210, false), Spacer({ minLength: 8 }), credit(15)),
-      ZStack({ align: "topTrailing", width: W, maxHeight: "infinity" }, VStack({ align: "leading", spacing: 0, ...FULL }, tiles, Spacer({ minLength: 16 }), days(56)), refresh));
-    return VStack(root, body(64, true), Spacer({ minLength: 8 }), credit(15), Spacer({ minLength: 12 }), days(Math.min(56, Math.floor((H - 32 - 361 - 32) / 3))));
+    if (f === "large") return VStack(root, body(Math.max(12, Math.min(56, H - 308)), true), Spacer({ minLength: 8 }), credit(15));
+    if (wide) return HStack({ ...root, align: "top", spacing: 32 }, VStack({ width: W, maxHeight: "infinity" }, body(Math.max(12, Math.min(56, H - 210)), false), Spacer({ minLength: 8 }), credit(15)),
+      ZStack({ align: "topTrailing", width: W, maxHeight: "infinity" }, VStack({ align: "leading", spacing: 0, ...FULL }, tiles, Spacer({ minLength: 16 }), days(Math.max(22, Math.min(56, Math.floor((H - 100) / 3))))), refresh));
+    return VStack(root, body(64, true), Spacer({ minLength: 8 }), credit(15), Spacer({ minLength: 12 }), days(Math.max(22, Math.min(56, Math.floor((H - 32 - 361 - 32) / 3)))));
   },
   extraWide: ctx => widget.render(ctx),
   lockScreen: {
-    circular: ctx => { const m = derive(ctx); return VStack({ spacing: 0 }, Icon("umbrella", { font: 20, label: "Umbrella" }), Text(!m ? "–" : m.first ? (m.startsNow ? "Now" : hourText(m.first.start, ctx)) : m.late ? "Dry tmrw" : "Dry", { font: 13, weight: "semibold", lineLimit: 1, minScale: 0.6 })); },
-    rectangular: ctx => { const m = derive(ctx); return VStack({ align: "leading", spacing: 0, maxWidth: "infinity", frameAlign: "leading" },
+    // Small lock-screen surfaces link their whole readout to the credit page.
+    circular: ctx => { const m = derive(ctx); return sourceLink(VStack({ spacing: 0 }, Icon("umbrella", { font: 16, label: "Umbrella" }),
+      Text(!m ? "–" : m.first ? (m.startsNow ? "Now" : hourText(m.first.start, ctx)) : m.late ? "Dry tmrw" : "Dry", { font: 13, weight: "semibold", lineLimit: 1, minScale: 0.6 }),
+      Text("Open-Meteo", { font: 10, lineLimit: 1, minScale: 0.65 }))); },
+    rectangular: ctx => { const m = derive(ctx); return sourceLink(VStack({ align: "leading", spacing: 0, maxWidth: "infinity", frameAlign: "leading" },
       Text((!m ? "Umbrella" : m.first ? "Umbrella: yes" : "No umbrella") + " · " + SHORT, { font: 15, weight: "semibold", lineLimit: 1, minScale: 0.8 }),
       Text(!m ? missingLine(ctx) : verdictLine(m, ctx, false), { font: 15, lineLimit: 1, minScale: 0.6 }),
-      Text(!m ? "" : (m.late ? "Tomorrow" : "Today") + ", top chance " + m.peak + "%", { font: 15, lineLimit: 1, minScale: 0.6, color: "secondary" })); },
-    inline: ctx => { const m = derive(ctx); return Text(!m ? "Umbrella: unavailable" : m.first ? "Umbrella " + (m.startsNow ? "now" : "from " + hourText(m.first.start, ctx)) : m.late ? "Dry tomorrow from " + (ctx.units.hours === 12 ? "6 AM" : "06:00") : "No umbrella today"); },
+      Text((m ? (m.late ? "Tmrw " : "Today ") + m.peak + "% · " : "") + "Open-Meteo", { font: 12, lineLimit: 1, minScale: 0.7, color: "secondary" }))); },
+    inline: ctx => { const m = derive(ctx); return sourceLink(Text((!m ? "Unavailable" : m.first ? "Umbrella " + (m.startsNow ? "now" : hourText(m.first.start, ctx)) : m.late ? "Dry tmrw" : "Dry today") + " · Open-Meteo", { lineLimit: 1, minScale: 0.65 })); },
   },
   actions: {
     async refresh(ctx) { await widget.load(ctx); },
