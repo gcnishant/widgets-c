@@ -26,7 +26,9 @@ Then follow [docs/install.md](../../docs/install.md) to add it to your Home Scre
 
 ## Privacy
 
-Nothing leaves your phone, and nothing is stored.
+The checked-in widget code makes no web requests and saves no widget state.
+
+See [privacy and data handling](../../docs/privacy.md) for host-app behavior.
 
 ## Files
 

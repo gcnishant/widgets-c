@@ -25,7 +25,9 @@ Then follow [docs/install.md](../../docs/install.md) to add it to your Home Scre
 
 ## Privacy
 
-Nothing leaves your phone. It keeps the current board, the level you picked, the score and your last 20 results on the phone.
+The checked-in widget code makes no web requests. It keeps the current board, the level you picked, the score and your last 20 results in widget state.
+
+See [privacy and data handling](../../docs/privacy.md) for host-app behavior.
 
 ## Files
 

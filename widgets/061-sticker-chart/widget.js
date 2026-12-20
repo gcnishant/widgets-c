@@ -1,5 +1,5 @@
 // Sticker Chart: a child's chores for the week. Tap a chore when it's done today and it gets a gold star; the stars add up toward a treat.
-// The name, chores, goal and treat below are placeholders: put in your own. The chart starts fresh each Monday. Everything stays on the phone.
+// The name, chores, goal and treat below are placeholders: put in your own. The chart starts fresh each Monday. The widget makes no web requests.
 const KID = "Sam";
 const CHORES = ["Make bed", "Brush teeth", "Tidy toys", "Clothes away"];
 const GOAL = 20;

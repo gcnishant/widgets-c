@@ -1,4 +1,4 @@
-// Word of the Day: a new word each local day from the built-in list below. Nothing leaves the phone.
+// Word of the Day: a new word each local day from the built-in list below. The widget makes no web requests.
 // Each entry: word, part of speech (a adjective, n noun, v verb, r adverb), a short plain definition, an example sentence.
 const W = [
   ["candid", "a", "honest and direct in speech", "Thanks for your candid advice about my plan."], ["brisk", "a", "quick and full of energy", "We took a brisk walk before breakfast."],

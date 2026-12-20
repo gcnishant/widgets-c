@@ -26,7 +26,9 @@ Then follow [docs/install.md](../../docs/install.md) to add it to your Home Scre
 
 ## Privacy
 
-The 64 lines are original, written for this repo and shared under its MIT license. None mentions religion, food, weight, money or illness. Nothing is sent anywhere.
+The 64 lines are original, written for this repo and shared under its MIT license. None mentions religion, food, weight, money or illness. The checked-in widget code makes no web requests.
+
+See [privacy and data handling](../../docs/privacy.md) for host-app behavior.
 
 ## Files
 

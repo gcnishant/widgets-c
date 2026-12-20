@@ -28,7 +28,9 @@ Then follow [docs/install.md](../../docs/install.md) to add it to your Home Scre
 
 ## Privacy
 
-The sessions you finish are counted by day, kept in the widget on your phone for 5 weeks. Nothing is sent anywhere.
+The sessions you finish are counted by day, kept in widget state for 5 weeks. The checked-in widget code makes no web requests.
+
+See [privacy and data handling](../../docs/privacy.md) for host-app behavior.
 
 ## Files
 

@@ -25,7 +25,9 @@ Then follow [docs/install.md](../../docs/install.md) to add it to your Home Scre
 
 ## Privacy
 
-Nothing is kept but which quote you're on, and nothing is sent anywhere. See [Quotes](#quotes) for where the words come from.
+The widget remembers only which quote you are viewing and makes no web requests. See [Quotes](#quotes) for where the words come from.
+
+See [privacy and data handling](../../docs/privacy.md) for host-app behavior.
 
 ## Quotes
 

@@ -31,7 +31,9 @@ To use your own, add: "Change the people to ______ and the chores to ______." Ch
 
 ## Privacy
 
-Names are hidden on a locked iPhone when Lock Screen widgets are set to hide private data. The Dones are kept in the widget on your phone. Nothing is sent anywhere.
+The code uses privacy flags for sensitive display values; review Lock Screen access settings and verify visibility on your device before using real data. The Dones are kept in widget state. The checked-in widget code makes no web requests.
+
+See [privacy and data handling](../../docs/privacy.md) for host-app behavior.
 
 ## Files
 

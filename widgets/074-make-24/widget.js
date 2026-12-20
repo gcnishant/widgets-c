@@ -1,5 +1,5 @@
 // Make 24: four numbers a day to combine into 24 with + − × ÷. Each day's numbers are made on the phone
-// and checked to have at least one way to 24 before they are shown. Nothing leaves the phone.
+// and checked to have at least one way to 24 before they are shown. The widget makes no web requests.
 const FULL = { maxWidth: "infinity", maxHeight: "infinity" };
 const system = ({ ground = { light: "#FFFFFF", dark: "#1F1F1F" }, well = { light: "#F4F4F4", dark: "#2C2C2C" }, ink = { light: "#1A1A1A", dark: "#EFEFEF" }, gray = { light: "#1A1A1AB3", dark: "#EFEFEFB3" }, accent = ink, muted = { light: "#1A1A1A9E", dark: "#EFEFEF8C" } } = {}) => {
   const t = (s, font, weight, o = {}) => Text(String(s), { font, weight, color: ink, lineLimit: 1, ...o });

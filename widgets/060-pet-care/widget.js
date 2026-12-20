@@ -1,5 +1,5 @@
 // Pet Care: for each pet, whether it has been fed and walked today. Tap a task to tick it; the ticks clear at midnight.
-// The pets below are placeholders: put in your own pets' names and the tasks each one needs. Everything stays on the phone.
+// The pets below are placeholders: put in your own pets' names and the tasks each one needs. The widget makes no web requests.
 const PETS = [
   { name: "Buddy", kind: "dog", tasks: ["Fed", "Walked"] },
   { name: "Luna", kind: "cat", tasks: ["Fed"] },

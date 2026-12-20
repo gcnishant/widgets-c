@@ -22,15 +22,17 @@ Then follow [docs/install.md](../../docs/install.md) to add it to your Home Scre
 
 ## Permissions
 
-- **Location:** read once, only when you tap Parked, after you allow it. It's saved on your phone with the parked time, and Clear or the next Parked replaces it. No history of places is kept.
+- **Location:** one request per Parked action, including the Park here control, if permitted. The code requests precise location without a place-name lookup and saves the coordinates rounded to five decimal places, the reported accuracy and the parked time in widget state. Clear removes the saved spot from that state; the next Parked action replaces it.
 - **Websites:** none are read. Apple Maps opens only when you tap your spot.
 - **Accounts or keys:** none.
 
 ## Privacy
 
-The widget makes no web requests and never sends your location to Claude or to any other service. It doesn't look up a street name, so your spot stays on your phone until you tap it to open Apple Maps. If Exact location is off, iOS rounds the spot to about 1 km, and the widget says so.
+The checked-in code makes no web requests. It includes the saved coordinates in an Apple Maps link that opens when you tap the spot. If the host provides approximate location, the saved spot may be less accurate; the larger widget sizes show an estimated accuracy when it exceeds 100 metres. The host controls location access and storage, and clearing widget state does not guarantee deletion of other host-held copies.
 
-If Claude builds this for you, you can check your own copy of `widget.js`: it shouldn't contain `fetch(` or `claude.ask`.
+If Claude builds this for you, you can check your own copy of `widget.js`: compare its permissions and behavior with this source, including the absence of network requests and runtime assistant calls.
+
+See [privacy and data handling](../../docs/privacy.md) for host-app behavior.
 
 ## Data source
 

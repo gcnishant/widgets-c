@@ -25,7 +25,9 @@ Then follow [docs/install.md](../../docs/install.md) to add it to your Home Scre
 
 ## Privacy
 
-Nothing leaves your phone. The widget keeps the drawing, the last 12 steps for undo and how many taps you made on each of the last 30 days.
+The checked-in widget code makes no web requests. The widget keeps the drawing, the last 12 steps for undo and how many taps you made on each of the last 30 days.
+
+See [privacy and data handling](../../docs/privacy.md) for host-app behavior.
 
 ## Files
 

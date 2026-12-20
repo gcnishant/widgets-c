@@ -30,7 +30,7 @@ widget = {
       const s = ctx.state;
       s.at = ctx.now; s.spot = null;
       try {
-        // Private-first: no street-name lookup. The spot stays on this phone until you tap Open in Maps.
+        // Private-first: no street-name lookup. The spot is saved in widget state and added to the Maps link; the host controls storage.
         const p = await location.current({ maxAge: 60, precise: true, place: false });
         s.spot = { lat: +p.latitude.toFixed(5), lon: +p.longitude.toFixed(5), acc: Math.round(p.accuracy || 0) };
       } catch (e) { s.spot = null; }

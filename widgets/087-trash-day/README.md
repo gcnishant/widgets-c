@@ -26,7 +26,9 @@ Then follow [docs/install.md](../../docs/install.md) to add it to your Home Scre
 
 ## Privacy
 
-Your schedule is set in the code, the Put out marks stay on your phone, and nothing is sent anywhere.
+Your schedule is set in the code, and the Put out marks are stored in widget state. The checked-in widget code makes no web requests.
+
+See [privacy and data handling](../../docs/privacy.md) for host-app behavior.
 
 ## Data source
 

@@ -26,7 +26,9 @@ Then follow [docs/install.md](../../docs/install.md) to add it to your Home Scre
 
 ## Privacy
 
-The widget asks for no location. The city is a fixed setting in the code, and the sun's times are worked out on the phone, so nothing is sent anywhere.
+The widget asks for no location. The city is a fixed setting in the code, and the sun's times are worked out on the phone. The checked-in widget code makes no web requests.
+
+See [privacy and data handling](../../docs/privacy.md) for host-app behavior.
 
 ## Data source
 
