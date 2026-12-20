@@ -14,7 +14,7 @@ An hour counts as wet when the chance of rain is 50% or more, or at least 0.5 mm
 
 Paste this into Claude in the Claude app, followed by the contents of [widget.js](widget.js):
 
-> Make me a Home Screen widget from the Umbrella Today code below. It tells me whether I need an umbrella today. Set CITY to ______ (the city's name, a short name, latitude and longitude) in place of New York.
+> Make me a Home Screen widget from the Umbrella Today code below. It tells me whether I need an umbrella today. Set CITY to ______ (the city's name, a short name, latitude and longitude) in place of New York. Keep the linked source attribution and license credits in every supported layout.
 
 Then follow [docs/install.md](../../docs/install.md) to add it to your Home Screen.
 
@@ -30,16 +30,16 @@ Change the name and the coordinates to your own city. Two decimals are plenty (a
 
 ## Permissions
 
-- **Websites:** reads the forecast from api.open-meteo.com.
+- **Websites:** fetches the forecast from api.open-meteo.com; tapping the attribution opens the license page at open-meteo.com. No background request is made to the attribution page.
 - **Location:** not used. The city is fixed in the code.
 - **Accounts or keys:** none.
 
 ## Data source
 
-Hourly forecast from [Open-Meteo](https://open-meteo.com/) (chance of rain, amount, snowfall and weather code), read about once an hour and when you tap refresh. It needs no key and is free for non-commercial use. The data is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), so the widget shows "Weather by Open-Meteo" in medium and larger sizes. Details are in [docs/data-sources.md](../../docs/data-sources.md).
+Hourly forecast from [Open-Meteo](https://open-meteo.com/) (chance of rain, amount, snowfall and weather code), read about once an hour and when you tap refresh. It needs no key and is free for non-commercial use. The data is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), and the widget summarizes the precipitation forecasts. All layouts include linked Open-Meteo attribution; Home Screen credits also display the license name. Details are in [docs/data-sources.md](../../docs/data-sources.md).
 
 ## Files
 
 - `widget.js`: the widget's code. Set `CITY` to your city.
 - `widget.json`: the widget's name, look and refresh settings.
-- `screenshots/`: `small.png` and `medium.png`, pictures of the small and medium sizes.
+- `screenshots/`: `small.png` and `medium.png`, pictures of the small and medium sizes from before the linked-credit layout update. See the [screenshot credits](screenshots/README.md).

@@ -6,7 +6,7 @@ A calm green, amber or red signal for the air and the pollen in your city, in wo
 - **Medium:** the air and the pollen side by side, each with a lamp and a short line, under the city's name.
 - **Large:** adds the details: air index, fine and coarse dust, ozone, nitrogen dioxide, and pollen by kind where there's data.
 - **Extra large and iPad:** adds the next 12 hours as bars and the worst hour of each of the next 3 days.
-- **Lock Screen:** the air's verdict in a word. The wide one also names the city.
+- **Lock Screen:** the air verdict and source credit. The rectangular one also names the city and shows pollen; the single-line version prioritizes the air verdict and attribution to fit.
 
 Air bands use the US Air Quality Index: clean up to 50, fair from 51 to 100, poor above 100. The readings are model forecasts for an area about 11 to 45 km wide, not a sensor on your street. Pollen is only available in Europe during the pollen season. Elsewhere the widget says "No pollen data".
 
@@ -16,7 +16,7 @@ Current AQI, pollutant and pollen readings expire after one hour. During refresh
 
 Paste this into Claude in the Claude app, followed by the contents of [widget.js](widget.js):
 
-> Make me a Home Screen widget from the Air Check code below. It shows whether the air and pollen are fine in my city. Set CITY to ______ (the city's name, a short name, latitude and longitude) in place of New York.
+> Make me a Home Screen widget from the Air Check code below. It shows whether the air and pollen are fine in my city. Set CITY to ______ (the city's name, a short name, latitude and longitude) in place of New York. Keep the linked source attribution and license credits in every supported layout.
 
 Then follow [docs/install.md](../../docs/install.md) to add it to your Home Screen.
 
@@ -32,16 +32,16 @@ Change the name and the coordinates to your own city. Two decimals are plenty (a
 
 ## Permissions
 
-- **Websites:** reads air quality from air-quality-api.open-meteo.com.
+- **Websites:** fetches air-quality data from air-quality-api.open-meteo.com; tapping the attribution opens the public API documentation at open-meteo.com. No background request is made to the attribution page.
 - **Location:** not used. The city is fixed in the code.
 - **Accounts or keys:** none.
 
 ## Data source
 
-The [Open-Meteo Air Quality API](https://open-meteo.com/en/docs/air-quality-api), built on forecasts from the [Copernicus Atmosphere Monitoring Service (CAMS)](https://atmosphere.copernicus.eu/), read every 30 minutes and when you tap refresh. It needs no key and is free for non-commercial use. Open-Meteo asks for credit to both, so the widget shows "Air data by Open-Meteo, Copernicus CAMS" in large and larger sizes. Details are in [docs/data-sources.md](../../docs/data-sources.md).
+The [Open-Meteo Air Quality API](https://open-meteo.com/en/docs/air-quality-api), built on forecasts from the [Copernicus Atmosphere Monitoring Service (CAMS)](https://atmosphere.copernicus.eu/), read every 30 minutes and when you tap refresh. It needs no key and is free for non-commercial use. The data is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) and the widget summarizes the forecasts. All layouts include linked Open-Meteo and CAMS attribution; Home Screen credits also display the license name. Details are in [docs/data-sources.md](../../docs/data-sources.md).
 
 ## Files
 
 - `widget.js`: the widget's code. Set `CITY` to your city.
 - `widget.json`: the widget's name, look and refresh settings.
-- `screenshots/`: `small.png` and `medium.png`, pictures of the small and medium sizes.
+- `screenshots/`: `small.png` and `medium.png`, pictures of the small and medium sizes from before the linked-credit layout update. See the [screenshot credits](screenshots/README.md).

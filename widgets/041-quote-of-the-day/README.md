@@ -31,7 +31,14 @@ See [privacy and data handling](../../docs/privacy.md) for host-app behavior.
 
 ## Quotes
 
-All 121 quotes are in the public domain in the United States: each author died long ago (before 1950), and each quote comes from a work first published before 1929. Translations are old ones: George Long (Marcus Aurelius), James Legge (Confucius) and Benjamin Jowett (Plato), which are public domain everywhere, and Richard M. Gummere (Seneca) and W. D. Ross (Aristotle), which are public domain in the United States because they were published before 1929. Gummere died in 1969 and Ross in 1971, so in countries that count 70 years after the author's death their translations stay in copyright until about 2040. Each quote carries its author and the work it comes from. Quotes often found online under famous names but not in their writings were left out, along with any whose exact words or source could not be placed.
+All 121 quotes are from works published before 1929 and authors or translators who died more than 70 years ago. The translations used here are George Long (Marcus Aurelius), James Legge (Confucius), Benjamin Jowett (Plato), Aubrey Stewart (Seneca) and D. P. Chase (Aristotle). These editions are public domain in the United States and were selected to avoid more recent translation rights in jurisdictions with life-plus-70-year terms. Copyright rules differ by jurisdiction; verify local rights before further redistribution. The repository's MIT license does not license third-party texts.
+
+### Source editions for Seneca and Aristotle
+
+- Seneca, translated by Aubrey Stewart (1844–1918): [*Minor Dialogues* (1889)](https://www.gutenberg.org/ebooks/64576), *On the Shortness of Life*, sections II and IX, and *On Anger*, book II, section XXIX. [*On Benefits* (1887)](https://www.gutenberg.org/ebooks/3794), book IV, section XIII and book VI, section XLI. See the [UC Berkeley library catalogue](https://digicoll.lib.berkeley.edu/record/205910) for the translator's dates.
+- Aristotle, translated by D. P. Chase (1820–1902): [*Nicomachean Ethics* (1847; later reprint)](https://www.gutenberg.org/ebooks/8438), book I, chapter 7. See [Dictionary of National Biography](https://en.wikisource.org/wiki/Dictionary_of_National_Biography,_1912_supplement/Chase,_Drummond_Percy) for the translator's dates and publication.
+
+The six entries are short excerpts of those historical translations, with capitalization and terminal punctuation normalized when a clause is taken from a longer sentence. Each quote carries the author and work; the larger layouts show the translator and the section where available.
 
 ## Files
 

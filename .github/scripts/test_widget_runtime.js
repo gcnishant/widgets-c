@@ -76,6 +76,9 @@ function harness(folder, manifest, source) {
           !policy.hosts[folder]?.includes(parsed.hostname) || !policy.may_fetch.includes(folder)) {
         violations.push("undeclared request: " + parsed.hostname); throw Error("Network not allowed");
       }
+      if (policy.link_only_hosts?.[folder]?.includes(parsed.hostname)) {
+        violations.push("fetch to link-only host: " + parsed.hostname); throw Error("Link-only host");
+      }
       if (offline) throw Error("Simulated disconnect");
       return networkFixture(parsed.hostname);
     },
@@ -250,6 +253,18 @@ test("contract records undeclared requests even when widget catches the error", 
   await h.invoke(h.w.load, context("small", {}));
   assert.equal(h.violations.length, 1);
   assert.match(h.violations[0], /undeclared request/);
+});
+
+test("contract records a fetch to an attribution-only host even if its error is caught", async () => {
+  const folder = "002-umbrella-today";
+  const manifest = readJSON(path.join(ROOT, "widgets", folder, "widget.json"));
+  const h = harness(folder, manifest, `widget = {
+    initialState: {}, refreshMinutes: 60, render() { return Link("https://open-meteo.com/en/licence", Text("Open-Meteo")); },
+    async load() { try { await fetch("https://open-meteo.com/en/licence"); } catch {} }
+  };`);
+  inspectTree(h.call(h.w.render, context("small", {})), h.w, "small", folder, manifest, []);
+  await h.invoke(h.w.load, context("small", {}));
+  assert.deepEqual(h.violations, ["fetch to link-only host: open-meteo.com"]);
 });
 
 test("catalog: every feed has a synthetic fixture, without orphan fixtures", () => {
