@@ -29,13 +29,17 @@ const { ground, well, ink, gray, accent, muted, t, second, main, box, root } = s
 const GOLD = "#FFD27A";
 
 // Tonight: the evening that the clock belongs to (before 5 AM it is still last night), its bedtime and its key.
-const night = ctx => { const e = new Date(ctx.now - MORNING * 3600000), bed = new Date(e.getFullYear(), e.getMonth(), e.getDate(), BED[0], BED[1]).getTime();
+// A bedtime before MORNING (say 0:30) belongs to the evening before it, so it falls on the next calendar day.
+const AFTER_MIDNIGHT = BED[0] * 60 + BED[1] < MORNING * 60 ? 1 : 0;
+// The bedtime of the evening k nights before e, built on the local calendar so that a clock change between nights keeps the same time.
+const bedOf = (e, k = 0) => new Date(e.getFullYear(), e.getMonth(), e.getDate() - k + AFTER_MIDNIGHT, BED[0], BED[1]).getTime();
+const night = ctx => { const e = new Date(ctx.now - MORNING * 3600000), bed = bedOf(e);
   return { bed, key: dayOf(ctx.now - MORNING * 3600000, ctx.timeZone), end: new Date(e.getFullYear(), e.getMonth(), e.getDate() + 1, MORNING).getTime() }; };
 const clock = (ctx, ms) => formatOf(ctx.locale, { hour: "numeric", minute: "2-digit", hour12: ctx.units?.hours !== 24 }).format(new Date(ms));
 const bedAt = ctx => clock(ctx, night(ctx).bed);
 const late = (logged, bed) => { const m = Math.round((logged - bed) / 60000); return m <= ON_TIME ? "On time" : m < 60 ? m + " min late" : Math.floor(m / 60) + "h " + (m % 60) + "m late"; };
 const mark = (ctx, key, bed) => { const v = ctx.state.beds?.[key]; return v == null ? 0 : (v - bed) / 60000 <= ON_TIME ? 1 : 0.4; };
-const week = (ctx, n) => { const { key, bed } = night(ctx); return Array.from({ length: n }, (_, i) => mark(ctx, key - (n - 1 - i), bed - (n - 1 - i) * DAY)); };
+const week = (ctx, n) => { const { key } = night(ctx), e = new Date(ctx.now - MORNING * 3600000); return Array.from({ length: n }, (_, i) => mark(ctx, key - (n - 1 - i), bedOf(e, n - 1 - i))); };
 const onTimeLine = (ctx, n) => { const w = week(ctx, n); return w.filter(v => v === 1).length + " of " + n + " nights on time"; };
 const state = ctx => { const { bed, key } = night(ctx), logged = ctx.state.beds?.[key];
   if (logged != null) return { kind: "in", label: "In bed", value: clock(ctx, logged), line: late(logged, bed), bed };
@@ -71,7 +75,7 @@ widget = {
   },
   timeline(ctx) { const out = [], step = 30 * 60000, start = Math.ceil(ctx.now / step) * step;
     for (let i = 0; i < 48; i++) out.push({ at: start + i * step + 1000, state: {} });
-    const { bed, end } = night(ctx); [bed, end, bed + DAY].forEach(at => { if (at > ctx.now) out.push({ at: at + 500, state: {} }); });
+    const { bed, end } = night(ctx); [bed, end, bedOf(new Date(ctx.now - MORNING * 3600000), -1)].forEach(at => { if (at > ctx.now) out.push({ at: at + 500, state: {} }); });
     return out.sort((a, b) => a.at - b.at).slice(0, 56); },
   relevantNow(ctx) { const st = state(ctx); return st.kind !== "in" && ctx.now > st.bed - 3600000 && ctx.now < st.bed + 2 * 3600000; },
   render(ctx) {

@@ -30,7 +30,7 @@ const WEEKS = 3;
 const todayOf = ctx => dayOf(ctx.now, ctx.timeZone);
 const due = ctx => { const d0 = todayOf(ctx), back = ctx.state.back ?? {};
   return (ctx.state.books ?? []).map(b => { const day = dayOf(b.due, "UTC"); return { ...b, day, left: day - d0, key: b.title + "|" + b.due }; })
-    .filter(b => !isNaN(b.day) && !back[b.key]).sort((a, b) => (a.left < -14) - (b.left < -14) || a.day - b.day || a.title.localeCompare(b.title)); };
+    .filter(b => !isNaN(b.day) && !back[b.key]).sort((a, b) => a.day - b.day || a.title.localeCompare(b.title)); };
 const when = b => (b.left < 0 ? count(-b.left, "day") + " late" : b.left === 0 ? "Due today" : b.left === 1 ? "Due tomorrow" : "Due in " + b.left + " days");
 const short = b => (b.left < 0 ? -b.left + "d late" : b.left === 0 ? "Today" : count(b.left, "day"));
 const slip = (ctx, b, on, days) => t(days ? short(b) : sayDay(b.day, ctx.locale, { month: "short", day: "numeric" }), 13, "bold", { color: on ? ground : ink, width: 76, height: 32, background: on ? accent : well, cornerRadius: 10, accentable: on, monospacedDigit: true, border: on ? { color: ink, width: 2 } : b.left < 0 ? { color: accent, width: 2 } : undefined, label: b.left < 0 ? "Late" : on ? "Due next" : "Due" });
@@ -66,7 +66,7 @@ widget = {
     ctx.state.undo = (ctx.state.undo ?? []).filter(k => ctx.state.back[k]);
   },
   timeline(ctx) { return midnights(ctx.now); },
-  relevantNow(ctx) { const b = due(ctx)[0]; return !!b && b.left <= 1 && b.left >= -14; },
+  relevantNow(ctx) { return due(ctx).some(b => b.left <= 1 && b.left >= -14); },
   actions: {
     returned(ctx, a) { if (!a?.key || ctx.state.back[a.key]) return; ctx.state.back = { ...ctx.state.back, [a.key]: true }; ctx.state.undo = [...(ctx.state.undo ?? []), a.key].slice(-20); },
     undo(ctx) { const u = [...(ctx.state.undo ?? [])], k = u.pop(); if (k) { const b = { ...ctx.state.back }; delete b[k]; ctx.state.back = b; } ctx.state.undo = u; },

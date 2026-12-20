@@ -35,7 +35,7 @@ const hero = (ctx, font) => VStack({ align: "leading", spacing: 2, ...LEFT },
 
 // One glass: a tapered cup, deep blue once drunk.
 const glass = (full, w, h) => Path({ d: [["M", 0, 0], ["L", 1, 0], ["L", 0.84, 1], ["L", 0.16, 1], ["Z"]], fill: full ? ACCENT : PALE, width: w, height: h, accentable: full });
-const shelf = (ctx, width, h, gap) => { const n = today(ctx), w = Math.floor((width - 7 * gap) / 8);
+const shelf = (ctx, width, h, gap) => { const n = today(ctx), w = Math.floor((width - (GOAL - 1) * gap) / GOAL);
   return HStack({ spacing: gap, width, frameAlign: "leading", label: Math.min(n, GOAL) + " of " + GOAL + " glasses" }, Array.from({ length: GOAL }, (_, i) => glass(i < n, w, h))); };
 
 const add = (word, h, o = {}) => Button({ action: "add" }, HStack({ spacing: 6, height: h, padding: { horizontal: 16 }, background: ACCENT, clip: "capsule", ...o },

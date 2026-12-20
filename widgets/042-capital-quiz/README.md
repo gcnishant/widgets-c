@@ -33,4 +33,4 @@ Your answers are kept in the widget on your phone for 14 days. Nothing is sent a
 
 - `widget.js`: the widget's code, with all 193 countries and capitals in it.
 - `widget.json`: the widget's name, look and settings.
-- `screenshots/`: none yet.
+- `screenshots/`: `small.png` and `medium.png`, pictures of the small and medium sizes.

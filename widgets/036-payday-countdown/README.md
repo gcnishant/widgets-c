@@ -32,4 +32,4 @@ The days left and the dates are hidden on a locked iPhone when Lock Screen widge
 
 - `widget.js`: the widget's code. The schedule is in `PAYDAY` at the top.
 - `widget.json`: the widget's name, look and settings.
-- `screenshots/`: none yet.
+- `screenshots/`: `small.png` and `medium.png`, pictures of the small and medium sizes.

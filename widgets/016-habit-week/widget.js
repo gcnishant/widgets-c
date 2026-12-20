@@ -29,6 +29,16 @@ const second = (s, font = 15, o = {}) => t(s, font, "regular", { color: GRAY, ..
 
 const todayOf = ctx => dayOf(ctx.now, ctx.timeZone);
 const done = (ctx, h, d) => !!ctx.state.log[d]?.[h];
+// The log keeps 60 days. A streak can run longer, so when old days leave the log, carry keeps each habit's run of done days
+// that ended on the day before the oldest kept day: { from: that oldest kept day, n: { habit: days } }.
+const KEEP = 60;
+const runOf = (ctx, h) => { const c = ctx.state.carry, d0 = todayOf(ctx), start = done(ctx, h, d0) ? d0 : d0 - 1;
+  const n = streak(d => done(ctx, h, d) || undefined, d0);
+  return n + (c && start - n === c.from - 1 ? c.n?.[h] ?? 0 : 0); };
+const carried = (log, c, from) => { const keys = Object.keys(log).map(Number), last = keys.length ? Math.max(...keys) : -Infinity;
+  let at = c ? c.from : keys.length ? Math.min(...keys) : from; const n = { ...(c?.n ?? {}) };
+  for (; at < from; at++) { if (at > last) { HABITS.forEach(h => { n[h] = 0; }); break; } HABITS.forEach(h => { n[h] = log[at]?.[h] ? (n[h] ?? 0) + 1 : 0; }); }
+  return { from: Math.max(from, c?.from ?? from), n }; };
 const days7 = ctx => Array.from({ length: 7 }, (_, i) => todayOf(ctx) - 6 + i);
 const todayCount = ctx => HABITS.filter(h => done(ctx, h, todayOf(ctx))).length;
 const weekCount = (ctx, h) => days7(ctx).filter(d => done(ctx, h, d)).length;
@@ -55,19 +65,20 @@ const hero = (ctx, font) => VStack({ align: "leading", spacing: 2, ...LEFT }, se
 // The last 4 weeks: a row of dots for each habit, the streak beside it.
 const month = (ctx, w) => { const d0 = todayOf(ctx);
   return VStack({ align: "leading", spacing: 14, width: w }, HStack({ maxWidth: "infinity" }, t("Last 4 weeks", 15, "semibold"), Spacer(), second("streak", 13)),
-    HABITS.map(h => { const run = streak(d => done(ctx, h, d) || undefined, d0);
+    HABITS.map(h => { const run = runOf(ctx, h);
       return HStack({ spacing: 12, height: 20, ...LEFT }, t(h, 13, "regular", { color: GRAY, width: 64, frameAlign: "leading" }),
         Dots({ data: Array.from({ length: 28 }, (_, i) => (done(ctx, h, d0 - 27 + i) ? 1 : 0)), columns: 28, gap: 0.3, color: PUNCH, empty: WELL, today: 27, maxWidth: "infinity", height: 8, label: "Last 4 weeks of " + "this habit" }),
         t(count(run, "day"), 13, "semibold", { width: 56, textAlign: "trailing", frameAlign: "trailing" })); })); };
 
 widget = {
   layout: 2,
-  initialState: { log: {} },
+  initialState: { log: {}, carry: null },
   refreshMinutes: 720,
   timeline(ctx) { return midnights(ctx.now); },
   actions: {
     mark(ctx, a) { const d = todayOf(ctx); if (!HABITS.includes(a?.habit) || !(a.day <= d && a.day > d - 7)) return;
-      const log = Object.fromEntries(Object.entries(ctx.state.log).filter(([k]) => +k > d - 60)), day = { ...(log[a.day] ?? {}) };
+      ctx.state.carry = carried(ctx.state.log, ctx.state.carry, d - KEEP + 1);
+      const log = Object.fromEntries(Object.entries(ctx.state.log).filter(([k]) => +k > d - KEEP)), day = { ...(log[a.day] ?? {}) };
       if (day[a.habit]) delete day[a.habit]; else day[a.habit] = true;
       log[a.day] = day; ctx.state.log = log; },
   },

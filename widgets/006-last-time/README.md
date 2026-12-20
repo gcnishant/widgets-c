@@ -3,10 +3,10 @@
 Shows how many days ago you last did a few recurring things, with a tap to reset each one. An item turns amber once it's overdue.
 
 - **Small:** one item at a time, with its day count and a Did it button.
-- **Medium:** all four items as rings that fill over their cycle. Tap a ring to reset it.
+- **Medium:** the items as rings that fill over their cycle, four at a time. Tap a ring to reset it.
 - **Large:** a verdict on what's overdue, then each item with its day count, a bar and a Did it button.
 - **Extra large and iPad:** adds the date each item is next due.
-- **Lock Screen:** what's next or overdue.
+- **Lock Screen:** what's next or overdue, with how many days late an overdue item is.
 
 Right after you tap Did it, the same button turns into Undo for the rest of that day, in case you tapped by mistake.
 
@@ -39,4 +39,4 @@ The dates you tap are kept in the widget on your phone. Nothing is sent anywhere
 
 - `widget.js`: the widget's code. The items and their intervals are in `ITEMS` at the top.
 - `widget.json`: the widget's name, look and settings.
-- `screenshots/`: none yet.
+- `screenshots/`: `small.png` and `medium.png`, pictures of the small and medium sizes.

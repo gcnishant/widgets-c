@@ -42,7 +42,7 @@ Every outside source a widget reads, what its terms are, and why it was picked. 
 
 ## Built-in text
 
-- **Used by:** [021 Daily Affirmation](../widgets/021-daily-affirmation/) (64 lines), [023 Word of the Day](../widgets/023-word-of-the-day/) (139 words with definitions and example sentences), [044 Kitchen Converter](../widgets/044-kitchen-converter/) (grams per cup for 11 ingredients) and [051 Phrase of the Day](../widgets/051-phrase-of-the-day/) (102 Spanish phrases with their meanings).
+- **Used by:** [021 Daily Affirmation](../widgets/021-daily-affirmation/) (64 lines), [023 Word of the Day](../widgets/023-word-of-the-day/) (139 words with definitions and example sentences), [044 Kitchen Converter](../widgets/044-kitchen-converter/) (grams per cup for 11 ingredients) and [051 Phrase of the Day](../widgets/051-phrase-of-the-day/) (101 Spanish phrases with their meanings).
 - **What it is:** short text kept inside the widget's code. Nothing is fetched.
 - **Where it comes from:** written for this repo, in plain words, and shared under its [MIT license](../LICENSE). The definitions are not copied from any dictionary, and no line quotes a book, song or person.
 - **Kitchen Converter:** the grams per cup are typical published kitchen values for a US cup (about 237 ml), rounded. A real cup can weigh a little more or less depending on how it is filled.
@@ -71,14 +71,14 @@ Every outside source a widget reads, what its terms are, and why it was picked. 
 
 - **Used by:** [034 Journal Prompt](../widgets/034-journal-prompt/) (128 prompts), [040 Daily Riddle](../widgets/040-daily-riddle/) (109 riddles), [041 Quote of the Day](../widgets/041-quote-of-the-day/) (121 quotes) and [042 Capital Quiz](../widgets/042-capital-quiz/) (193 countries).
 - **What it is:** text kept inside the widget's code. Nothing is fetched.
-- **Where it comes from:** the prompts are written for this repo, and the riddles are traditional folk riddles or written for this repo, all shared under its [MIT license](../LICENSE). The quotes are public domain: authors who died before 1950, from works first published before 1929, with old public-domain translations (Long, Legge, Gummere, Jowett, Ross). Each quote names its author and work. The capitals are public facts, checked as of December 2026, for the 193 member states of the United Nations, with split or disputed capitals described in neutral words.
+- **Where it comes from:** the prompts are written for this repo, and the riddles are traditional folk riddles or written for this repo, all shared under its [MIT license](../LICENSE). The quotes are public domain in the United States: authors who died before 1950, from works first published before 1929, with old translations (Long, Legge and Jowett are public domain everywhere; Gummere and Ross, published before 1929, are public domain in the United States but stay in copyright until about 2040 in countries that count 70 years after the translator's death). Each quote names its author and work. The capitals are public facts, checked as of December 2026, for the 193 member states of the United Nations, with split or disputed capitals described in neutral words.
 
 ## Built-in lists in 053 to 062
 
 - **Used by:** [055 Chess Puzzle](../widgets/055-chess-puzzle/) (110 positions), [056 Anagram](../widgets/056-anagram/) (113 words), [057 Stretch of the Day](../widgets/057-stretch-of-the-day/) (42 stretches) and [062 Shortcut of the Day](../widgets/062-shortcut-of-the-day/) (88 shortcuts).
 - **What it is:** text kept inside the widget's code. Nothing is fetched.
 - **Chess positions:** made for this repo and checked move by move with the [python-chess](https://python-chess.readthedocs.io/) library. Each mate in 1 has exactly one mating move. Each mate in 2 has exactly one first move that forces mate on the next move whatever Black plays, and no mate in 1.
-- **Anagram words:** everyday English words picked for this repo. Each was checked against two large public word lists so that its letters spell no other word there, and each day's first scramble spells no word.
+- **Anagram words:** everyday English words picked for this repo. Each was checked against large public word lists, plurals and verb forms included, so that its letters spell no other everyday word (a few spell rare or dialect words, such as POTATO and "pattoo"), and each day's first scramble spells no word.
 - **Stretches:** common, gentle stretches described in words written for this repo. They are not medical advice.
 - **Shortcuts:** taken from Apple's own lists, [Mac keyboard shortcuts](https://support.apple.com/en-us/102650) and [Learn iPad keyboard shortcuts](https://support.apple.com/en-us/102393), checked in December 2026, with what each does put in our own short words.
 - **License:** all shared under this repo's [MIT license](../LICENSE).

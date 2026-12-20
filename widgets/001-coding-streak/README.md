@@ -33,4 +33,4 @@ The public contribution calendar at `https://github.com/users/USERNAME/contribut
 
 - `widget.js`: the widget's code. Set `USER` to your GitHub username.
 - `widget.json`: the widget's name, look and refresh settings.
-- `screenshots/`: none yet.
+- `screenshots/`: `small.png` and `medium.png`, pictures of the small and medium sizes.

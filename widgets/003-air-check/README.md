@@ -42,4 +42,4 @@ The [Open-Meteo Air Quality API](https://open-meteo.com/en/docs/air-quality-api)
 
 - `widget.js`: the widget's code. Set `CITY` to your city.
 - `widget.json`: the widget's name, look and refresh settings.
-- `screenshots/`: none yet.
+- `screenshots/`: `small.png` and `medium.png`, pictures of the small and medium sizes.

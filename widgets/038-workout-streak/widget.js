@@ -19,7 +19,6 @@ const daysFrom = (first, n) => Array.from({ length: n }, (_, i) => first + i);
 const midnights = (now, n = 3) => Array.from({ length: n }, (_, i) => { const d = new Date(now); return { at: new Date(d.getFullYear(), d.getMonth(), d.getDate() + i + 1).getTime() + 1000, state: {} }; });
 const weekOf = (day, firstWeekday = 0) => daysFrom(day - (partsOf(day).weekday - firstWeekday + 7) % 7, 7);
 const streak = (markOf, today) => { if (markOf(today) === false) return 0; let n = 0; for (let day = markOf(today) ? today : today - 1; markOf(day) && n < 3660; day--) n++; return n; };
-const bestStreak = (markOf, first, today) => { let best = 0, run = 0; for (let day = first; day <= today; day++) { run = markOf(day) ? run + 1 : 0; best = Math.max(best, run); } return best; };
 
 // from parts.js, as it is
 const FULL = { maxWidth: "infinity", maxHeight: "infinity" };
@@ -41,27 +40,40 @@ const GROUND = "#121214", WELL = "#232326", INK = "#FFFFFF", ACCENT = "#F4CE23",
 const { t, second, root } = system({ ground: { light: GROUND, dark: GROUND }, well: { light: WELL, dark: WELL }, ink: { light: INK, dark: INK }, gray: { light: "#FFFFFFB3", dark: "#FFFFFFB3" }, accent: { light: ACCENT, dark: ACCENT }, muted: { light: "#FFFFFF8C", dark: "#FFFFFF8C" } });
 const pad = n => String(n).padStart(2, "0");
 const dkey = day => { const q = partsOf(day); return q.year + "-" + pad(q.month) + "-" + pad(q.n); };
-const setDay = (s, day, on) => { const k = dkey(day), list = (s.days || []).filter(x => x !== k); if (on) list.push(k); s.days = list.sort().slice(-KEEP); };
+// The list keeps the last KEEP days. Streaks can run longer, so when days leave the list, carry keeps what they held:
+// { from: the oldest day the list can hold, n: the run of training days that ended the day before it, best: the best run before it }.
+const carried = (s, from) => { const c = s.carry, list = (s.days || []).map(k => dayOf(k)).filter(x => !isNaN(x)), set = new Set(list);
+  const last = list.length ? Math.max(...list) : -Infinity;
+  let at = c ? c.from : list.length ? Math.min(...list) : from, n = c?.n ?? 0, best = c?.best ?? 0;
+  for (; at < from; at++) { if (at > last) { n = 0; break; } n = set.has(at) ? n + 1 : 0; best = Math.max(best, n); }
+  return { from: Math.max(from, c?.from ?? from), n, best }; };
+const setDay = (s, day, on, today) => { const k = dkey(day), list = (s.days || []).filter(x => x !== k); if (on) list.push(k);
+  s.carry = carried({ ...s, days: list }, today - KEEP); s.days = list.filter(x => dayOf(x) >= s.carry.from).sort(); };
 
 const info = ctx => {
   const list = ctx.state.days || [], set = new Set(list), today = dayOf(ctx.now, ctx.timeZone);
   const on = day => set.has(dkey(day)), markOf = day => (on(day) ? true : undefined);
-  const first = list.length ? Math.min(today, dayOf(list[0])) : today, n = streak(markOf, today), done = on(today);
-  return { today, on, n, done, has: list.length > 0, best: Math.max(n, bestStreak(markOf, first, today)),
+  const c = ctx.state.carry, start = on(today) ? today : today - 1;
+  let n = streak(markOf, today); if (c && start - n === c.from - 1) n += c.n;
+  // The best run: the carried best, then the runs in the list, the first of them going on from the carried run.
+  let best = c ? Math.max(c.best, c.n) : 0, run = c ? c.n : 0;
+  for (let day = c ? c.from : list.length ? Math.min(today, dayOf(list[0])) : today; day <= today; day++) { run = on(day) ? run + 1 : 0; best = Math.max(best, run); }
+  const done = on(today);
+  return { today, on, n, done, has: list.length > 0 || !!c?.best, best: Math.max(n, best),
     marks: MARKS.filter(m => m > n).slice(0, 3).map(m => ({ m, day: today + (m - n) - (done ? 0 : 1) })) };
 };
 
 widget = {
   layout: 2,
-  initialState: { days: [] },
+  initialState: { days: [], carry: null },
   refreshMinutes: 720,
   timeline(ctx) { return midnights(ctx.now); },
   actions: {
-    setToday(ctx, a) { setDay(ctx.state, dayOf(ctx.now, ctx.timeZone), a?.value !== false); },
+    setToday(ctx, a) { const today = dayOf(ctx.now, ctx.timeZone); setDay(ctx.state, today, a?.value !== false, today); },
     flip(ctx, a) {
       const today = dayOf(ctx.now, ctx.timeZone), day = dayOf(a?.k, ctx.timeZone);
-      if (!(day <= today) || day < today - KEEP) return;
-      setDay(ctx.state, day, !(ctx.state.days || []).includes(dkey(day)));
+      if (!(day <= today) || day < Math.max(today - KEEP, ctx.state.carry?.from ?? -Infinity)) return;
+      setDay(ctx.state, day, !(ctx.state.days || []).includes(dkey(day)), today);
     },
   },
   leftOut: { small: ["flip"], medium: ["flip"] },

@@ -47,6 +47,11 @@ const since = (ctx, it) => { const v = ctx.state.last?.[it.id]; return typeof v 
 const isLate = (it, d) => d !== null && d > it.every;
 const ago = d => (d === 0 ? "Today" : d === 1 ? "Yesterday" : d + " days ago");
 const canUndo = (ctx, it) => ctx.state.undo?.id === it.id && ctx.state.undo.day === todayOf(ctx);
+const chunk = (a, k) => Array.from({ length: Math.ceil(a.length / k) }, (_, i) => a.slice(i * k, i * k + k));
+// The plates show 4 things at most: the most urgent first once more than 4 are tracked.
+const plateItems = ctx => ITEMS.length <= 4 ? ITEMS : [...ranked(ctx).map(x => x.it), ...ITEMS.filter(it => since(ctx, it) === null)].slice(0, 4);
+// Row height for the list: 4 rows a page, with room for the page arrows once there are more than 4 things.
+const fitRows = room => (ITEMS.length > 4 ? Math.floor((room - 24) / 4) : Math.floor(room / Math.max(3, ITEMS.length)));
 const ranked = ctx => ITEMS.map(it => ({ it, d: since(ctx, it) })).filter(x => x.d !== null).sort((a, b) => b.d / b.it.every - a.d / a.it.every);
 
 // The bar: how much of its cycle each thing has used up. Full and amber once it is overdue.
@@ -105,20 +110,23 @@ widget = {
 
     if (f === "medium") {
       const cw = Math.floor((W - 40 - 16) / 2), ch = Math.floor((H - 40 - 12) / 2);
-      const cell = it => { const d = since(ctx, it), late = isLate(it, d);
-        return HStack({ spacing: 10, align: "center", width: cw, height: ch },
-          ringAct(ctx, it, d, Math.min(52, ch)),
+      const cell = (it, h) => { const d = since(ctx, it), late = isLate(it, d);
+        return HStack({ spacing: 10, align: "center", width: cw, height: h },
+          ringAct(ctx, it, d, Math.min(52, h)),
           VStack({ spacing: 6, align: "leading", maxWidth: "infinity", frameAlign: "leading" },
             HStack({ spacing: 4 }, t(it.short, 15, "semibold"), Icon("warning-circle", { font: 17, color: AMBER, style: "fill", label: "Overdue", hidden: !late })),
             second(d === null ? "No date yet" : ago(d), 15, late ? { color: AMBER, minScale: 0.75 } : { minScale: 0.75 }))); };
-      return VStack({ ...card, spacing: 12 }, HStack({ spacing: 16, align: "center" }, cell(ITEMS[0]), cell(ITEMS[1])), HStack({ spacing: 16, align: "center" }, cell(ITEMS[2]), cell(ITEMS[3])));
+      const pairs = h => chunk(ITEMS, 2).map(r => HStack({ spacing: 16, align: "center", height: h, maxWidth: "infinity", frameAlign: "leading" }, r.map(it => cell(it, h))));
+      // Up to 4 things fit as a 2 by 2 grid; more go on pages of 2 rows under a title line that holds the page arrows.
+      return ITEMS.length <= 4 ? VStack({ ...card, spacing: 12 }, pairs(ch))
+        : VStack(card, List({ id: "cells", spacing: 0 }, Header({ height: 28 }, t("Last time", 15, "semibold", { maxWidth: "infinity", frameAlign: "leading", minScale: 0.8 })), pairs(Math.floor((H - 40 - 28) / 2))));
     }
 
     // Large, extra large, iPad: a verdict on top, then a row for each thing.
     const list = ranked(ctx), late = list.filter(x => isLate(x.it, x.d));
     const verdict = !list.length ? "Nothing logged" : late.length ? late.length + " overdue" : "All on time";
     const soon = list.filter(x => !isLate(x.it, x.d)).map(x => ({ it: x.it, n: x.it.every - x.d })).sort((a, b) => a.n - b.n)[0];
-    const next = !list.length ? "4 things to keep track of" : late.length ? late[0].it.name + " is " + count(late[0].d - late[0].it.every, "day") + " late"
+    const next = !list.length ? count(ITEMS.length, "thing") + " to keep track of" : late.length ? late[0].it.name + " is " + count(late[0].d - late[0].it.every, "day") + " late"
       : soon.it.name + " due " + (soon.n === 0 ? "today" : soon.n === 1 ? "tomorrow" : "in " + soon.n + " days");
     const top = HStack({ spacing: 12, align: "top", maxWidth: "infinity", height: 76 },
       VStack({ spacing: 2, align: "leading", maxWidth: "infinity", frameAlign: "leading" },
@@ -143,26 +151,26 @@ widget = {
         t(d === null ? "Not logged" : "Due " + sayDay(last + it.every, ctx.locale, { month: "short", day: "numeric" }), 17, "semibold", { color: lt ? AMBER : INK })); };
     const plates = w => { const pw = Math.floor((w - 8) / 2);
       return VStack({ spacing: 8, align: "leading" }, second("Next due", 15),
-        VStack({ spacing: 8 }, HStack({ spacing: 8 }, plate(ITEMS[0], pw), plate(ITEMS[1], pw)), HStack({ spacing: 8 }, plate(ITEMS[2], pw), plate(ITEMS[3], pw)))); };
+        VStack({ spacing: 8 }, chunk(plateItems(ctx), 2).map(r => HStack({ spacing: 8 }, r.map(it => plate(it, pw)))))); };
 
     if (f === "extraWide") {
       const colW = Math.floor((W - 40 - 32) / 2);
       return HStack({ ...card, spacing: 32, align: "top" },
         VStack({ spacing: 16, align: "leading", width: colW, maxHeight: "infinity" }, top, plates(colW)),
-        VStack({ width: colW, maxHeight: "infinity" }, rows(Math.floor((H - 40) / 4), colW)));
+        VStack({ width: colW, maxHeight: "infinity" }, rows(fitRows(H - 40), colW)));
     }
     if (f === "extraLarge") {
-      const rowH = Math.floor((H - 40 - 76 - 16 - 178 - 16) / 4);
+      const rowH = fitRows(H - 40 - 76 - 16 - 178 - 16);
       return VStack({ ...card, spacing: 16 }, top, plates(W - 40), rows(rowH, W - 40));
     }
-    return VStack({ ...card, spacing: 16 }, top, rows(Math.floor((H - 40 - 76 - 16) / 4), W - 40));
+    return VStack({ ...card, spacing: 16 }, top, rows(fitRows(H - 40 - 76 - 16), W - 40));
   },
   extraWide: ctx => widget.render(ctx),
   lockScreen: {
     circular: ctx => { const w = ranked(ctx)[0];
       return w ? Gauge({ value: Math.min(w.d, w.it.every), max: w.it.every, valueLabel: String(w.d), label: w.it.short, style: "circularCapacity" })
         : VStack({ spacing: 0 }, Icon("clock-counter-clockwise", { font: 17 }), Text("–", { font: 15, weight: "semibold" })); },
-    rectangular: ctx => { const r = ranked(ctx), line = x => Text(x.it.short + " · " + (x.d === 0 ? "today" : count(x.d, "day")) + (isLate(x.it, x.d) ? " late" : ""), { font: 15, lineLimit: 1, minScale: 0.6 });
+    rectangular: ctx => { const r = ranked(ctx), line = x => Text(x.it.short + " · " + (isLate(x.it, x.d) ? count(x.d - x.it.every, "day") + " late" : x.d === 0 ? "today" : count(x.d, "day")), { font: 15, lineLimit: 1, minScale: 0.6 });
       return VStack({ align: "leading", spacing: 0, maxWidth: "infinity", frameAlign: "leading" },
         Text("Last time", { font: 15, weight: "semibold", lineLimit: 1 }),
         r[0] ? line(r[0]) : Text("Nothing logged yet", { font: 15, lineLimit: 1, color: "secondary" }),

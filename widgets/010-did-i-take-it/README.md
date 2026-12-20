@@ -35,4 +35,4 @@ The wording stays general ("Daily pill") and names no medicine. Your log is kept
 
 - `widget.js`: the widget's code.
 - `widget.json`: the widget's name, look and settings.
-- `screenshots/`: none yet.
+- `screenshots/`: `small.png` and `medium.png`, pictures of the small and medium sizes.

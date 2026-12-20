@@ -1,6 +1,6 @@
 // Anagram: one scrambled word a day as letter tiles, with a hint of its kind. Shuffle mixes the tiles again, Reveal shows the word.
-// The words are everyday English words picked for this widget. Each was checked against two large word lists so that its letters
-// spell no other word, and each day's starting scramble is itself no word. The answer covers itself again at midnight.
+// The words are everyday English words picked for this widget. Each was checked against large word lists, plurals and verb forms
+// included, so that its letters spell no other everyday word, and each day's starting scramble is itself no word. The answer covers itself again at midnight.
 const FULL = { maxWidth: "infinity", maxHeight: "infinity" };
 const system = ({ ground = { light: "#FFFFFF", dark: "#1F1F1F" }, well = { light: "#F4F4F4", dark: "#2C2C2C" }, ink = { light: "#1A1A1A", dark: "#EFEFEF" }, gray = { light: "#1A1A1AB3", dark: "#EFEFEFB3" }, accent = ink, muted = { light: "#1A1A1A9E", dark: "#EFEFEF8C" } } = {}) => {
   const t = (s, font, weight, o = {}) => Text(String(s), { font, weight, color: ink, lineLimit: 1, ...o }), pill = (label, color, { icon, font = 15, ...o }) => HStack({ spacing: 6, clip: "capsule", ...o }, icon ? Icon(icon, { font: 17, weight: "semibold", color }) : null, t(label, font, "semibold", { color, padding: { trailing: icon ? 4 : 0 } }));
@@ -111,7 +111,7 @@ const WORDS = [
   ["FLAMINGO", "NAFOGLMI", "bird"],
   ["SPARKLE", "RAPKSEL", "light"],
   ["TOMATO", "ATMOOT", "food"],
-  ["DESERT", "SETDER", "nature"],
+  ["LAGOON", "NOGLAO", "nature"],
   ["MUFFIN", "FUINFM", "food"],
   ["UNICORN", "NUNOCRI", "story"],
   ["BUCKET", "UCBKTE", "tools"],

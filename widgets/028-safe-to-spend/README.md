@@ -38,4 +38,4 @@ Every amount and spend is marked private, so iOS hides it on a locked phone when
 - `widget.js`: the widget's code.
 - `widget.json`: the widget's name, look and settings.
 - `data.json`: the empty shape of what you tell Claude. Never commit a filled copy.
-- `screenshots/`: none yet.
+- `screenshots/`: `small.png` and `medium.png`, pictures of the small and medium sizes.

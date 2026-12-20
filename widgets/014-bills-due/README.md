@@ -37,4 +37,4 @@ What you tell Claude in the chat, kept in `data.json`. No outside service.
 - `widget.js`: the widget's code.
 - `widget.json`: the widget's name, look and settings.
 - `data.json`: empty. Claude fills your copy from the chat.
-- `screenshots/`: none yet.
+- `screenshots/`: `small.png` and `medium.png`, pictures of the small and medium sizes.

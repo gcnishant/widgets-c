@@ -36,4 +36,4 @@ Full details are in [docs/data-sources.md](../../docs/data-sources.md).
 
 - `widget.js`: the widget's code, with all 366 verses in it.
 - `widget.json`: the widget's name, look and settings.
-- `screenshots/`: none yet.
+- `screenshots/`: `small.png` and `medium.png`, pictures of the small and medium sizes.

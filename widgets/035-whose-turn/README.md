@@ -37,4 +37,4 @@ Names are hidden on a locked iPhone when Lock Screen widgets are set to hide pri
 
 - `widget.js`: the widget's code. The people and chores are in `PEOPLE` and `CHORES` at the top.
 - `widget.json`: the widget's name, look and settings.
-- `screenshots/`: none yet.
+- `screenshots/`: `small.png` and `medium.png`, pictures of the small and medium sizes.

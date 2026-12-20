@@ -35,4 +35,4 @@ No name appears anywhere. The log is kept in the widget on your phone, and nothi
 
 - `widget.js`: the widget's code.
 - `widget.json`: the widget's name, look and settings.
-- `screenshots/`: none yet.
+- `screenshots/`: `small.png` and `medium.png`, pictures of the small and medium sizes.

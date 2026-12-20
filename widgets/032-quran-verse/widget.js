@@ -331,7 +331,7 @@ const V = [
   ["Quran 102:7","Aye, ye will behold it with sure vision."],
   ["Quran 102:8","Then, on that day, ye will be asked concerning pleasure."],
   ["Quran 103:1","By the declining day,"],
-  ["Quran 103:2","Lo! man is a state of loss,"],
+  ["Quran 103:2","Lo! man is in a state of loss,"],
   ["Quran 103:3","Save those who believe and do good works, and exhort one another to truth and exhort one another to endurance."],
   ["Quran 104:1","Woe unto every slandering traducer,"],
   ["Quran 104:2","Who hath gathered wealth (of this world) and arranged it."],
@@ -389,7 +389,7 @@ const V = [
   ["Quran 114:3","The God of mankind,"],
   ["Quran 114:4","From the evil of the sneaking whisperer,"],
   ["Quran 114:5","Who whispereth in the hearts of mankind,"],
-  ["Quran 114:6","Of the jinn and of mankind"]
+  ["Quran 114:6","Of the jinn and of mankind."]
 ];
 
 // The verse for a day, and how far ahead "Next" has read today.

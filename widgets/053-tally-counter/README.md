@@ -33,4 +33,4 @@ Nothing leaves your phone. The widget keeps the count, your taps per day for the
 
 - `widget.js`: the widget's code.
 - `widget.json`: the widget's name, look and settings.
-- `screenshots/`: none yet.
+- `screenshots/`: `small.png` and `medium.png`, pictures of the small and medium sizes.

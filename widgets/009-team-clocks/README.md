@@ -32,4 +32,4 @@ The widget makes no web requests and stores nothing about you.
 
 - `widget.js`: the widget's code. The cities are in `CITIES` at the top, and the hours in `WORK` and `AWAKE`.
 - `widget.json`: the widget's name, look and settings.
-- `screenshots/`: none yet.
+- `screenshots/`: `small.png` and `medium.png`, pictures of the small and medium sizes.

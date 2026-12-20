@@ -1,1 +1,1 @@
-Screenshots of Tip Splitter go here (small.png, medium.png, large.png). None yet.
+Screenshots of Tip Splitter: `small.png` and `medium.png`, pictures of the small and medium sizes. There is no `large.png` yet.

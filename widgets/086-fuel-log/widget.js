@@ -1,7 +1,8 @@
 // Fuel Log: miles per gallon from the fill-ups you tell Claude in chat. They live in data.json and stay on your phone.
-// data.json: {"at": time, "units": "us" or "metric", "fills": [{"date": "YYYY-MM-DD", "odometer": 41230, "gallons": 10.4, "cost": 36.40}]}
+// data.json: {"at": time, "units": "us" or "metric", "currency": "" or a code like "EUR", "fills": [{"date": "YYYY-MM-DD", "odometer": 41230, "gallons": 10.4, "cost": 36.40}]}
 // Fill the tank to full each time: a fill-up's mpg is the miles since the fill-up before it, divided by the fuel it took.
 // "units" is "us" when empty. With "units": "metric", odometer is in km and "gallons" holds liters, and the widget shows L/100 km. "cost" is optional.
+// "currency" is an optional 3-letter code such as "EUR". When it is empty, costs show in the currency of the phone's region.
 const FULL = { maxWidth: "infinity", maxHeight: "infinity" };
 const system = ({ ground = { light: "#FFFFFF", dark: "#1F1F1F" }, well = { light: "#F4F4F4", dark: "#2C2C2C" }, ink = { light: "#1A1A1A", dark: "#EFEFEF" }, gray = { light: "#1A1A1AB3", dark: "#EFEFEFB3" }, accent = ink, muted = { light: "#1A1A1A9E", dark: "#EFEFEF8C" } } = {}) => {
   const t = (s, font, weight, o = {}) => Text(String(s), { font, weight, color: ink, lineLimit: 1, ...o });
@@ -30,7 +31,14 @@ const { t, second, round } = S;
 const SIGN_INK = P("#06492A", "#06492A"), SIGN_GRAY = P("#06492AB3", "#06492AB3"), LIT = P("#FFD84D", "#FFD84D");
 
 const one = (ctx, v) => new Intl.NumberFormat(ctx.locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(v);
-const money = (ctx, v) => new Intl.NumberFormat(ctx.locale, { style: "currency", currency: "USD" }).format(v);
+const EURO = "AT BE CY DE EE ES FI FR GR HR IE IT LT LU LV MT NL PT SI SK";
+const REGION = { US: "USD", GB: "GBP", CA: "CAD", AU: "AUD", NZ: "NZD", IN: "INR", JP: "JPY", CN: "CNY", KR: "KRW", CH: "CHF", SE: "SEK", NO: "NOK", DK: "DKK", PL: "PLN", CZ: "CZK", HU: "HUF",
+  BR: "BRL", MX: "MXN", ZA: "ZAR", SG: "SGD", HK: "HKD", TW: "TWD", AE: "AED", SA: "SAR", TR: "TRY", IL: "ILS", ID: "IDR", PH: "PHP", TH: "THB", MY: "MYR", VN: "VND", NG: "NGN",
+  KE: "KES", EG: "EGP", AR: "ARS", CL: "CLP", CO: "COP", PK: "PKR", RU: "RUB", IS: "ISK" };
+// A code counts only if Intl knows the currency by name, so a typo such as "EUO" falls back to the region's currency.
+const valid = c => { try { const n = new Intl.DisplayNames("en", { type: "currency" }).of(c); return !!n && n !== c; } catch (e) { return false; } };
+const regionCurrency = locale => { try { const r = new Intl.Locale(locale).maximize().region; return r && EURO.includes(r) ? "EUR" : REGION[r] ?? "USD"; } catch (e) { return "USD"; } };
+const money = (ctx, v) => new Intl.NumberFormat(ctx.locale, { style: "currency", currency: ctx.state.currency || regionCurrency(ctx.locale) }).format(v);
 const metric = ctx => ctx.state.units === "metric";
 const unit = ctx => (metric(ctx) ? "L/100 km" : "mpg"), fuel = ctx => (metric(ctx) ? "L" : "gal"), dist = ctx => (metric(ctx) ? "km" : "mi");
 // Each fill-up after the first gets a figure: mpg, or liters per 100 km.
@@ -65,11 +73,13 @@ const list = (ctx, h) => List({ id: "fills", spacing: 0 }, Header({ height: 32, 
 
 widget = {
   layout: 2,
-  initialState: { fills: [], units: "us" },
+  initialState: { fills: [], units: "us", currency: null },
   refreshMinutes: 60,
   async load(ctx) {
     const d = storage.get("data", null), raw = Array.isArray(d?.fills) ? d.fills : [];
     ctx.state.units = d?.units === "metric" ? "metric" : "us";
+    const c = typeof d?.currency === "string" ? d.currency.trim().toUpperCase() : "";
+    ctx.state.currency = /^[A-Z]{3}$/.test(c) && valid(c) ? c : null;
     const iso = day => new Date(day * DAY).toISOString().slice(0, 10);
     const list = raw.filter(x => x && !isNaN(dayOf(x.date, "UTC")) && Number(x.odometer) > 0 && Number(x.gallons) >= 0.1 && Number(x.gallons) < 500)
       .map(x => ({ date: iso(dayOf(x.date, "UTC")), odometer: Number(x.odometer), gallons: Number(x.gallons), cost: Number(x.cost) > 0 ? Number(x.cost) : 0 }))

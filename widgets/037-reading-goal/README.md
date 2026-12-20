@@ -32,4 +32,4 @@ The pages you log are kept in the widget on your phone. Nothing is sent anywhere
 
 - `widget.js`: the widget's code. The book and its pages are in `BOOK` and `PAGES` at the top.
 - `widget.json`: the widget's name, look and settings.
-- `screenshots/`: none yet.
+- `screenshots/`: `small.png` and `medium.png`, pictures of the small and medium sizes.
