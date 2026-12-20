@@ -12,6 +12,7 @@ Exit code 0 means every check passed, 1 means at least one problem was found.
 """
 import argparse
 import bisect
+import datetime
 import json
 import math
 import os
@@ -33,6 +34,8 @@ HOST_RE = re.compile(r"^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+
 NETWORK_NAMES = ["fetch", "XMLHttpRequest", "WebSocket", "EventSource", "sendBeacon", "importScripts",
                  "WebTransport", "RTCPeerConnection"]
 LOCATION_NAMES = ["location", "geolocation"]
+# The shared widgets must not invoke an assistant from runtime code.
+ASSISTANT_NAMES = ["claude"]
 HIDDEN_CODE_NAMES = ["eval", "Function", "import", "require", "atob", "globalThis", "window", "self",
                      "Reflect", "Proxy", "WebAssembly", "Worker", "SharedWorker"]
 # Words before a "/" that mean the "/" starts a regex literal, not a division.
@@ -408,7 +411,8 @@ def check_privacy(root, cfg, report):
         for m in re.finditer(r"\bnavigator\s*\.\s*geolocation\b", code):
             if folder not in may_locate:
                 report.add("privacy", js_path, line_of(m.start()), "uses navigator.geolocation")
-        sensitive = set(NETWORK_NAMES + LOCATION_NAMES + HIDDEN_CODE_NAMES)
+        flag_names(ASSISTANT_NAMES, False, "which can invoke an assistant; no widget may use it from runtime code")
+        sensitive = set(NETWORK_NAMES + LOCATION_NAMES + HIDDEN_CODE_NAMES + ASSISTANT_NAMES)
         for off, text in strings:
             if text in sensitive:
                 report.add("privacy", js_path, line_of(off),
@@ -446,14 +450,14 @@ def check_personal(root, cfg, report):
         line_of = line_index(text)
         for m in EMAIL_RE.finditer(text):
             if m.group(0).lower() not in allowed_emails:
-                report.add("personal", path, line_of(m.start()), f"email address {m.group(0)!r}")
+                report.add("personal", path, line_of(m.start()), "email address detected (value redacted)")
         seen = set()
         for rx in PHONE_RES:
             for m in rx.finditer(text):
                 digits = re.sub(r"\D", "", m.group(0))
                 if 7 <= len(digits) <= 15 and m.start() not in seen:
                     seen.add(m.start())
-                    report.add("personal", path, line_of(m.start()), f"looks like a phone number: {m.group(0).strip()!r}")
+                    report.add("personal", path, line_of(m.start()), "looks like a phone number (value redacted)")
         # Coordinates written as lat/lon keys, paired within a short span of text
         lons = [(m.start(), float(m.group(2))) for m in LON_RE.finditer(text)]
         used_lon = set()
@@ -463,22 +467,22 @@ def check_personal(root, cfg, report):
             if match is None:
                 if abs(lat) > 0.0001:
                     report.add("personal", path, line_of(m.start()),
-                               f"a latitude ({lat}) with no longitude next to it; coordinates must be one of: {place_names}")
+                               f"a latitude with no longitude next to it; coordinates must be one of: {place_names}")
                 continue
             used_lon.add(match[0])
             if not near_place(lat, match[1], cfg):
                 report.add("personal", path, line_of(m.start()),
-                           f"coordinates {lat}, {match[1]} are not an allowed default place ({place_names}); "
+                           "coordinates are not an allowed default place (" + place_names + "); "
                            "use the placeholder city, never a real personal place")
         for pos, lon in lons:
             if pos not in used_lon and abs(lon) > 0.0001:
                 report.add("personal", path, line_of(pos),
-                           f"a longitude ({lon}) with no latitude before it; coordinates must be one of: {place_names}")
+                           f"a longitude with no latitude before it; coordinates must be one of: {place_names}")
         for m in PAIR_RE.finditer(text):
             lat, lon = float(m.group(1)), float(m.group(2))
             if abs(lat) <= 90 and abs(lon) <= 180 and max(abs(lat), abs(lon)) >= 1 and not near_place(lat, lon, cfg):
                 report.add("personal", path, line_of(m.start()),
-                           f"{m.group(0)!r} looks like a latitude, longitude pair that isn't an allowed default place ({place_names})")
+                           f"looks like a latitude, longitude pair that isn't an allowed default place ({place_names})")
     # data.json ships empty: a filled copy holds someone's own bills, dates or cards
     for wdir in widget_dirs(root):
         p = os.path.join(wdir, "data.json")
@@ -494,10 +498,20 @@ def check_personal(root, cfg, report):
             continue
         for k, v in data.items():
             if k == "at":
+                # A template revision marker may be a UTC timestamp, not arbitrary data.
+                if v is not None and v != "":
+                    valid = isinstance(v, str) and bool(re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z", v))
+                    if valid:
+                        try:
+                            datetime.datetime.fromisoformat(v.replace("Z", "+00:00"))
+                        except ValueError:
+                            valid = False
+                    if not valid:
+                        report.add("personal", p, None, "data.json at must be an empty value or a valid UTC timestamp")
                 continue
             if v not in (None, "", [], {}):
                 report.add("personal", p, None,
-                           f"data.json field {k!r} is filled in ({json.dumps(v)[:60]}); the repo copy must stay empty "
+                           "a data.json field is filled in (value redacted); the repo copy must stay empty "
                            "(null or []), because a filled copy holds someone's own data")
 
 
@@ -838,15 +852,15 @@ def check_commits(root, cfg, report, rng):
         count += 1
         short = sha[:7]
         if not ok(author):
-            report.add("commits", None, None, f"commit {short} is authored as {author!r}; use your GitHub noreply address")
+            report.add("commits", None, None, f"commit {short} is authored as a non-allowlisted email (redacted); use your GitHub noreply address")
         if not ok(committer):
-            report.add("commits", None, None, f"commit {short} is committed as {committer!r}; use your GitHub noreply address")
+            report.add("commits", None, None, f"commit {short} is committed as a non-allowlisted email (redacted); use your GitHub noreply address")
         for m in re.finditer(r"(?im)^(?:co-authored-by|signed-off-by):.*<([^>]*)>", body):
             if not ok(m.group(1)):
-                report.add("commits", None, None, f"commit {short} has a trailer with {m.group(1)!r}; use a noreply address")
+                report.add("commits", None, None, f"commit {short} has a trailer with a non-allowlisted email (redacted); use a noreply address")
         for m in EMAIL_RE.finditer(re.sub(r"(?im)^(?:co-authored-by|signed-off-by):.*$", "", body)):
             if m.group(0).lower() not in ok_exact and not ok(m.group(0)):
-                report.add("commits", None, None, f"commit {short} message contains the email address {m.group(0)!r}")
+                report.add("commits", None, None, f"commit {short} message contains a non-allowlisted email address (redacted)")
     if ".." in rng:
         changed = subprocess.run(["git", "-C", root, "diff", "--name-only", rng.replace("...", ".."), "--",
                                   ".github/widget-checks.json"], capture_output=True, text=True)

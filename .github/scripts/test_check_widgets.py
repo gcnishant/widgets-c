@@ -134,6 +134,24 @@ def p_data_filled(r):
     with open(p, "w", encoding="utf-8") as f:
         f.write('{"at": "2026-12-19T21:10:00Z", "starts": ["2026-11-02", "2026-11-30"], "length": 28}\n')
 
+def p_bad_timestamp(r):
+    p = os.path.join(first_widget(r, "025"), "data.json")
+    edit(p, "2026-12-19T21:10:00Z", "2026-02-30T21:10:00Z")
+
+
+def p_timestamp_object(r):
+    p = os.path.join(first_widget(r, "025"), "data.json")
+    edit(p, '"2026-12-19T21:10:00Z"', '{"private": "private-template-marker"}')
+
+
+def p_assistant(r):
+    append(os.path.join(first_widget(r, "013"), "widget.js"), '\nconst ask = () => claude.ask("hello");\n')
+
+
+def p_assistant_string(r):
+    append(os.path.join(first_widget(r, "013"), "widget.js"), '\nconst key = "claude";\n')
+
+
 def p_bad_json(r):
     edit(os.path.join(first_widget(r, "018"), "widget.json"), "{", "{,")
 
@@ -293,12 +311,16 @@ CASES = [
     ("URL inside widget.json", "privacy", "example.com", p_url_json),
     ("location API in code", "privacy", "reads the phone's location", p_location_js),
     ("eval", "privacy", "uses eval", p_eval),
+    ("assistant call", "privacy", "uses claude", p_assistant),
+    ("assistant name as string", "privacy", "names a restricted feature", p_assistant_string),
     ("email address", "personal", "email address", p_email),
     ("US phone number", "personal", "phone number", p_phone),
     ("international phone number", "personal", "phone number", p_phone_intl),
     ("coordinates that aren't the default city", "personal", "not an allowed default place", p_coords),
     ("bare coordinate pair", "personal", "latitude, longitude pair", p_coords_pair),
     ("filled-in data.json", "personal", "must stay empty", p_data_filled),
+    ("impossible template date", "personal", "valid UTC timestamp", p_bad_timestamp),
+    ("arbitrary template revision data", "personal", "valid UTC timestamp", p_timestamp_object),
     ("invalid JSON", "structure", "not valid JSON", p_bad_json),
     ("duplicate JSON keys", "structure", "duplicate JSON key", p_duplicate_json),
     ("non-finite JSON", "structure", "non-JSON constant", p_nonfinite_json),
@@ -400,10 +422,10 @@ def commit_cases(tmp):
     results.append(("commits: noreply identity passes", code == 0))
     git("commit", "-q", "--allow-empty", "-m", "bad", email="someone" + AT + "example.com")
     code, out = run_checker(repo, "--only", "commits", "--commits", "HEAD~1..HEAD", *root_cfg)
-    results.append(("commits: personal author email fails", code == 1 and "authored as" in out))
+    results.append(("commits: personal author email fails", code == 1 and "authored as" in out and "someone" + AT + "example.com" not in out))
     git("commit", "-q", "--allow-empty", "-m", "trailer\n\nCo-authored-by: Pal <pal" + AT + "example.com>")
     code, out = run_checker(repo, "--only", "commits", "--commits", "HEAD~1..HEAD", *root_cfg)
-    results.append(("commits: personal co-author trailer fails", code == 1 and "trailer" in out))
+    results.append(("commits: personal co-author trailer fails", code == 1 and "trailer" in out and "pal" + AT + "example.com" not in out))
     return results
 
 
@@ -442,6 +464,12 @@ def main():
             code, out = run_checker(r)
             shutil.rmtree(r, ignore_errors=True)
             ok = code == 0 if check is None else (code == 1 and failing_checks(out) == {check} and needle in out)
+            if check == "personal":
+                # The normal output must not turn a private finding into another disclosure.
+                values = ("someone" + AT + "example.com", "212" + ") 555-" + "0143",
+                          "44 20 7946 " + "0958", str(12.0 + 0.3456), str(98.0 + 0.7654),
+                          "2026-11-" + "02", "private-template-marker")
+                ok = ok and not any(value in out for value in values)
             return label, ok, out
 
         with concurrent.futures.ThreadPoolExecutor(max_workers=max(2, os.cpu_count() or 2)) as pool:
