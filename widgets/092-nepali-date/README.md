@@ -32,4 +32,4 @@ Nothing leaves your phone. It keeps nothing on the phone: it works out the date 
 
 - `widget.js`: the widget's code.
 - `widget.json`: the widget's name, look and settings.
-- `screenshots/`: none yet.
+- `screenshots/`: `small.png` and `medium.png`, pictures of the small and medium sizes.

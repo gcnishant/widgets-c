@@ -32,4 +32,4 @@ Byte's meals, plays and diary are kept in the widget on your phone. Nothing is s
 
 - `widget.js`: the widget's code. The pet's name is in `NAME`.
 - `widget.json`: the widget's name, look and settings.
-- `screenshots/`: none yet.
+- `screenshots/`: `small.png` and `medium.png`, pictures of the small and medium sizes.

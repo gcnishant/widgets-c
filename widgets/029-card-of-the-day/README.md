@@ -35,4 +35,4 @@ Your cards and progress stay in the widget on your phone, and nothing is sent an
 - `widget.js`: the widget's code.
 - `widget.json`: the widget's name, look and settings.
 - `data.json`: the empty shape of what you tell Claude. Never commit a filled copy.
-- `screenshots/`: none yet.
+- `screenshots/`: `small.png` and `medium.png`, pictures of the small and medium sizes.

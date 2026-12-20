@@ -32,4 +32,4 @@ Only the days you mark are kept, in the widget on your phone, for 60 days. Nothi
 
 - `widget.js`: the widget's code, with all 128 prompts in it.
 - `widget.json`: the widget's name, look and settings.
-- `screenshots/`: none yet.
+- `screenshots/`: `small.png` and `medium.png`, pictures of the small and medium sizes.

@@ -37,4 +37,4 @@ Your own taps. No outside source.
 
 - `widget.js`: the widget's code.
 - `widget.json`: the widget's name, look and settings.
-- `screenshots/`: none yet.
+- `screenshots/`: `small.png` and `medium.png`, pictures of the small and medium sizes.

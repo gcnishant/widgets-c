@@ -134,8 +134,11 @@ const STRIDE = 37;
 const today = ctx => dayOf(ctx.now, ctx.timeZone);
 const skipOf = ctx => (ctx.state.day === today(ctx) ? ctx.state.skip ?? 0 : 0);
 const at = k => (((k * STRIDE) % N) + N) % N;
-// Another jumps half the list away each time, so it never shows tomorrow's item.
-const now = ctx => at(today(ctx) + skipOf(ctx) * Math.floor(N / 2));
+// Another jumps about half the list away each time. The jump shares no factor with the count, so each tap shows a new fact
+// until all of them have come up, and tomorrow's fact only comes up after about half the list.
+const gcd = (a, b) => (b ? gcd(b, a % b) : a);
+const JUMP = (() => { let j = Math.floor(N / 2) + 1; while (gcd(j, N) !== 1) j++; return j; })();
+const now = ctx => at(today(ctx) + skipOf(ctx) * JUMP);
 const bulb = (font, o = {}) => Icon("lightbulb", { font, style: "duotone", color: "#FFFFFF", fill: YELLOW, label: "Lightbulb", ...o });
 const back = ctx => round("arrow-counter-clockwise", "Back to today's fact", "today", {}, { hidden: skipOf(ctx) === 0 });
 const earlier = (ctx, h, n) => { const d0 = today(ctx);

@@ -31,4 +31,4 @@ Your list stays in the widget on your phone. Nothing is sent anywhere.
 
 - `widget.js`: the widget's code. The staples are in `STAPLES` at the top.
 - `widget.json`: the widget's name, look and settings.
-- `screenshots/`: none yet.
+- `screenshots/`: `small.png` and `medium.png`, pictures of the small and medium sizes.

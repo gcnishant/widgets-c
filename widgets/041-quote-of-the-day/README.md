@@ -35,4 +35,4 @@ All 121 quotes are in the public domain: each author died long ago (before 1950)
 
 - `widget.js`: the widget's code, with all 121 quotes in it, each with its author and work.
 - `widget.json`: the widget's name, look and settings.
-- `screenshots/`: none yet.
+- `screenshots/`: `small.png` and `medium.png`, pictures of the small and medium sizes.

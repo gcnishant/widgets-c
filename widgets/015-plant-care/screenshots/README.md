@@ -1,1 +1,1 @@
-Screenshots of Plant Care go here (small.png, medium.png, large.png). None yet.
+Screenshots of Plant Care: `small.png` and `medium.png`, pictures of the small and medium sizes. There is no `large.png` yet.

@@ -78,7 +78,7 @@ Every outside source a widget reads, what its terms are, and why it was picked. 
 - **Used by:** [055 Chess Puzzle](../widgets/055-chess-puzzle/) (110 positions), [056 Anagram](../widgets/056-anagram/) (113 words), [057 Stretch of the Day](../widgets/057-stretch-of-the-day/) (42 stretches) and [062 Shortcut of the Day](../widgets/062-shortcut-of-the-day/) (88 shortcuts).
 - **What it is:** text kept inside the widget's code. Nothing is fetched.
 - **Chess positions:** made for this repo and checked move by move with the [python-chess](https://python-chess.readthedocs.io/) library. Each mate in 1 has exactly one mating move. Each mate in 2 has exactly one first move that forces mate on the next move whatever Black plays, and no mate in 1.
-- **Anagram words:** everyday English words picked for this repo. Each was checked against two large public word lists so that its letters spell no other word there, and each day's first scramble spells no word.
+- **Anagram words:** everyday English words picked for this repo. Each was checked against large public word lists, plurals and verb forms included, so that its letters spell no other everyday word (a few spell rare or dialect words, such as POTATO and "pattoo"), and each day's first scramble spells no word.
 - **Stretches:** common, gentle stretches described in words written for this repo. They are not medical advice.
 - **Shortcuts:** taken from Apple's own lists, [Mac keyboard shortcuts](https://support.apple.com/en-us/102650) and [Learn iPad keyboard shortcuts](https://support.apple.com/en-us/102393), checked in December 2026, with what each does put in our own short words.
 - **License:** all shared under this repo's [MIT license](../LICENSE).

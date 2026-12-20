@@ -1,1 +1,1 @@
-Screenshots of Tic-Tac-Toe go here (small.png, medium.png, large.png). None yet.
+Screenshots of Tic-Tac-Toe: `small.png` and `medium.png`, pictures of the small and medium sizes. There is no `large.png` yet.

@@ -33,4 +33,4 @@ Nothing leaves your phone. The widget keeps the two timers, your loads per day f
 
 - `widget.js`: the widget's code.
 - `widget.json`: the widget's name, look and settings.
-- `screenshots/`: none yet.
+- `screenshots/`: `small.png` and `medium.png`, pictures of the small and medium sizes.

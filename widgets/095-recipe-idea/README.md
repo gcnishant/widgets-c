@@ -31,4 +31,4 @@ Nothing leaves your phone. It only remembers how many times you tapped Another i
 
 - `widget.js`: the widget's code.
 - `widget.json`: the widget's name, look and settings.
-- `screenshots/`: none yet.
+- `screenshots/`: `small.png` and `medium.png`, pictures of the small and medium sizes.

@@ -42,4 +42,4 @@ Hourly forecast from [Open-Meteo](https://open-meteo.com/) (chance of rain, amou
 
 - `widget.js`: the widget's code. Set `CITY` to your city.
 - `widget.json`: the widget's name, look and refresh settings.
-- `screenshots/`: none yet.
+- `screenshots/`: `small.png` and `medium.png`, pictures of the small and medium sizes.

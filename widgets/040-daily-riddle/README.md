@@ -31,4 +31,4 @@ Only the days you revealed are kept, in the widget on your phone. Nothing is sen
 
 - `widget.js`: the widget's code, with all 109 riddles in it.
 - `widget.json`: the widget's name, look and settings.
-- `screenshots/`: none yet.
+- `screenshots/`: `small.png` and `medium.png`, pictures of the small and medium sizes.
