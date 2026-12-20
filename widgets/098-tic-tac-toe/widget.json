@@ -1,0 +1,20 @@
+{
+ "skill": "48b56b1a.4239394c",
+ "harness": "1.1",
+ "name": "Tic-Tac-Toe",
+ "prompt": "The classic 3x3 noughts and crosses against the widget. I am X and move first by tapping a cell, and the widget answers right away as O. Two levels I can switch with a button: Easy (sometimes misses a win or block) and Hard (perfect play, never loses). Show whose turn it is or the result in words, a running score (You, Draws, Widget), a New game button at the end and mid-game from medium up, and highlight the winning line.",
+ "look": {
+  "level": 4,
+  "style": "Token tiles",
+  "idea": "Your move on the board, and the running score",
+  "hero": "a 3x3 board of tiles, each empty tile a button",
+  "archetype": "board",
+  "palette": "pink ground, rose tiles, deep plum X, berry O, winning tiles in berry",
+  "type": "rounded, status 17 semibold, score 20 or 28 bold"
+ },
+ "hosts": [],
+ "location": false,
+ "settings": [],
+ "connector": null,
+ "updates": []
+}

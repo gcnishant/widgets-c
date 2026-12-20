@@ -1,0 +1,26 @@
+{
+ "skill": "48b56b1a.c1016086",
+ "harness": "1.1",
+ "name": "Guitar Chord",
+ "prompt": "A guitar chord a day in standard tuning, with a correct finger diagram (strings, frets, nut or start fret, finger numbers, muted and open strings, barre), the chord's name and notes, and buttons for the previous chord, the next chord and back to today.",
+ "look": {
+  "level": 3,
+  "style": "Night fretboard",
+  "idea": "Today's chord and exactly where to put fingers",
+  "hero": "The chord box with numbered finger dots, the chord name in amber",
+  "archetype": "board",
+  "palette": "flat dark warm brown with pale strings and amber finger dots, the same in dark mode",
+  "type": "rounded, name bold"
+ },
+ "hosts": [],
+ "location": false,
+ "settings": [],
+ "connector": null,
+ "updates": [
+  {
+   "kind": "clock",
+   "origin": "inferred",
+   "every": 1440
+  }
+ ]
+}

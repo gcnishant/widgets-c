@@ -1,0 +1,26 @@
+{
+ "skill": "48b56b1a.ab3e3fc8",
+ "harness": "1.1",
+ "name": "Seasonal Produce",
+ "prompt": "Fruit and vegetables in season this month in the US Northeast, from a built-in month table. Show the month and what is in season; mark what is new this month, what is in its last month, and what is sold from storage in winter. Previous and next month buttons, and This month, to look ahead.",
+ "look": {
+  "level": 3,
+  "style": "Year strip",
+  "idea": "What fruit and vegetables are in season now",
+  "hero": "The month name over the count in season",
+  "archetype": "color-coded list",
+  "palette": "light green ground, deep green ink and accent, near black green in dark mode",
+  "type": "default, month bold, names semibold"
+ },
+ "hosts": [],
+ "location": false,
+ "settings": [],
+ "connector": null,
+ "updates": [
+  {
+   "kind": "clock",
+   "origin": "inferred",
+   "every": 1440
+  }
+ ]
+}
