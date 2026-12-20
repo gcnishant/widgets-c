@@ -1,13 +1,13 @@
 # 081 Gift Ideas
 
-A private list of gift ideas for each person, from what you tell Claude.
+A list of gift ideas for each person, from what you tell Claude.
 
 - **Small:** one idea a page with who it's for and a tick. Turn the pages for the rest.
 - **Medium:** one idea a page with the person and their date, and how many ideas are left to get.
 - **Large:** the ideas as a list, each with its person, date and tick.
 - **Extra large and iPad:** adds each person with how many of their ideas you've got.
 
-People with a date coming up come first, and an idea listed twice for the same person shows once. Got it is a mark on the widget only, and the order never changes when you tick, so the next tick stays under your finger. The code uses privacy flags for sensitive display values; review Lock Screen access settings and verify visibility on your device before using real data.
+People with a date coming up come first, and an idea listed twice for the same person shows once. Got it records a mark in widget state, and the order never changes when you tick, so the next tick stays under your finger. The code uses privacy flags for sensitive display values; review Lock Screen access settings and verify visibility on your device before using real data.
 
 ## Get it
 
