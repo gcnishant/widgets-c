@@ -2,7 +2,7 @@
  "skill": "48b56b1a.cbd4e7f0",
  "harness": "1.1",
  "name": "Trash Day",
- "prompt": "A trash day widget: the next trash and recycling pickup, from a weekly schedule set in the code. Private-first: no location, no outside service, nothing sent anywhere.",
+ "prompt": "A trash day widget: the next trash and recycling pickup, from a weekly schedule set in the code. The widget code makes no web requests and requests no device location or connected app. Claude's privacy and retention policies still apply.",
  "look": {
   "level": 3,
   "style": "Two bins",

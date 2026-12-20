@@ -2,7 +2,7 @@
  "skill": "48b56b1a.8d7655af",
  "harness": "1.1",
  "name": "Prayer Times",
- "prompt": "A prayer times widget: the five daily prayers for a set city (New York by default), worked out on the phone with a named standard method. Private-first: no location, no outside service, nothing sent anywhere.",
+ "prompt": "A prayer times widget: the five daily prayers for a set city (New York by default), worked out on the phone with a named standard method. The widget code makes no web requests and requests no device location or connected app. Claude's privacy and retention policies still apply.",
  "look": {
   "level": 2,
   "style": "Crescent card",

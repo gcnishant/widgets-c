@@ -2,7 +2,7 @@
  "skill": "48b56b1a.05e09ad3",
  "harness": "1.1",
  "name": "Gift Ideas",
- "prompt": "A private list of gift ideas per person, from what I tell Claude.",
+ "prompt": "A list of gift ideas per person, from what I tell Claude. Request privacy rendering for sensitive display values; Claude's privacy and retention policies still apply.",
  "look": {
   "level": 3,
   "style": "Gift tags",

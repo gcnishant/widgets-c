@@ -2,7 +2,7 @@
  "skill": "48b56b1a.e1445ef7",
  "harness": "1.1",
  "name": "Shabbat Times",
- "prompt": "A Shabbat times widget: candle lighting and Havdalah for a set city (New York by default), worked out on the phone. Candle lighting 18 minutes before sunset. Private-first: no location, no outside service, nothing sent anywhere.",
+ "prompt": "A Shabbat times widget: candle lighting and Havdalah for a set city (New York by default), worked out on the phone. Candle lighting 18 minutes before sunset. The widget code makes no web requests and requests no device location or connected app. Claude's privacy and retention policies still apply.",
  "look": {
   "level": 2,
   "style": "Two candles",

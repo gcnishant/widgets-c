@@ -2,9 +2,19 @@
 
 A gallery of Home Screen widgets for the Claude app. C is the Roman numeral for 100, and the goal was 100 widgets. There are 101.
 
-Each widget is a small piece of code that runs inside the Claude app on iPhone or iPad (iOS 26.4 or later) and shows up on your Home Screen or Lock Screen. You don't install anything from this repo directly. You ask Claude to build the widget for you from the code here, and Claude makes your own copy.
+Each widget is a small piece of code intended to run inside the Claude app on iPhone or iPad (iOS 26.4 or later) and appear on your Home Screen or Lock Screen. You don't install anything from this repo directly. You ask Claude to build the widget for you from the code here, and Claude makes your own copy.
+
+widgets-c is an independent, unofficial community project. It is not affiliated with or endorsed by Anthropic or Apple.
+
+## Beta status
+
+All 101 widgets are exercised by [automated offline runtime and regression checks](docs/checks.md). Physical-device testing across all widget families, OS versions, screen sizes (including iPad layouts) and host-app features is not exhaustive. Rendering, actions, refresh timing and Lock Screen privacy behavior may vary on actual devices; a passing mock test is not a guarantee of native compatibility.
+
+Try widgets with demonstration data first and review any permission prompts. Report ordinary bugs or compatibility issues via [GitHub Issues](https://github.com/gcnishant/widgets-c/issues) using synthetic examples; report security or privacy concerns using [the security policy](SECURITY.md). [Contributions](CONTRIBUTING.md) are welcome.
 
 ## Gallery
+
+These small and medium screenshots are illustrative previews; populated examples use demonstration data rather than personal records. Previews may predate code changes, including the weather source-credit update. See [third-party notices](docs/third-party-notices.md#live-forecasts) for current weather attribution; the gallery is not a device-compatibility certification.
 
 | # | Widget | What it solves | Screenshot |
 |---|--------|----------------|------------|

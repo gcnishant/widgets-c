@@ -1,7 +1,7 @@
 {"skill": "48b56b1a.908caaa4", 
  "harness": "1.1",
  "name": "Gita Verse",
- "prompt": "A verse of the day from the Bhagavad Gita, in a public-domain translation (Annie Besant's, 1922), with hand-picked verses carried inside the widget. One verse per day by date, with its reference and the translation named. Private-first: no requests, no links, no location, nothing personal.",
+ "prompt": "A verse of the day from the Bhagavad Gita, in a public-domain translation (Annie Besant's, 1922), with hand-picked verses carried inside the widget. One verse per day by date, with its reference and the translation named. The widget code makes no web requests, opens no links, requests no device location or connected app, and requires no personal input.",
  "look": {
   "level": 1,
   "style": "Printed page",

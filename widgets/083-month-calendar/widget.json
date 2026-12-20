@@ -2,7 +2,7 @@
  "skill": "48b56b1a.b05bb08a",
  "harness": "1.1",
  "name": "Month Calendar",
- "prompt": "A month calendar widget: this month at a glance with today marked, and buttons to look at other months and come back. Private-first: no location, no outside service, nothing sent anywhere.",
+ "prompt": "A month calendar widget: this month at a glance with today marked, and buttons to look at other months and come back. The widget code makes no web requests and requests no device location or connected app. Claude's privacy and retention policies still apply.",
  "look": {
   "level": 3,
   "style": "Tear-off block",
