@@ -1,0 +1,32 @@
+{
+ "skill": "48b56b1a.44ac74b1",
+ "harness": "1.1",
+ "name": "Sticky Note",
+ "prompt": "A sticky note widget: one short note that I set by telling Claude in chat. Starts empty. Private-first: no location, no outside service, nothing sent anywhere.",
+ "look": {
+  "level": 3,
+  "style": "Yellow sticky",
+  "idea": "The one note I want in front of me",
+  "hero": "the note in large dark brown type on yellow paper with a folded corner",
+  "archetype": "headline",
+  "palette": "pale yellow paper, deeper yellow fold, dark brown ink; olive-brown in dark mode",
+  "type": "rounded, note semibold"
+ },
+ "hosts": [],
+ "location": false,
+ "settings": [],
+ "connector": null,
+ "feed": true,
+ "updates": [
+  {
+   "kind": "clock",
+   "origin": "inferred",
+   "every": 1440
+  },
+  {
+   "kind": "chat",
+   "origin": "asked",
+   "words": "that I set by telling Claude in chat"
+  }
+ ]
+}

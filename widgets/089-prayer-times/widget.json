@@ -1,0 +1,31 @@
+{
+ "skill": "48b56b1a.8d7655af",
+ "harness": "1.1",
+ "name": "Prayer Times",
+ "prompt": "A prayer times widget: the five daily prayers for a set city (New York by default), worked out on the phone with a named standard method. Private-first: no location, no outside service, nothing sent anywhere.",
+ "look": {
+  "level": 2,
+  "style": "Crescent card",
+  "idea": "Which prayer is next in New York, and when",
+  "hero": "the next prayer's name and time in gold beside a large crescent, with a live countdown",
+  "archetype": "headline",
+  "palette": "deep teal, cream ink, warm gold for the next prayer",
+  "type": "default, next prayer 34 bold"
+ },
+ "hosts": [],
+ "location": false,
+ "settings": [],
+ "connector": null,
+ "updates": [
+  {
+   "kind": "clock",
+   "origin": "inferred",
+   "every": "second"
+  },
+  {
+   "kind": "clock",
+   "origin": "inferred",
+   "every": 60
+  }
+ ]
+}
