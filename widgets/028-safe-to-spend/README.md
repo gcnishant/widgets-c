@@ -11,7 +11,7 @@ What's left of this week's spending budget, and what that leaves per day until t
 
 The budget, currency and spends come from what you tell Claude. The quick buttons add small spends on the phone, and Undo removes the last one. Only this week's spends count. Every valid in-week entry counts toward the totals; the receipt shows the latest 40 entries. Use calendar dates in `YYYY-MM-DD` format for feed spends. A spend added with a quick button is kept only on the phone, so don't tell Claude about it too, or it counts twice. The week starts on Monday or Sunday if you say so, else on your region's first day.
 
-The daily estimate is rounded down to the nearest cent; balances and totals are shown to cents when needed (compact Lock Screen amounts may be abbreviated). This widget only does arithmetic on what you tell it. It gives no financial advice.
+Enter positive budget and spend amounts. Amounts are rounded to the nearest cent; values that round to zero or exceed one trillion currency units, malformed amounts for the current week, and totals above that limit show “Check amounts” instead of an unreliable balance. Correct the feed to restore the balance. The daily estimate is rounded down to the nearest cent; balances and totals are shown to cents when needed (compact Lock Screen amounts may be abbreviated). This widget only does arithmetic on what you tell it. It gives no financial advice.
 
 ## Get it
 

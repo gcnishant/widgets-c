@@ -168,3 +168,51 @@ test("adding IDs to only part of an indistinguishable group does not transfer an
   x.set({ bills: [{...a, id: "insurance"}, a] }); await x.load();
   assert.equal(x.run("due(ctx).length"), 2);
 });
+
+test("decimal half-cent inputs round predictably and totals use integer cents", async () => {
+  const x = spend({...budget([{ day: "2026-12-19", amount: 1.005 }, { day: "2026-12-19", amount: 0.1 }]), budget: 10.075});
+  await x.load();
+  assert.equal(x.run("model(ctx).budget"), 10.08);
+  assert.equal(x.run("model(ctx).spent"), 1.11);
+  assert.equal(x.run("model(ctx).left"), 8.97);
+});
+
+test("a positive budget that rounds to zero cannot produce a zero-capacity gauge", async () => {
+  const x = spend({...budget([]), budget: 0.001}); await x.load();
+  assert.equal(x.run("model(ctx).state"), "invalid");
+  assert.equal(x.run("model(ctx).left"), null);
+  assert.match(JSON.stringify(x.widget.lockScreen.circular(x.ctx)), /Check amounts/);
+});
+
+test("unsafe or malformed in-week amounts suppress the balance on all surfaces", async () => {
+  for (const amount of [Number.MAX_VALUE, 0.001, -1, "20", null]) {
+    const x = spend(budget([{ day: "2026-12-19", amount }])); await x.load();
+    assert.equal(x.run("model(ctx).state"), "invalid");
+    assert.equal(x.run("model(ctx).left"), null);
+    assert.match(JSON.stringify(x.widget.render(x.ctx)), /Check amounts/);
+    for (const name of ["circular", "rectangular", "inline"])
+      assert.match(JSON.stringify(x.widget.lockScreen[name](x.ctx)), /Check/i);
+    assert.equal(x.widget.control(x.ctx).value, "Check amounts");
+    x.widget.actions.add(x.ctx, { k: 0 });
+    assert.equal(x.ctx.state.taps.length, 0);
+    x.set(budget([{ day: "2026-12-19", amount: 20 }])); await x.load();
+    assert.equal(x.run("model(ctx).left"), 980);
+  }
+});
+
+test("invalid amount from an earlier week does not disable this week's valid balance", async () => {
+  const x = spend(budget([{ day: "2026-12-12", amount: "bad" }, { day: "2026-12-19", amount: 12 }]));
+  await x.load(); assert.equal(x.run("model(ctx).left"), 988);
+});
+
+test("overflow of otherwise valid individual spends is flagged, not undercounted", async () => {
+  const x = spend(budget([{ day: "2026-12-19", amount: 600_000_000_000 }, { day: "2026-12-19", amount: 600_000_000_000 }]));
+  await x.load(); assert.equal(x.run("model(ctx).state"), "invalid");
+  assert.equal(x.run("model(ctx).spent"), null);
+});
+
+test("a malformed spends collection cannot be treated as an empty receipt", async () => {
+  const x = spend(budget({ day: "2026-12-19", amount: 20 })); await x.load();
+  assert.equal(x.run("model(ctx).state"), "invalid");
+  x.set(budget([])); await x.load(); assert.equal(x.run("model(ctx).left"), 1000);
+});
