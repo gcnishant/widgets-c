@@ -8,6 +8,7 @@ plants one problem in a fresh copy and checks that the right check fails with th
 It also checks a few things that must NOT fail (no false alarms). The repo itself is never changed.
 Planted values are built at run time, so this file holds no email, phone, coordinate or key itself.
 """
+import concurrent.futures
 import os
 import random
 import re
@@ -205,6 +206,10 @@ def p_junk_file(r):
     with open(os.path.join(r, "docs", "__pycache__", "x.pyc"), "wb") as f:
         f.write(b"\0")
 
+def p_screenshot_fake_png(r):
+    with open(os.path.join(first_widget(r, "031"), "screenshots", "large.png"), "w") as f:
+        f.write("not really a picture\n")
+
 def p_screenshot_not_image(r):
     with open(os.path.join(first_widget(r, "028"), "screenshots", "notes.txt"), "w") as f:
         f.write("draft\n")
@@ -240,9 +245,11 @@ CASES = [
     ("screenshot with GPS", "screenshots", "GPSLatitude", p_screenshot_gps),
     ("screenshot with city and creator", "screenshots", "City", p_screenshot_city),
     ("non-image in screenshots/", "structure", "only images and README.md", p_screenshot_not_image),
+    ("text file named .png", "screenshots", "not a real image", p_screenshot_fake_png),
     ("cache file committed", "structure", "shouldn't be committed", p_junk_file),
 ]
-NEEDS = {"JavaScript syntax error": "node", "screenshot with GPS": "exiftool", "screenshot with city and creator": "exiftool"}
+NEEDS = {"JavaScript syntax error": "node", "screenshot with GPS": "exiftool", "screenshot with city and creator": "exiftool",
+         "text file named .png": "exiftool"}
 
 
 # ---------- things that must pass ----------
@@ -335,11 +342,10 @@ def main():
             print("\nThe repo itself doesn't pass the widget checks (see above), so the planted-problem "
                   "tests can't run. Fix those problems first.")
             return 1
+        # Each case gets its own copy, so they run side by side; results print in the listed order.
+        jobs = []
         for label, plant in PASSES:
-            r = fresh(tmp, "ok-" + label)
-            plant(r)
-            code, out = run_checker(r)
-            report("no false alarm: " + label, code == 0, out)
+            jobs.append(("no false alarm: " + label, plant, None, None))
         for label, check, needle, plant in CASES:
             tool = NEEDS.get(label)
             if tool and not shutil.which(tool):
@@ -348,11 +354,20 @@ def main():
                 else:
                     print(f"SKIP {label} ({tool} not installed)")
                 continue
+            jobs.append((f"{label} -> {check} fails", plant, check, needle))
+
+        def run_job(job):
+            label, plant, check, needle = job
             r = fresh(tmp, label)
             plant(r)
             code, out = run_checker(r)
-            ok = code == 1 and failing_checks(out) == {check} and needle in out
-            report(f"{label} -> {check} fails", ok, out)
+            shutil.rmtree(r, ignore_errors=True)
+            ok = code == 0 if check is None else (code == 1 and failing_checks(out) == {check} and needle in out)
+            return label, ok, out
+
+        with concurrent.futures.ThreadPoolExecutor(max_workers=max(2, os.cpu_count() or 2)) as pool:
+            for label, ok, out in pool.map(run_job, jobs):
+                report(label, ok, out)
         for label, ok in commit_cases(tmp):
             report(label, ok)
         gl = gitleaks_cases(tmp)

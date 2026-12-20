@@ -486,18 +486,29 @@ def check_screenshots(root, cfg, report, require_tools):
         else:
             report.note(msg + " (install exiftool to run this check)")
         return
-    for path in images:
+    # One exiftool process per batch of images, not one per image: much faster on a big repo.
+    found = {}
+    for start in range(0, len(images), 200):
+        batch = images[start:start + 200]
         try:
-            out = subprocess.run([exiftool, "-j", "-G1", "-a", "-n", "--", path],
-                                 capture_output=True, text=True, timeout=60)
-            data = json.loads(out.stdout or "[]")
+            out = subprocess.run([exiftool, "-j", "-G1", "-a", "-n", "--", *batch],
+                                 capture_output=True, text=True, timeout=300)
+            for item in json.loads(out.stdout or "[]"):
+                found[os.path.abspath(item.get("SourceFile", ""))] = item
         except (subprocess.SubprocessError, ValueError) as e:
-            report.add("screenshots", path, None, f"exiftool couldn't read this image: {e}")
+            for path in batch:
+                report.add("screenshots", path, None, f"exiftool couldn't read this image: {e}")
             continue
-        if not data:
-            report.add("screenshots", path, None, "exiftool couldn't read this image")
+    for path in images:
+        tags = found.get(os.path.abspath(path))
+        if tags is None:
+            if not any(p[0] == os.path.relpath(path, root) for p in report.problems["screenshots"]):
+                report.add("screenshots", path, None, "exiftool couldn't read this image")
             continue
-        tags = data[0]
+        mime = str(tags.get("File:MIMEType", ""))
+        if not mime.startswith("image/"):
+            report.add("screenshots", path, None, f"not a real image (exiftool reads it as {mime or 'unknown'})")
+            continue
         if "ExifTool:Error" in tags:
             report.add("screenshots", path, None, f"exiftool: {tags['ExifTool:Error']}")
         bad = []
@@ -511,6 +522,30 @@ def check_screenshots(root, cfg, report, require_tools):
             report.add("screenshots", path, None,
                        "image metadata holds location or personal tags: " + ", ".join(sorted(bad)) +
                        ". Strip them with: exiftool -all= -overwrite_original " + os.path.relpath(path, root))
+
+
+# Parses every widget.js in one node process (the same parse as `node --check`, without running
+# anything), instead of starting node once per file.
+NODE_SYNTAX_CHECK = r"""
+const fs = require("fs"), vm = require("vm");
+const out = [];
+for (const f of process.argv.slice(1)) {
+  try { new vm.Script(fs.readFileSync(f, "utf8"), { filename: f }); }
+  catch (e) {
+    const m = String(e.stack || "").match(/:(\d+)\n/);
+    out.push({ file: f, line: m ? +m[1] : null, message: e.name + ": " + e.message });
+  }
+}
+process.stdout.write(JSON.stringify(out));
+"""
+
+
+def js_syntax_errors(node, files):
+    r = subprocess.run([node, "-e", NODE_SYNTAX_CHECK, *files], capture_output=True, text=True, timeout=300)
+    try:
+        return [(e["file"], e["line"], e["message"]) for e in json.loads(r.stdout or "[]")]
+    except ValueError:
+        return [(None, None, "couldn't run the syntax check: " + (r.stderr or r.stdout).strip()[:200])]
 
 
 def gallery_rows(root, report):
@@ -559,6 +594,7 @@ def check_structure(root, cfg, report, require_tools):
             report.add("structure", os.path.join(base, name), None, "unexpected file directly under widgets/; each widget needs its own folder")
     numbers = {}
     names = {}
+    js_files = []
     node = shutil.which("node")
     if not node:
         msg = "node is not installed, so widget.js syntax was not checked"
@@ -624,16 +660,10 @@ def check_structure(root, cfg, report, require_tools):
                 report.add("structure", js, None, "widget.js is empty")
             elif not re.search(r"(?m)^\s*widget\s*=", lex_js(src)[0]):
                 report.add("structure", js, None, "widget.js never sets `widget = { ... }`")
-            if node:
-                r = subprocess.run([node, "--check", js], capture_output=True, text=True, timeout=60)
-                if r.returncode != 0:
-                    err = (r.stderr or r.stdout).strip().split("\n")
-                    line = None
-                    if err and ":" in err[0]:
-                        tail = err[0].rsplit(":", 1)[-1]
-                        line = int(tail) if tail.isdigit() else None
-                    detail = next((e for e in err if "Error" in e), err[-1] if err else "")
-                    report.add("structure", js, line, f"JavaScript syntax error: {detail}")
+            js_files.append(js)
+    if node and js_files:
+        for js, line, detail in js_syntax_errors(node, js_files):
+            report.add("structure", js, line, f"JavaScript syntax error: {detail}")
     for num, folders in sorted(numbers.items()):
         if len(folders) > 1:
             report.add("structure", "widgets", None, f"number {num} is used by more than one folder: {', '.join(folders)}")

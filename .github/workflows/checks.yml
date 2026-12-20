@@ -11,7 +11,8 @@ permissions:
 
 concurrency:
   group: checks-${{ github.ref }}
-  cancel-in-progress: true
+  # Stop an older run when a PR gets a new push, but give every merge to main its own result.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   GITLEAKS_VERSION: 8.30.1
@@ -21,7 +22,7 @@ jobs:
   checks:
     name: Privacy, secrets, personal details, screenshots and structure
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - name: Check out
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
