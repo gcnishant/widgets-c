@@ -40,6 +40,9 @@ const validDay = value => {
 // Use explicit IDs when supplied. Otherwise derive an identity from the normalized bill
 // and a separate ordinal for identical rows, so reordering distinct bills is safe.
 const fallbackFields = b => ["bill", b.name, b.due, b.every, b.amount];
+const billGroup = b => JSON.stringify(fallbackFields(b));
+const isFallback = b => b.identity?.startsWith('["bill",') === true;
+const sameBillGroup = (a, b) => billGroup(a) === billGroup(b);
 function identify(list) {
   const ids = new Map(), seen = new Map();
   for (const b of list) if (b.id) ids.set(b.id, (ids.get(b.id) ?? 0) + 1);
@@ -83,6 +86,14 @@ function reconcilePayments(ctx, bills) {
       if (Array.isArray(parsed) && parsed.length === 2) {
         day = parsed[1];
         matches = bills.filter(b => b.identity === parsed[0]);
+        // Adding a stable ID to an unchanged, uniquely matching bill must not
+        // resurrect it. Never guess when indistinguishable rows are involved.
+        const previous = (ctx.state.bills ?? []).find(b => b.identity === parsed[0]);
+        if (!matches.length && previous && isFallback(previous) && !previous.id) {
+          const before = ctx.state.bills.filter(b => sameBillGroup(b, previous));
+          const after = bills.filter(b => sameBillGroup(b, previous));
+          if (before.length === 1 && after.length === 1 && after[0].id && !isFallback(after[0])) matches = after;
+        }
       }
     } catch (e) {}
     if (!matches) {
@@ -105,11 +116,12 @@ function reconcilePayments(ctx, bills) {
     if (!matchesOccurrence(b, day) || (b.every && day <= old)) continue;
     // If an indistinguishable group grows or shrinks, its ordinal no longer
     // identifies the same bill. Never silently carry over an ambiguous mark.
-    const group = JSON.stringify(fallbackFields(b));
-    if (b.identity.startsWith('["bill",')) {
-      const groupSize = list => list.filter(item => JSON.stringify(fallbackFields(item)) === group && item.identity?.startsWith('["bill",')).length;
-      const before = groupSize(ctx.state.bills ?? []), after = groupSize(bills);
-      if (before && before !== after && Math.max(before, after) > 1) continue;
+    if (isFallback(b)) {
+      const previous = (ctx.state.bills ?? []).filter(item => sameBillGroup(item, b));
+      const nextGroup = bills.filter(item => sameBillGroup(item, b));
+      const before = previous.filter(isFallback).length, after = nextGroup.filter(isFallback).length;
+      if (before && (previous.length !== nextGroup.length || before !== after) &&
+        Math.max(previous.length, nextGroup.length) > 1) continue;
     }
     const next = keyOf(b, day);
     paid[next] = true;

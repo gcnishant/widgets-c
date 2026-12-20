@@ -156,3 +156,15 @@ test("malformed spend date suffixes are rejected", async () => {
   const x = spend(budget([{ day: "2026-12-19nonsense", amount: 9 }, {day:"2026-12-19", amount:2}])); await x.load();
   assert.equal(x.run("model(ctx).spent"), 2);
 });
+
+test("adding a stable ID to one unchanged paid bill retains the mark and Undo", async () => {
+  const a = bill("Insurance"), x = bills([a]); await x.load(); pay(x);
+  x.set({ bills: [{...a, id: "insurance"}] }); await x.load();
+  assert.equal(x.run("due(ctx).length"), 0);
+  x.widget.actions.undo(x.ctx); assert.deepEqual(x.run("due(ctx).map(b => b.id)"), ["insurance"]);
+});
+test("adding IDs to only part of an indistinguishable group does not transfer an ambiguous mark", async () => {
+  const a = bill("Insurance"), x = bills([a,a]); await x.load(); pay(x);
+  x.set({ bills: [{...a, id: "insurance"}, a] }); await x.load();
+  assert.equal(x.run("due(ctx).length"), 2);
+});
