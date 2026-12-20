@@ -9,6 +9,8 @@ const validValue = v => typeof v === "number" && Number.isFinite(v) && v >= 0;
 const validStamp = t => Number.isSafeInteger(t) && t > 0 && t < 8640000000000000;
 const fromSeconds = t => Number.isSafeInteger(t) && validStamp(t * 1000) ? t * 1000 : null;
 const SHORT = CITY.short || CITY.name;
+// A forecast from another city must never masquerade as this city's reading.
+const cityKey = () => [CITY.lat.toFixed(2), CITY.lon.toFixed(2)].join(",");
 const dayAt = (year, month, day) => Date.UTC(year, month - 1, day) / DAY;
 const FORMATS = new Map(), formatOf = (locale, options) => { const key = locale + JSON.stringify(options); if (!FORMATS.has(key)) FORMATS.set(key, new Intl.DateTimeFormat(locale, options)); return FORMATS.get(key); };
 const dayOf = (when, zone) => {
@@ -56,7 +58,7 @@ const pollenLine = pl => (!pl ? "Not covered here" : pl.level === 0 ? "Reported 
 
 // A downloaded forecast may bridge refreshes, but old model runs must not
 // show as current conditions. Current pollutant and pollen samples expire sooner.
-const cacheFresh = ctx => validStamp(ctx.state.a?.fetchedAt) && ctx.now >= ctx.state.a.fetchedAt &&
+const cacheFresh = ctx => ctx.state.a?.cityKey === cityKey() && validStamp(ctx.state.a?.fetchedAt) && ctx.now >= ctx.state.a.fetchedAt &&
   ctx.now - ctx.state.a.fetchedAt < MAX_CACHE_AGE;
 const currentFresh = ctx => cacheFresh(ctx) && validStamp(ctx.state.a?.at) && ctx.now >= ctx.state.a.at &&
   ctx.now - ctx.state.a.at < HOUR;
@@ -98,6 +100,7 @@ function dayPeak(hours, day, zone) {
 function unavailableLine(ctx) {
   const a = ctx.state.a;
   if (!a) return ctx.loadError ? "No reading yet" : "Getting the reading";
+  if (a.cityKey !== cityKey()) return "Reading unavailable";
   const at = validStamp(a.at) && a.at <= ctx.now ? a.at : null;
   return at === null ? "Reading unavailable" : "Last reading " + formatOf(ctx.locale, { timeZone: ctx.timeZone, month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }).format(new Date(at));
 }
@@ -107,6 +110,7 @@ widget = {
   initialState: { a: null },
   refreshMinutes: 30,
   async load(ctx) {
+    const requestedCity = cityKey();
     const r = await fetch("https://air-quality-api.open-meteo.com/v1/air-quality?latitude=" + CITY.lat.toFixed(2) + "&longitude=" + CITY.lon.toFixed(2)
       + "&current=us_aqi,pm2_5,pm10,ozone,nitrogen_dioxide,alder_pollen,birch_pollen,grass_pollen,mugwort_pollen,olive_pollen,ragweed_pollen&hourly=us_aqi&forecast_days=4&timezone=auto&timeformat=unixtime");
     if (!r.ok) throw new Error("HTTP " + r.status + " for air quality: " + (await r.text()).slice(0, 200));
@@ -121,7 +125,8 @@ widget = {
     // If the returned time zone is invalid, use the phone's configured zone.
     let zone = d.timezone || ctx.timeZone;
     try { formatOf("en-US", { timeZone: zone }); } catch (e) { zone = ctx.timeZone; }
-    ctx.state.a = { zone, at, fetchedAt: ctx.now, aqi, pollen, gas, hours };
+    if (requestedCity !== cityKey()) return;
+    ctx.state.a = { zone, at, fetchedAt: ctx.now, cityKey: requestedCity, aqi, pollen, gas, hours };
   },
   actions: { async refresh(ctx) { await widget.load(ctx); } },
   leftOut: { small: ["refresh"] },
@@ -220,4 +225,3 @@ widget = {
     return VStack({ ...root, align: "leading", spacing: 16 }, top(topH), list(room - topH - 16 - 32), credit);
   },
 };
-

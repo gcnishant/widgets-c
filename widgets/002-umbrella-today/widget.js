@@ -2,6 +2,8 @@
 // Private-first: no phone location. Set CITY to your own city (name, latitude, longitude, and an optional short name for the smallest sizes); only these coordinates go to Open-Meteo.
 const CITY = { name: "New York", short: "NYC", lat: 40.71, lon: -74.01 };
 const SHORT = CITY.short || CITY.name;
+// Tie cached readings to the same rounded coordinates sent in the request.
+const cityKey = () => [CITY.lat.toFixed(2), CITY.lon.toFixed(2)].join(",");
 // Hourly timestamps are UTC seconds. Use the phone's time zone for each timestamp,
 // rather than a fixed offset that becomes wrong across daylight-saving changes.
 const DAY = 86400000;
@@ -25,7 +27,7 @@ const WET_CHANCE = 50, WET_MM = 0.5, LATE = 20, DAY_FROM = 6;
 const HOUR = 3600, MAX_CACHE_AGE = 6 * 3600000;
 const validTime = t => Number.isSafeInteger(t) && t > 0 && t < 8640000000000;
 const validNumber = n => typeof n === "number" && Number.isFinite(n) && n >= 0;
-const fresh = ctx => Number.isFinite(ctx.state.fetchedAt) && ctx.state.fetchedAt > 0 &&
+const fresh = ctx => ctx.state.cityKey === cityKey() && Number.isFinite(ctx.state.fetchedAt) && ctx.state.fetchedAt > 0 &&
   ctx.now >= ctx.state.fetchedAt && ctx.now - ctx.state.fetchedAt < MAX_CACHE_AGE;
 const clockOf = (t, zone) => {
   const p = {};
@@ -64,17 +66,19 @@ function hoursOf(ctx, day, from, after = -Infinity) {
     const i = index.get(end), p = s.p?.[i], mm = s.mm?.[i], sn = s.sn?.[i], code = s.c?.[i];
     const valid = i >= 0 && validNumber(p) && p <= 100 && validNumber(mm) && validNumber(sn);
     hours.push({ start: begin, end, p: valid ? p : null, mm: valid ? mm : null, valid,
-      snow: valid && (sn > 0 || SNOW_CODES.includes(code)), wet: valid && (p >= WET_CHANCE || mm >= WET_MM || sn > 0) });
+      snow: valid && (sn > 0 || SNOW_CODES.includes(code)), wet: valid && (p >= WET_CHANCE || mm >= WET_MM || sn > 0 || SNOW_CODES.includes(code)) });
   }
   return hours;
 }
 const summary = hours => {
-  const complete = hours.length > 0 && hours.every(h => h.valid), wet = hours.filter(h => h.wet), first = wet[0];
+  const total = hours.reduce((a, h) => a + (h.mm ?? 0), 0);
+  const complete = hours.length > 0 && hours.every(h => h.valid) && Number.isFinite(total);
+  const wet = hours.filter(h => h.wet), first = wet[0];
   let end = first?.end ?? 0;
   // Do not describe separated wet spells as one continuous stretch.
   if (first) for (const h of wet.slice(1)) { if (h.start !== end) break; end = h.end; }
   return { hours, complete, wet, first, end, kind: first ? (first.snow ? "Snow" : "Rain") : "",
-    peak: complete ? Math.max(...hours.map(h => h.p)) : null, total: complete ? hours.reduce((a, h) => a + h.mm, 0) : null };
+    peak: complete ? Math.max(...hours.map(h => h.p)) : null, total: complete ? total : null };
 };
 const derive = ctx => {
   if (!fresh(ctx)) return null;
@@ -89,19 +93,25 @@ const verdictLine = (m, ctx, withDay) => {
   const until = clockOf(m.end, ctx.timeZone).day === m.day ? (m.startsNow ? ", until " : " to ") + hourText(m.end, ctx) : "";
   return m.kind + (m.startsNow ? " now" : " from " + hourText(m.first.start, ctx)) + (withDay ? (m.late ? " tomorrow" : "") : until);
 };
-const missingLine = ctx => ctx.state.t?.length ? (fresh(ctx) ? "Incomplete forecast" : "Forecast outdated") : ctx.loadError || fresh(ctx) ? "No forecast yet" : "Looking at the sky";
+const missingLine = ctx => ctx.state.t?.length ? (ctx.state.cityKey !== cityKey() ? "Forecast unavailable" : fresh(ctx) ? "Incomplete forecast" : "Forecast outdated") : ctx.loadError || fresh(ctx) ? "No forecast yet" : "Looking at the sky";
 
 widget = {
   layout: 2,
-  initialState: { t: [], p: [], mm: [], sn: [], c: [], fetchedAt: null },
+  initialState: { t: [], p: [], mm: [], sn: [], c: [], fetchedAt: null, cityKey: null },
   refreshMinutes: 60,
   async load(ctx) {
+    const requestedCity = cityKey();
     const r = await fetch("https://api.open-meteo.com/v1/forecast?latitude=" + CITY.lat.toFixed(2) + "&longitude=" + CITY.lon.toFixed(2) + "&hourly=precipitation_probability,precipitation,snowfall,weather_code&forecast_days=5&timezone=auto&timeformat=unixtime");
     if (!r.ok) throw new Error("HTTP " + r.status + " for forecast: " + (await r.text()).slice(0, 200));
     const d = await r.json(), h = d.hourly;
     if (!h || !Array.isArray(h.time)) throw new Error("No hourly forecast in the reply");
-    const keep = h.time.map((t, i) => i).filter(i => validTime(h.time[i]) && h.time[i] >= ctx.now / 1000 - 7200), pick = a => keep.map(i => Array.isArray(a) ? a[i] ?? null : null);
-    Object.assign(ctx.state, { t: pick(h.time), p: pick(h.precipitation_probability), mm: pick(h.precipitation), sn: pick(h.snowfall), c: pick(h.weather_code), fetchedAt: ctx.now });
+    const keep = h.time.map((t, i) => i).filter(i => validTime(h.time[i]) && h.time[i] >= ctx.now / 1000 - 7200);
+    // Normalize malformed readings before persisting them; do not store NaN/Infinity.
+    const pick = (a, valid = validNumber) => keep.map(i => Array.isArray(a) && valid(a[i]) ? a[i] : null);
+    if (requestedCity !== cityKey()) return;
+    Object.assign(ctx.state, { t: keep.map(i => h.time[i]), p: pick(h.precipitation_probability, p => validNumber(p) && p <= 100),
+      mm: pick(h.precipitation), sn: pick(h.snowfall), c: pick(h.weather_code, c => Number.isInteger(c) && validNumber(c)),
+      fetchedAt: ctx.now, cityKey: requestedCity });
   },
   timeline(ctx) {
     const now = Math.floor(ctx.now / 1000), phase = (ctx.state.t?.find(validTime) ?? 0) % HOUR;

@@ -20,7 +20,7 @@ function harness(folder, response, now = NOW, zone = "America/New_York") {
     function walk(v) { if (!v || typeof v !== "object") return; if (v.k === "Text") result.push(String(v.args[0])); Object.values(v).forEach(walk); }
     walk(tree); return result;
   }
-  return { widget, ctx, load: () => widget.load(ctx), offline: () => { fail = true; }, run: expr => clone(vm.runInContext(expr, box)),
+  return { widget, ctx, load: () => widget.load(ctx), offline: () => { fail = true; }, online: () => { fail = false; }, run: expr => clone(vm.runInContext(expr, box)),
     texts: () => strings(widget.render(ctx)), lockTexts: () => Object.values(widget.lockScreen).flatMap(fn => strings(fn(ctx))) };
 }
 function forecast(now = NOW) {
@@ -172,4 +172,71 @@ test("unavailable AQI does not emit negative detail heights in compact extra-lar
     }
   };
   inspect(x.widget.render(x.ctx));
+});
+
+test("changing the requested city coordinates cannot reuse a cached umbrella verdict", async () => {
+  const x = weather(forecast()); await x.load();
+  assert.ok(x.run("derive(ctx)"));
+  x.run("CITY.name = 'Renamed'"); // the request is unchanged
+  assert.ok(x.run("derive(ctx)"));
+  x.run("CITY.lat += 1"); x.offline();
+  await assert.rejects(x.load(), /Offline/);
+  assert.equal(x.run("derive(ctx)"), null);
+  assert.match(x.texts().join(" "), /Forecast unavailable/);
+  assert.doesNotMatch(x.lockTexts().join(" "), /Dry|No umbrella/);
+  x.online(); await x.load(); assert.ok(x.run("derive(ctx)"));
+});
+
+test("changing city coordinates suppresses cached AQI, pollen, gas and previous-city timestamps", async () => {
+  const x = air(airData()); await x.load();
+  assert.equal(x.run("nowAqi(ctx)"), 20);
+  x.run("CITY.lon += 1"); x.offline();
+  await assert.rejects(x.load(), /Offline/);
+  assert.equal(x.run("nowAqi(ctx)"), null);
+  assert.equal(x.run("pollenNow(ctx)"), null);
+  assert.deepEqual(x.run("gasNow(ctx)"), {});
+  assert.equal(x.run("forecastHours(ctx).length"), 0);
+  assert.match(x.texts().join(" "), /Reading unavailable/);
+  assert.doesNotMatch(x.texts().concat(x.lockTexts()).join(" "), /Clean air|Last reading/);
+  x.online(); await x.load(); assert.equal(x.run("nowAqi(ctx)"), 20);
+});
+
+test("old caches without a coordinate identity require a refresh", async () => {
+  const w = weather(forecast()); await w.load(); delete w.ctx.state.cityKey;
+  assert.equal(w.run("derive(ctx)"), null);
+  const a = air(airData()); await a.load(); delete a.ctx.state.a.cityKey;
+  assert.equal(a.run("nowAqi(ctx)"), null);
+});
+
+test("a snow weather code cannot produce a dry verdict when quantities are zero", async () => {
+  const d = forecast(), i = d.hourly.time.indexOf((Math.floor(NOW / H) + 1) * 3600);
+  d.hourly.weather_code[i] = 71; const x = weather(d); await x.load();
+  assert.equal(x.run("derive(ctx).kind"), "Snow");
+  assert.match(x.texts().join(" "), /Snow now/);
+});
+
+test("nonfinite precipitation is normalized before persistence", async () => {
+  const d = forecast(), stamp = (Math.floor(NOW / H) + 1) * 3600;
+  d.hourly.precipitation[d.hourly.time.indexOf(stamp)] = Infinity;
+  const x = weather(d); await x.load();
+  assert.equal(x.ctx.state.mm[x.ctx.state.t.indexOf(stamp)], null);
+  assert.equal(x.run("derive(ctx)"), null);
+});
+
+test("a finite but overflowing precipitation aggregate is unavailable", async () => {
+  const d = forecast(), i = d.hourly.time.indexOf((Math.floor(NOW / H) + 1) * 3600);
+  d.hourly.precipitation[i] = Number.MAX_VALUE;
+  d.hourly.precipitation[i+1] = Number.MAX_VALUE;
+  const x = weather(d); await x.load();
+  assert.equal(x.run("derive(ctx)"), null);
+  assert.match(x.texts().join(" "), /Incomplete forecast/);
+});
+
+test("an in-flight response cannot be labeled with coordinates changed during the request", async () => {
+  const w = weather(forecast()), a = air(airData());
+  const pendingWeather = w.load(), pendingAir = a.load();
+  w.run("CITY.lat += 1"); a.run("CITY.lon += 1");
+  await Promise.all([pendingWeather, pendingAir]);
+  assert.equal(w.run("derive(ctx)"), null);
+  assert.equal(a.run("nowAqi(ctx)"), null);
 });
