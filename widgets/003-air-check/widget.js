@@ -39,8 +39,9 @@ const airLine = v => (v == null ? "Waiting for data" : v <= 50 ? "Fine for every
 // Pollen grains per m³: [key, name, medium from, high from]. Rough bands for each kind.
 const POLLEN = [["grass", "Grass", 20, 50], ["birch", "Birch", 15, 90], ["alder", "Alder", 15, 90], ["olive", "Olive", 15, 90], ["mugwort", "Mugwort", 10, 50], ["ragweed", "Ragweed", 10, 50]];
 const LEVEL = ["Low", "Medium", "High", "No data"];
-// Pollutants in µg/m³: [key, name, fair from, poor from]. Rough bands.
-const GASES = [["pm", "Fine dust", 12.1, 35.5], ["pm10", "Coarse dust", 55, 155], ["o3", "Ozone", 100, 160], ["no2", "Nitrogen dioxide", 40, 90]];
+// Pollutants in µg/m³: [key, name, fair from, poor from]. Fine dust (PM2.5) follows the US EPA's AQI bands from May 2024
+// (good up to 9.0, unhealthy for sensitive groups from 35.5); the others are rough bands.
+const GASES = [["pm", "Fine dust", 9.1, 35.5], ["pm10", "Coarse dust", 55, 155], ["o3", "Ozone", 100, 160], ["no2", "Nitrogen dioxide", 40, 90]];
 const pollenOf = p => {   // { level, top, kinds: [{name, level}] } or null where the source has no pollen
   if (!p) return null;
   const kinds = POLLEN.filter(([k]) => p[k] != null).map(([k, name, mid, high]) => ({ name, v: p[k], level: p[k] >= high ? 2 : p[k] >= mid ? 1 : 0, r: p[k] / high }));

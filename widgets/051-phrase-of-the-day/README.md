@@ -1,6 +1,6 @@
 # 051 Phrase of the Day
 
-A useful Spanish phrase each day from a list of 102 built into the widget, with its meaning in English.
+A useful Spanish phrase each day from a list of 101 built into the widget, with its meaning in English.
 
 - **Small:** the phrase, its meaning, a button to hide or show the meaning, and Another.
 - **Medium:** adds a button to go back to today's phrase.

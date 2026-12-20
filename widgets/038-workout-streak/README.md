@@ -26,7 +26,7 @@ Then follow [docs/install.md](../../docs/install.md) to add it to your Home Scre
 
 ## Privacy
 
-The days you log are kept in the widget on your phone, up to 400 of them. Nothing is sent anywhere.
+The days you log are kept in the widget on your phone: the last 400 days in full, and for older days only your streak and best so far. Nothing is sent anywhere.
 
 ## Files
 

@@ -1,5 +1,5 @@
 // Big Day Countdown: days until a birthday, trip or deadline, from what you tell Claude in chat (data.json).
-// data.json: {"at": time, "days": [{"name": "Lisbon trip", "date": "YYYY-MM-DD", "every": "year" | ""}]}
+// data.json: {"at": time, "days": [{"name": "Beach trip", "date": "YYYY-MM-DD", "every": "year" | ""}]}
 const DAY = 86400000;
 const dayAt = (year, month, day) => Date.UTC(year, month - 1, day) / DAY;
 const FORMATS = new Map(), formatOf = (locale, options) => { const key = locale + JSON.stringify(options); if (!FORMATS.has(key)) FORMATS.set(key, new Intl.DateTimeFormat(locale, options)); return FORMATS.get(key); };
@@ -14,7 +14,8 @@ const dayOf = (when, zone) => {
 const partsOf = day => { const d = new Date(day * DAY); return { year: d.getUTCFullYear(), month: d.getUTCMonth() + 1, n: d.getUTCDate(), weekday: d.getUTCDay() }; };
 const sayDay = (day, locale, options = { weekday: "short", month: "short", day: "numeric" }) => formatOf(locale, { ...options, timeZone: "UTC" }).format(new Date(day * DAY));
 const count = (n, one, many = one + "s") => n + " " + (+n === 1 ? one : many);
-const nextOccurrence = (month, n, now, zone) => { const today = dayOf(now, zone), year = partsOf(today).year; for (let y = year; y <= year + 8; y++) { const day = dayAt(y, +month, +n); if (day >= today && partsOf(day).n === +n) return day; } return undefined; };
+// A yearly date that a year lacks (Feb 29) falls on that month's last day (Feb 28) in those years.
+const nextOccurrence = (month, n, now, zone) => { const today = dayOf(now, zone), year = partsOf(today).year; for (let y = year; y <= year + 8; y++) { const last = partsOf(dayAt(y, +month + 1, 0)).n, day = dayAt(y, +month, Math.min(+n, last)); if (day >= today) return day; } return undefined; };
 const midnights = (now, n = 3) => Array.from({ length: n }, (_, i) => { const d = new Date(now); return { at: new Date(d.getFullYear(), d.getMonth(), d.getDate() + i + 1).getTime() + 1000, state: {} }; });
 
 const FULL = { maxWidth: "infinity", maxHeight: "infinity" };

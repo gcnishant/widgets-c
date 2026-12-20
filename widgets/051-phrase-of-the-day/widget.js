@@ -5,7 +5,7 @@ Mucho gusto|Nice to meet you
 ¿Cómo te llamas?|What's your name?
 Me llamo Ana|My name is Ana
 ¿De dónde eres?|Where are you from?
-Soy de Chicago|I'm from Chicago
+Soy de Nueva York|I'm from New York
 ¿Hablas inglés?|Do you speak English?
 Hablo un poco de español|I speak a little Spanish
 No entiendo|I don't understand

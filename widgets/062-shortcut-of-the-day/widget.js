@@ -99,7 +99,7 @@ const SHORTCUTS = [
   ["Mac", "Text", ["⌥", "⌘", "C"], "Copy the text style"],
   ["Mac", "Text", ["⌥", "⌘", "V"], "Paste the text style"],
   ["Mac", "Text", ["⌘", "="], "Make the text bigger"],
-  ["Mac", "System", ["⌃", "Space"], "Next input language"],
+  ["Mac", "System", ["⌃", "Space"], "Previous input source"],
   ["Mac", "System", ["⌥", "⌘", "F5"], "Accessibility Shortcuts"],
   ["iPad", "System", ["Globe", "H"], "Home Screen"],
   ["iPad", "System", ["Globe", "A"], "Show or hide the Dock"],

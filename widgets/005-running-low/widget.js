@@ -67,8 +67,13 @@ widget = {
         hero("Running low", n ? count : "All stocked", 34, { color: n ? S.accent : S.ink }),
         withNames ? second(n ? fitList(low, 30) : "Nothing on the list", 15, { ...LEFT }) : null),
       Group({ margin: { trailing: -4 } }, tidy));
-    const grid = (w, gh) => { const rh = (gh - 24) / 4, tw = (w - 16) / 3;
-      return VStack({ spacing: 8, width: w, height: gh, margin: { horizontal: -1 } }, chunk(STAPLES, 3).map(r => HStack({ spacing: 8 }, r.map(nm => tile(nm, tw, rh))))); };
+    // The staples, 3 to a row. Up to 4 rows fill the space; more go on pages (3 rows in extra large), with the page arrows under them.
+    const rowsOf = Math.ceil(STAPLES.length / 3);
+    const grid = (w, gh, shown = 4) => { const tw = (w - 16) / 3;
+      if (rowsOf <= 4) { const rh = (gh - 8 * (rowsOf - 1)) / rowsOf;
+        return VStack({ spacing: 8, width: w, height: gh, margin: { horizontal: -1 } }, chunk(STAPLES, 3).map(r => HStack({ spacing: 8, maxWidth: "infinity", frameAlign: "leading" }, r.map(nm => tile(nm, tw, rh))))); }
+      const ph = Math.floor((gh - 24) / shown);
+      return VStack({ spacing: 0, width: w, height: gh, margin: { horizontal: -1 } }, List({ id: "staples", spacing: 0 }, chunk(STAPLES, 3).map(r => shelf(r, tw, ph)))); };
     const buyRow = name => HStack({ spacing: 8, height: 40, maxWidth: "infinity" },
       HStack({ spacing: 6, ...LEFT }, t(name, 15, "semibold", { fixedSize: true }), second("since " + sayDay(dayOf(ctx.state.low[name], ctx.timeZone), ctx.locale, { month: "short", day: "numeric" }), 13, { fixedSize: true })),
       Button({ action: "bought", args: { name }, label: "Bought, " + name }, t("Bought", 13, "semibold", { height: 32, padding: { horizontal: 12 }, clip: "capsule", border: { color: { color: S.ink, opacity: 0.2 }, width: 1 } })));
@@ -80,7 +85,7 @@ widget = {
       return HStack({ ...root, align: "top", spacing: 32 },
         VStack({ align: "leading", spacing: 16, width: col, maxHeight: "infinity" }, top(false), buyList()),
         grid(col + 2, H - 40)); }
-    if (xl) return VStack({ ...root, spacing: 16 }, top(false), grid(W - 38, 4 * 48 + 24), buyList());
+    if (xl) return VStack({ ...root, spacing: 16 }, top(false), grid(W - 38, rowsOf > 4 ? 3 * 56 + 24 : rowsOf * 48 + (rowsOf - 1) * 8, 3), buyList());
     return VStack({ ...root, spacing: 16 }, top(true), grid(W - 38, H - 40 - 85 - 16));
   },
   extraWide: ctx => widget.render(ctx),

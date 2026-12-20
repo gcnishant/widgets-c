@@ -8,7 +8,7 @@ Miles per gallon from the fill-ups you tell Claude, on a white pump-sign block.
 - **Extra large and iPad:** adds the bars for up to 10 fill-ups.
 - **Lock Screen:** the last fill-up's miles per gallon and your average.
 
-Each fill-up needs its date, the odometer and how much fuel went in, and can have its cost. Fill the tank to full each time: a fill-up's miles per gallon is the miles since the one before, divided by the fuel it took, so the first fill-up only starts the count. Two fill-ups at the same odometer count as one, and a figure over 150 mpg is left out as a typo. Set `"units": "metric"` in `data.json` for km, liters and L/100 km.
+Each fill-up needs its date, the odometer and how much fuel went in, and can have its cost. Fill the tank to full each time: a fill-up's miles per gallon is the miles since the one before, divided by the fuel it took, so the first fill-up only starts the count. Two fill-ups at the same odometer count as one, and a figure over 150 mpg is left out as a typo. Set `"units": "metric"` in `data.json` for km, liters and L/100 km. Costs show in your phone's region's currency, or set `"currency"` to a code such as `"EUR"`.
 
 ## Get it
 

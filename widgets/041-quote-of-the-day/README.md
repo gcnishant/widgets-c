@@ -29,7 +29,7 @@ Nothing is kept but which quote you're on, and nothing is sent anywhere. See [Qu
 
 ## Quotes
 
-All 121 quotes are in the public domain: each author died long ago (before 1950), and each quote comes from a work first published before 1929. Translations are old public-domain ones: George Long (Marcus Aurelius), James Legge (Confucius), Richard M. Gummere (Seneca), Benjamin Jowett (Plato) and W. D. Ross (Aristotle). Each quote carries its author and the work it comes from. Quotes often found online under famous names but not in their writings were left out, along with any whose exact words or source could not be placed.
+All 121 quotes are in the public domain in the United States: each author died long ago (before 1950), and each quote comes from a work first published before 1929. Translations are old ones: George Long (Marcus Aurelius), James Legge (Confucius) and Benjamin Jowett (Plato), which are public domain everywhere, and Richard M. Gummere (Seneca) and W. D. Ross (Aristotle), which are public domain in the United States because they were published before 1929. Gummere died in 1969 and Ross in 1971, so in countries that count 70 years after the author's death their translations stay in copyright until about 2040. Each quote carries its author and the work it comes from. Quotes often found online under famous names but not in their writings were left out, along with any whose exact words or source could not be placed.
 
 ## Files
 

@@ -8,7 +8,7 @@ Days until a birthday, trip or deadline that you set in the chat, as a big numbe
 - **Extra large and iPad:** adds the next 12 months as a line with a dot for each big day.
 - **Lock Screen:** the days to the next big day.
 
-A day that repeats each year, like a birthday, moves to its next year by itself. A one-time day says it's over for 3 days after it passes, then drops off.
+A day that repeats each year, like a birthday, moves to its next year by itself. A Feb 29 birthday counts down to Feb 28 in years without a Feb 29. A one-time day says it's over for 3 days after it passes, then drops off.
 
 ## Get it
 

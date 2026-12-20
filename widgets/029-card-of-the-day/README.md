@@ -16,7 +16,7 @@ Paste this into Claude in the Claude app, followed by the contents of [widget.js
 
 > Make me a Home Screen widget from the Card of the Day code below. Keep the code as it is. Here are my cards, one per line as front = back:
 
-Fill in your own details in place of the capital letters. Claude keeps them in the widget's `data.json`, which ships empty here. To change them later, tell Claude in the same chat, for example "update my widget with this".
+Put your cards on the lines after it, for example `Capital of Peru = Lima`. Claude keeps them in the widget's `data.json`, which ships empty here. To change them later, tell Claude in the same chat, for example "update my widget with this".
 
 Then follow [docs/install.md](../../docs/install.md) to add it to your Home Screen.
 

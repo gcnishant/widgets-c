@@ -79,7 +79,10 @@ function plan(ctx) {
 
 // Parts shared by the families. A clock face redraws each minute, so each family keeps to 13 parts.
 const col = (lines, font, weight, o = {}) => Text(lines.join("\n"), { font, weight, color: ink, lineLimit: lines.length, lineGap: 3, ...o });
-const states = (cities, w) => Dots({ data: cities.map(c => strength(c.s.v)), columns: 1, gap: 0.5, color: accent, width: w, label: "States: " + cities.map(c => c.code + " " + c.word).join(", ") });
+// One dot for each city row. The rows of text stand q apart (a line of the font plus its line gap), so each dot is q / 1.5 wide with
+// half a dot between: the dots then stand q apart too, and the offset centers each dot on its line of text.
+const states = (cities, q, font) => { const d = q / 1.5;
+  return Dots({ data: cities.map(c => strength(c.s.v)), columns: 1, gap: 0.5, color: accent, width: d, height: cities.length * q - q / 3, offset: { y: (font * 1.2 - d) / 2 }, label: "States: " + cities.map(c => c.code + " " + c.word).join(", ") }); };
 const table = (p, o = {}) => HStack({ spacing: 12, align: "top", maxWidth: "infinity", ...o },
   col(p.cities.map(c => c.name), 15, "semibold", LEFT),
   col(p.cities.map(c => c.word), 15, "regular", { color: gray }),
@@ -114,7 +117,7 @@ widget = {
     if (f === "small") {
       const q = 13 * 1.2 + 2;
       return VStack(root,
-        HStack({ spacing: 4, align: "top" }, states(p.cities, q),
+        HStack({ spacing: 4, align: "top" }, states(p.cities, q, 13),
           col(p.cities.map(c => c.code), 13, "regular", { color: muted, lineGap: 2 }),
           col(p.cities.map(c => c.time), 13, "semibold", { lineGap: 2, monospacedDigit: true, textAlign: "trailing", maxWidth: "infinity", frameAlign: "trailing" })),
         Spacer(),
@@ -123,7 +126,7 @@ widget = {
     if (f === "medium") {   // who is at work now at the left, the next overlap at the right
       const q = 15 * 1.2 + 3;
       return HStack({ ...root, spacing: 16, align: "top" },
-        HStack({ spacing: 8, align: "top" }, states(p.cities, q),
+        HStack({ spacing: 8, align: "top" }, states(p.cities, q, 15),
           col(p.cities.map(c => c.code), 15, "regular", { color: muted }),
           col(p.cities.map(c => c.time), 15, "semibold", { monospacedDigit: true, textAlign: "trailing", contentTransition: "numericText" })),
         VStack({ spacing: 8, align: "leading", ...LEFT },
