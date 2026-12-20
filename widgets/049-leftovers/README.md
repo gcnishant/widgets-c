@@ -5,16 +5,16 @@ Days since each dish went in the fridge, oldest first, from dishes and dates you
 - **Small:** the oldest dish's day count and state, with a Gone button. Turn the pages for the others.
 - **Medium:** two dishes a page, each with its tape label and a tick to mark it gone.
 - **Large:** the oldest dish on top, then the list.
-- **Extra large and iPad:** adds how many dishes are fresh, to use soon and too old.
-- **Lock Screen:** how many leftovers to use soon.
+- **Extra large and iPad:** adds how many dishes were stored 0–2 days ago, are due for a reminder, are past 4 days, or need their date checked.
+- **Lock Screen:** how many leftovers need your attention.
 
-The colors follow the common food-safety advice to eat leftovers within 3 to 4 days. It's a reminder, not a safety check: when in doubt, throw it out. Gone is a mark on the widget only, and Undo takes back the last one.
+The date reminders follow the [USDA's leftover storage guidance](https://ask.fsis.usda.gov/article/How-do-I-handle-leftovers-safely). Age alone does not establish food safety; refrigeration temperature and handling matter. It's a reminder, not a safety check. Invalid or future storage dates remain visible as "Check date" rather than being marked fresh. A future date stays flagged until corrected or the batch is re-added, even after that date arrives. Gone is a mark on the widget only, and Undo takes back the last one. If you have identical dishes from the same date, ask Claude to give each batch a stable unique ID; changing the number of indistinguishable batches can require confirming Gone marks again.
 
 ## Get it
 
 Paste this into Claude in the Claude app, followed by the contents of [widget.js](widget.js):
 
-> Make me a Home Screen widget from the Leftovers code below. Keep the code as it is. In the fridge now: ______ (dish and the day it went in).
+> Make me a Home Screen widget from the Leftovers code below. Keep the code as it is. In the fridge now: ______ (dish and the day it went in, as YYYY-MM-DD). Give each batch a unique stable ID and keep it when updating the feed.
 
 Claude keeps them in the widget's `data.json`, which ships empty here. To add a dish later, tell Claude in the same chat, for example "soup went in today".
 
