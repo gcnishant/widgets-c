@@ -1,0 +1,26 @@
+{
+ "skill": "48b56b1a.31ce253a",
+ "harness": "1.1",
+ "name": "Make 24",
+ "prompt": "Four numbers a day to combine into 24.",
+ "look": {
+  "level": 4,
+  "style": "Card table",
+  "idea": "Today's four numbers, and whether I've made 24",
+  "hero": "the four number cards",
+  "archetype": "tiles",
+  "palette": "light green felt with deeper green cards and dark green ink; deep green in dark mode",
+  "type": "rounded"
+ },
+ "hosts": [],
+ "location": false,
+ "settings": [],
+ "connector": null,
+ "updates": [
+  {
+   "kind": "clock",
+   "origin": "inferred",
+   "every": 1440
+  }
+ ]
+}
