@@ -2,9 +2,13 @@
   "_about": "Allowlists for .github/scripts/check_widgets.py. Every widget gets no network, no location and no connector unless it is named here. Widening any list is a privacy change, so read a PR that edits this file closely.",
   "hosts": {
     "001-coding-streak": ["github.com"],
-    "002-umbrella-today": ["api.open-meteo.com"],
-    "003-air-check": ["air-quality-api.open-meteo.com"],
+    "002-umbrella-today": ["api.open-meteo.com", "open-meteo.com"],
+    "003-air-check": ["air-quality-api.open-meteo.com", "open-meteo.com"],
     "004-parking-meter": ["maps.apple.com"]
+  },
+  "link_only_hosts": {
+    "002-umbrella-today": ["open-meteo.com"],
+    "003-air-check": ["open-meteo.com"]
   },
   "may_fetch": ["001-coding-streak", "002-umbrella-today", "003-air-check"],
   "location": ["004-parking-meter"],

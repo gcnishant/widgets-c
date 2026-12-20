@@ -12,13 +12,13 @@ The widget goes by your own phone's date and time zone, and turns to the new day
 
 ## Data and licensing
 
-The month-length table incorporates data from [medic/bikram-sambat](https://github.com/medic/bikram-sambat) (BS 2075–2090, [Apache-2.0](../../docs/licenses/bikram-sambat-Apache-2.0.txt)) and [npdatetime v0.2.4](https://github.com/4mritGiri/npdatetime/tree/v0.2.4) (BS 2091–2095, [MIT](../../docs/licenses/npdatetime-MIT.txt)). The values were extracted and reformatted as a JavaScript table. Retain these notices and license texts when redistributing the widget. See [third-party notices](../../docs/third-party-notices.md).
+The month-length table incorporates data from [medic/bikram-sambat](https://github.com/medic/bikram-sambat) (BS 2075–2090, [Apache-2.0](../../docs/licenses/bikram-sambat-Apache-2.0.txt)) and [npdatetime v0.2.4](https://github.com/4mritGiri/npdatetime/tree/v0.2.4) (BS 2091–2095, [MIT](../../docs/licenses/npdatetime-MIT.txt)). The values were extracted and reformatted as a JavaScript table. The standalone [widget.js](widget.js) contains the complete applicable license texts (including the repository’s MIT license) in its final comment. Keep the comment and source notices intact when copying or redistributing it. See [third-party notices](../../docs/third-party-notices.md).
 
 ## Get it
 
-Paste this into Claude in the Claude app, followed by the contents of [widget.js](widget.js):
+Paste this into Claude in the Claude app, followed by the full contents of [widget.js](widget.js), including its final license comment:
 
-> Make me a Home Screen widget from the Nepali Date code below. Keep the code as it is.
+> Make me a Home Screen widget from the Nepali Date code below. Keep the code and all source and license comments as they are.
 
 Then follow [docs/install.md](../../docs/install.md) to add it to your Home Screen.
 

@@ -9,6 +9,9 @@ const validValue = v => typeof v === "number" && Number.isFinite(v) && v >= 0;
 const validStamp = t => Number.isSafeInteger(t) && t > 0 && t < 8640000000000000;
 const fromSeconds = t => Number.isSafeInteger(t) && validStamp(t * 1000) ? t * 1000 : null;
 const SHORT = CITY.short || CITY.name;
+// Air and pollen bands are derived from the forecast; the source page credits CAMS and links the licence.
+const SOURCE = "https://open-meteo.com/en/docs/air-quality-api";
+const sourceLink = child => Link(SOURCE, child);
 // A forecast from another city must never masquerade as this city's reading.
 const cityKey = () => [CITY.lat.toFixed(2), CITY.lon.toFixed(2)].join(",");
 const dayAt = (year, month, day) => Date.UTC(year, month - 1, day) / DAY;
@@ -141,11 +144,14 @@ widget = {
   },
   extraWide: ctx => widget.render(ctx),
   lockScreen: {
-    circular: ctx => { const lv = airLevel(nowAqi(ctx)); return VStack({ spacing: 0 }, Icon("wind", { font: 20, label: "Air" }), Text(lv === 3 ? "No data" : hasCurrentAQI(ctx) ? ["Good", "Fair", "Poor"][lv] : ["Good est.", "Fair est.", "Poor est."][lv], { font: 15, weight: "semibold", lineLimit: 1, minScale: 0.6 })); },
-    rectangular: ctx => { const lv = airLevel(nowAqi(ctx)), pl = pollenNow(ctx); return VStack({ align: "leading", spacing: 0, maxWidth: "infinity", frameAlign: "leading" },
-      Text("Air · " + SHORT, { font: 15, weight: "semibold", lineLimit: 1, minScale: 0.8 }), Text(lv !== 3 && !hasCurrentAQI(ctx) ? "Forecast: " + AIR_WORD[lv] : AIR_WORD[lv], { font: 15, lineLimit: 1, minScale: 0.6 }),
-      Text(!ctx.state.a ? "Checking soon" : !currentFresh(ctx) ? "Pollen unavailable" : pl ? "Pollen " + LEVEL[pl.level].toLowerCase() : "No pollen data", { font: 15, lineLimit: 1, minScale: 0.6, color: "secondary" })); },
-    inline: ctx => { const v = nowAqi(ctx), pl = pollenNow(ctx); return Text(v == null ? "Air: unavailable" : (hasCurrentAQI(ctx) ? "Air " : "Air forecast: ") + ["clean", "fair", "poor"][airLevel(v)] + (pl ? " · Pollen " + LEVEL[pl.level].toLowerCase() : ""), { lineLimit: 1 }); },
+    circular: ctx => { const lv = airLevel(nowAqi(ctx)); return sourceLink(VStack({ spacing: 0 },
+      Text(lv === 3 ? "No data" : hasCurrentAQI(ctx) ? ["Good", "Fair", "Poor"][lv] : ["Good est.", "Fair est.", "Poor est."][lv], { font: 15, weight: "semibold", lineLimit: 1, minScale: 0.6 }),
+      Text("Open-Meteo", { font: 10, lineLimit: 1, minScale: 0.65 }), Text("CAMS", { font: 10, lineLimit: 1 }))); },
+    rectangular: ctx => { const lv = airLevel(nowAqi(ctx)), pl = pollenNow(ctx); return sourceLink(VStack({ align: "leading", spacing: 0, maxWidth: "infinity", frameAlign: "leading" },
+      Text((lv !== 3 && !hasCurrentAQI(ctx) ? "Forecast: " + AIR_WORD[lv] : AIR_WORD[lv]) + " · " + SHORT, { font: 15, weight: "semibold", lineLimit: 1, minScale: 0.65 }),
+      Text(!ctx.state.a ? "Checking soon" : !currentFresh(ctx) ? "Pollen unavailable" : pl ? "Pollen " + LEVEL[pl.level].toLowerCase() : "No pollen data", { font: 15, lineLimit: 1, minScale: 0.6 }),
+      Text("Open-Meteo · CAMS", { font: 12, lineLimit: 1, minScale: 0.7, color: "secondary" }))); },
+    inline: ctx => { const v = nowAqi(ctx); return sourceLink(Text((v == null ? "Air unavailable" : ["Clean", "Fair", "Poor"][airLevel(v)] + (hasCurrentAQI(ctx) ? "" : " est.")) + " · Open-Meteo/CAMS", { lineLimit: 1, minScale: 0.6 })); },
   },
   render(ctx) {
     const f = ctx.family, a = ctx.state.a, W = ctx.width, H = ctx.height, v = nowAqi(ctx), al = a ? airLevel(v) : 3, pl = pollenNow(ctx), gas = gasNow(ctx), plv = pl ? pl.level : 3;
@@ -156,7 +162,11 @@ widget = {
       Icon(air ? "wind" : "leaf", { font: d >= 44 ? 28 : 17, style: "fill", color: "#1A1A1A" }));
     let airWord = a ? AIR_WORD[al] : "Checking", airSub = v == null ? unavailableLine(ctx) : hasCurrentAQI(ctx) ? airLine(v) : "Hourly forecast";
     const place = CITY.name;
-    const credit = second("Air data by Open-Meteo, Copernicus CAMS", 13, { color: muted, height: 16, ...LEFT });
+    const credit = (compact = false) => sourceLink(compact
+      ? VStack({ spacing: 0, align: "leading", ...LEFT },
+          second("Open-Meteo · CAMS", 10, { color: L.ink, minScale: 0.8, ...LEFT }),
+          second("CC BY 4.0", 10, { color: L.ink, ...LEFT }))
+      : second("Open-Meteo · Copernicus CAMS · CC BY 4.0", 11, { color: L.ink, height: 16, minScale: 0.7, ...LEFT }));
     const again = round("arrow-clockwise", "Refresh", "refresh", {}, { frameAlign: "topTrailing" });
     const left = 168;
     // Air leads at the left, pollen stands beside it at the right.
@@ -168,13 +178,13 @@ widget = {
       second(!a ? "Waiting for data" : !currentFresh(ctx) ? "Pollen unavailable" : pollenLine(pl), 13, { lineLimit: 2 }));
     const top = (h, btn = true) => ZStack({ align: "topTrailing", height: h, ...LEFT }, HStack({ align: "top", spacing: 12, ...FULL }, airBlock(h > 110 ? 44 : 40), pollenBlock(false)), btn ? again : null);
 
-    if (f === "small") return VStack({ ...root, align: "leading", spacing: 4 },
-      lamp(al, 48, true), Spacer({ minLength: 0 }),
+    if (f === "small") return VStack({ ...root, align: "leading", spacing: 2 },
+      lamp(al, 32, true), Spacer({ minLength: 0 }),
       t(airWord, 17, "bold", { accentable: true, minScale: 0.8 }),
       HStack({ spacing: 6, ...LEFT }, Circle({ fill: LOOKS[plv].dot, width: 9, height: 9 }), second(!a ? "Pollen soon" : !currentFresh(ctx) ? "Pollen unavailable" : pl ? "Pollen " + LEVEL[plv].toLowerCase() : "No pollen data", 15, { minScale: 0.85 })),
-      second(v == null && a ? unavailableLine(ctx) : v != null && !hasCurrentAQI(ctx) ? "Hourly forecast" : place, a && !hasCurrentAQI(ctx) ? 13 : 15, { color: muted, lineLimit: 1, minScale: 0.75 }));
+      second(v == null && a ? unavailableLine(ctx) : v != null && !hasCurrentAQI(ctx) ? "Hourly forecast" : place, a && !hasCurrentAQI(ctx) ? 13 : 15, { color: muted, lineLimit: 1, minScale: 0.75 }), credit(true));
 
-    if (f === "medium") return VStack({ ...root, align: "leading" }, top(122));
+    if (f === "medium") return VStack({ ...root, align: "leading", spacing: 4 }, top(98), credit());
 
     // Large and up: the next 12 hours as bars, then the details by kind.
     let zone = a?.zone ?? ctx.timeZone;
@@ -207,7 +217,7 @@ widget = {
 
     if (f === "extraWide") {
       const col = (W - 40 - 32) / 2;
-      return HStack({ ...root, align: "top", spacing: 32 }, VStack({ width: col, maxHeight: "infinity", spacing: 16 }, top(topH, false), Spacer({ minLength: 0 }), chart, credit),
+      return HStack({ ...root, align: "top", spacing: 32 }, VStack({ width: col, maxHeight: "infinity", spacing: 16 }, top(topH, false), Spacer({ minLength: 0 }), chart, credit()),
         ZStack({ align: "topTrailing", width: col, maxHeight: "infinity" }, list(room - 32, Header({ height: 32, padding: { trailing: 32 } }, Text("Details", { font: 17, weight: "semibold", lineLimit: 1, minScale: 0.8, maxWidth: "infinity", frameAlign: "leading" }))), again));
     }
     if (xl) {
@@ -218,10 +228,10 @@ widget = {
       const tiles = HStack({ spacing: 8, height: 62, ...LEFT }, days.map(d => VStack({ align: "leading", spacing: 4, padding: 12, background: L.halo, cornerRadius: 16, maxWidth: "infinity", height: 62 },
         second(sayDay(d.dd, ctx.locale, { weekday: "short" }), 13), HStack({ spacing: 6 }, Circle({ fill: LOOKS[airLevel(d.max)].dot, width: 9, height: 9 }), t(d.max == null ? "No data" : d.max <= 50 ? "Clean" : d.max <= 100 ? "Fair" : "Poor", 15, "semibold")))));
       const daysH = 16 + 6 + 62;
-      return VStack({ ...root, align: "leading", spacing: 16 }, top(topH), chart, VStack({ align: "leading", spacing: 6, height: daysH, ...LEFT }, second("Days ahead, worst hour", 13), tiles), list(room - topH - chartH - daysH - 48 - 32), credit);
+      return VStack({ ...root, align: "leading", spacing: 16 }, top(topH), chart, VStack({ align: "leading", spacing: 6, height: daysH, ...LEFT }, second("Days ahead, worst hour", 13), tiles), list(room - topH - chartH - daysH - 48 - 32), credit());
     }
     // Large: no room for the bars beside 6 rows, so the forecast says its word in the air's line.
     if (hasCurrentAQI(ctx) && next.length && airLevel(worst[1]) > al) airSub = AIR_WORD[airLevel(worst[1])] + " at " + hour(worst[0]);
-    return VStack({ ...root, align: "leading", spacing: 16 }, top(topH), list(room - topH - 16 - 32), credit);
+    return VStack({ ...root, align: "leading", spacing: 16 }, top(topH), list(room - topH - 16 - 32), credit());
   },
 };
