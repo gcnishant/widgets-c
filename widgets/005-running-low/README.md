@@ -25,7 +25,9 @@ To use your own staples, add: "Change the staples to ______." Then follow [docs/
 
 ## Privacy
 
-Your list stays in the widget on your phone. Nothing is sent anywhere.
+Your list stays in widget state. The checked-in widget code makes no web requests.
+
+See [privacy and data handling](../../docs/privacy.md) for host-app behavior.
 
 ## Files
 

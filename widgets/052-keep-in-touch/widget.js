@@ -1,4 +1,4 @@
-// Keep in Touch: days since you last talked to the people you pick, from what you tell Claude in chat (data.json). "Talked" sets today, on this widget only. Names are hidden on a locked iPhone when Lock Screen widgets are off.
+// Keep in Touch: days since you last talked to the people you pick, from what you tell Claude in chat (data.json). "Talked" sets today, on this widget only. The code uses privacy flags for names.
 // data.json: {"at": time, "people": [{"name": "Mom", "last": "YYYY-MM-DD", "every": 14}]}. "every" is how often you'd like to talk, in days.
 const EVERY = 14; // when "every" is missing
 const FULL = { maxWidth: "infinity", maxHeight: "infinity" };

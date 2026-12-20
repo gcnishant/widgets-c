@@ -1,4 +1,4 @@
-// Pixel Doodle: an 8-by-8 pegboard you tap to draw on, with 4 colors, undo and clear. The drawing stays on the phone.
+// Pixel Doodle: an 8-by-8 pegboard you tap to draw on, with 4 colors, undo and clear. The drawing is saved in widget state.
 const FULL = { maxWidth: "infinity", maxHeight: "infinity" };
 const system = ({ ground = { light: "#FFFFFF", dark: "#1F1F1F" }, well = { light: "#F4F4F4", dark: "#2C2C2C" }, ink = { light: "#1A1A1A", dark: "#EFEFEF" }, gray = { light: "#1A1A1AB3", dark: "#EFEFEFB3" }, accent = ink, muted = { light: "#1A1A1A9E", dark: "#EFEFEF8C" } } = {}) => {
   const t = (s, font, weight, o = {}) => Text(String(s), { font, weight, color: ink, lineLimit: 1, ...o });

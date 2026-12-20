@@ -26,7 +26,9 @@ Then follow [docs/install.md](../../docs/install.md) to add it to your Home Scre
 
 ## Privacy
 
-Nothing leaves your phone. It keeps nothing on the phone: it works out the date fresh each time from the phone's clock.
+The checked-in widget code makes no web requests. It saves no widget state: it works out the date fresh each time from the phone's clock.
+
+See [privacy and data handling](../../docs/privacy.md) for host-app behavior.
 
 ## Files
 

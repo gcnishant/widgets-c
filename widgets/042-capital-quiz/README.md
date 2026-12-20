@@ -27,7 +27,9 @@ Then follow [docs/install.md](../../docs/install.md) to add it to your Home Scre
 
 ## Privacy
 
-Your answers are kept in the widget on your phone for 14 days. Nothing is sent anywhere. No flags or emblems are drawn.
+Your answers are kept in widget state for 14 days. The checked-in widget code makes no web requests. No flags or emblems are drawn.
+
+See [privacy and data handling](../../docs/privacy.md) for host-app behavior.
 
 ## Files
 

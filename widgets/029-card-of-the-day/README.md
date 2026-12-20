@@ -28,7 +28,9 @@ Then follow [docs/install.md](../../docs/install.md) to add it to your Home Scre
 
 ## Privacy
 
-Your cards and progress stay in the widget on your phone, and nothing is sent anywhere.
+Your cards come from the data feed; progress is kept in widget state. The checked-in widget code makes no web requests.
+
+Information entered in Claude chat is handled under the host's privacy and retention policies. See [privacy and data handling](../../docs/privacy.md) for host-app behavior.
 
 ## Files
 

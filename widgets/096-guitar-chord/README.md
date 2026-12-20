@@ -25,7 +25,9 @@ Then follow [docs/install.md](../../docs/install.md) to add it to your Home Scre
 
 ## Privacy
 
-Nothing leaves your phone. It only remembers which chord you are browsing today, and that resets at midnight.
+The checked-in widget code makes no web requests. It only remembers which chord you are browsing today, and that resets at midnight.
+
+See [privacy and data handling](../../docs/privacy.md) for host-app behavior.
 
 ## Files
 

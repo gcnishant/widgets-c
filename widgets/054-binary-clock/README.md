@@ -25,7 +25,9 @@ Then follow [docs/install.md](../../docs/install.md) to add it to your Home Scre
 
 ## Privacy
 
-Nothing leaves your phone. The time comes from the phone's own clock.
+The checked-in widget code makes no web requests. The time comes from the phone's own clock.
+
+See [privacy and data handling](../../docs/privacy.md) for host-app behavior.
 
 ## Files
 

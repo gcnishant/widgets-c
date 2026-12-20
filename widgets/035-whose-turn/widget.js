@@ -1,4 +1,4 @@
-// Whose Turn: a chore rotation that lives only on this iPhone. Nothing is sent anywhere.
+// Whose Turn: a chore rotation backed by widget state. The widget makes no web requests.
 // SET UP HERE. Tell Claude your household and it fills these in:
 // PEOPLE: who takes turns, in the order a turn passes (placeholder names).
 // CHORES: each chore passes through PEOPLE on its own; chore 1 starts with person 1, chore 2 with person 2, and so on.

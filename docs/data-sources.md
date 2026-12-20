@@ -38,7 +38,7 @@ Every outside source a widget reads, what its terms are, and why it was picked. 
 - **Address:** `https://maps.apple.com/?ll=LATITUDE,LONGITUDE&q=Parked%20car`, built from the spot saved when you tapped Parked.
 - **How often:** never by itself. The link opens only when you tap your saved spot, and then Apple Maps shows it.
 - **What it is:** Apple's documented [Maps URL](https://developer.apple.com/documentation/mapkit/unified-map-urls) for opening a place in the Maps app. Nothing is fetched, and it needs no key.
-- **Privacy:** the widget reads your location once, when you tap Parked, and keeps it on your phone. It doesn't look up a street name, so no service sees the spot until you tap it to open Maps.
+- **Privacy:** the widget requests location once per Parked action (including the Park here control), without a place-name lookup. It stores the current spot and accuracy in widget state and includes the coordinates in a user-opened Apple Maps link. The host controls access and storage; see [privacy and data handling](privacy.md).
 
 ## Built-in text
 
@@ -87,7 +87,7 @@ Every outside source a widget reads, what its terms are, and why it was picked. 
 
 - **Used by:** [014 Bills Due](../widgets/014-bills-due/), [017 Big Day Countdown](../widgets/017-big-day-countdown/), [024 Sober Days](../widgets/024-sober-days/), [025 Cycle Day](../widgets/025-cycle-day/), [028 Safe to Spend](../widgets/028-safe-to-spend/), [029 Card of the Day](../widgets/029-card-of-the-day/), [047 Birthday List](../widgets/047-birthday-list/), [048 Library Due](../widgets/048-library-due/), [049 Leftovers](../widgets/049-leftovers/) and [052 Keep in Touch](../widgets/052-keep-in-touch/).
 - **What it is:** your own details, like a start date, a budget or your flashcards. Claude puts them in the widget's `data.json` when you tell it in the chat.
-- **Privacy:** these widgets make no web requests. The `data.json` in this repo is empty, and a filled copy should never be committed.
+- **Privacy:** these widgets make no web requests. The checked-in `data.json` templates omit personal values, and a filled copy should never be committed. Information entered in Claude chat is subject to the host's privacy and retention policies; see [privacy and data handling](privacy.md).
 
 ## Worked out on the phone
 

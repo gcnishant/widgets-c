@@ -27,7 +27,9 @@ Then follow [docs/install.md](../../docs/install.md) to add it to your Home Scre
 
 ## Privacy
 
-Nothing leaves your phone. The widget keeps only a count from 0 to 3 for each day, for about a year.
+The checked-in widget code makes no web requests. The widget keeps only a count from 0 to 3 for each day, for about a year.
+
+See [privacy and data handling](../../docs/privacy.md) for host-app behavior.
 
 ## Files
 

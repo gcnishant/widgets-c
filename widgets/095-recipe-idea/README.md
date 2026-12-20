@@ -25,7 +25,9 @@ Then follow [docs/install.md](../../docs/install.md) to add it to your Home Scre
 
 ## Privacy
 
-Nothing leaves your phone. It only remembers how many times you tapped Another idea today in each widget size, and starts fresh each day.
+The checked-in widget code makes no web requests. It only remembers how many times you tapped Another idea today in each widget size, and starts fresh each day.
+
+See [privacy and data handling](../../docs/privacy.md) for host-app behavior.
 
 ## Files
 

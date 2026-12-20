@@ -1,4 +1,4 @@
-// Tip Splitter: each person's share of a bill with the tip. Bill, tip and people are set by taps, and nothing leaves the phone.
+// Tip Splitter: each person's share of a bill with the tip. Bill, tip and people are set by taps. The widget makes no web requests.
 const CURRENCY = "USD";          // your currency code
 const TIPS = [15, 18, 20, 25];   // tip choices in percent
 const MAX_PEOPLE = 12;

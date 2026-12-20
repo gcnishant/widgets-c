@@ -1,4 +1,4 @@
-// Sticky Note: one short note that you set by telling Claude in chat. It lives in data.json and stays on your phone.
+// Sticky Note: one short note that you set by telling Claude in chat. The note comes from the data feed; the host handles storage.
 // data.json: {"at": the time the note was set, "note": "Call the plumber about the sink"}. Up to 100 characters. An empty note shows the empty state.
 const FULL = { maxWidth: "infinity", maxHeight: "infinity" };
 const system = ({ ground = { light: "#FFFFFF", dark: "#1F1F1F" }, well = { light: "#F4F4F4", dark: "#2C2C2C" }, ink = { light: "#1A1A1A", dark: "#EFEFEF" }, gray = { light: "#1A1A1AB3", dark: "#EFEFEFB3" }, accent = ink, muted = { light: "#1A1A1A9E", dark: "#EFEFEF8C" } } = {}) => {
@@ -68,7 +68,7 @@ widget = {
       VStack({ align: "leading", spacing: 8, ...FULL, padding: { horizontal: 20, top: 14, bottom: 20 } }, head,
         HStack({ spacing: 32, ...FULL, align: "top" }, VStack({ width: (W - 72) / 2, maxHeight: "infinity", frameAlign: "topLeading" }, text),
           VStack({ align: "leading", spacing: 8, ...FULL }, Icon("note", { font: 48, style: "duotone", color: S.ink, fill: S.well, label: "Sticky note" }), Spacer(),
-            t(note ? note.length + " of 100 characters" : "Up to 100 characters", 15, "semibold"), second("Kept on this phone, sent nowhere", 15)))));
+            t(note ? note.length + " of 100 characters" : "Up to 100 characters", 15, "semibold"), second("From Claude chat", 15)))));
     return ZStack({ ...S.root, padding: 0, fullBleed: true, align: "topLeading" }, corner(W, H, 36),
       VStack({ ...FULL, padding: { horizontal: 20, top: 14, bottom: 20 } }, column(W - 40)));
   },

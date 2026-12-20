@@ -26,7 +26,9 @@ Then follow [docs/install.md](../../docs/install.md) to add it to your Home Scre
 
 ## Privacy
 
-Only the days you mark are kept, in the widget on your phone, for 60 days. Nothing you write goes into the widget, and nothing is sent anywhere. The 128 prompts are original, written for this repo and shared under its MIT license. None touch religion, health, weight, money or trauma.
+Only the days you mark are kept, in widget state, for 60 days. Nothing you write goes into the widget. The checked-in widget code makes no web requests. The 128 prompts are original, written for this repo and shared under its MIT license. None touch religion, health, weight, money or trauma.
+
+See [privacy and data handling](../../docs/privacy.md) for host-app behavior.
 
 ## Files
 

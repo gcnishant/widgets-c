@@ -26,7 +26,9 @@ Then follow [docs/install.md](../../docs/install.md) to add it to your Home Scre
 
 ## Privacy
 
-It reads only the clock on your phone. Nothing is stored or sent anywhere.
+It reads only the clock on your phone. The checked-in widget code saves no widget state and makes no web requests.
+
+See [privacy and data handling](../../docs/privacy.md) for host-app behavior.
 
 ## Files
 

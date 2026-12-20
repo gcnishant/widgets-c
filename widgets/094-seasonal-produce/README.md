@@ -25,7 +25,9 @@ Then follow [docs/install.md](../../docs/install.md) to add it to your Home Scre
 
 ## Privacy
 
-Nothing leaves your phone. It only remembers which month you are looking at in each widget size, and goes back to the current month when a new month starts.
+The checked-in widget code makes no web requests. It only remembers which month you are looking at in each widget size, and goes back to the current month when a new month starts.
+
+See [privacy and data handling](../../docs/privacy.md) for host-app behavior.
 
 ## Files
 

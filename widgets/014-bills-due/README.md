@@ -28,7 +28,9 @@ Then follow [docs/install.md](../../docs/install.md) to add it to your Home Scre
 
 ## Privacy
 
-The widget makes no web requests and links to no bank. Your bills live in the widget's `data.json`, which Claude fills when you tell it in the chat. The `data.json` in this repo is empty, and a filled copy should never be committed. Amounts are hidden on a locked iPhone if you turn off Lock Screen Widgets in Settings.
+The widget makes no web requests and links to no bank. Your bills live in the widget's `data.json`, which Claude fills when you tell it in the chat. The checked-in `data.json` omits personal values, and a filled copy should never be committed. The code uses privacy flags for sensitive display values; review Lock Screen access settings and verify visibility on your device before using real data.
+
+Information entered in Claude chat is handled under the host's privacy and retention policies. See [privacy and data handling](../../docs/privacy.md) for host-app behavior.
 
 ## Data source
 

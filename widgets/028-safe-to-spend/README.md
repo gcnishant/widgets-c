@@ -9,7 +9,7 @@ What's left of this week's spending budget, and what that leaves per day until t
 - **Lock Screen:** what's left to spend.
 - **Control:** an Add 5 button for Control Center, the Lock Screen or the Action button.
 
-The budget, currency and spends come from what you tell Claude. The quick buttons add small spends on the phone, and Undo removes the last one. Only this week's spends count. Every valid in-week entry counts toward the totals; the receipt shows the latest 40 entries. Use calendar dates in `YYYY-MM-DD` format for feed spends. A spend added with a quick button is kept only on the phone, so don't tell Claude about it too, or it counts twice. The week starts on Monday or Sunday if you say so, else on your region's first day.
+The budget, currency and spends come from what you tell Claude. The quick buttons add small spends on the phone, and Undo removes the last one. Only this week's spends count. Every valid in-week entry counts toward the totals; the receipt shows the latest 40 entries. Use calendar dates in `YYYY-MM-DD` format for feed spends. A spend added with a quick button is kept in widget state rather than the chat-provided feed, so don't tell Claude about it too, or it counts twice. The week starts on Monday or Sunday if you say so, else on your region's first day.
 
 Enter positive budget and spend amounts. Amounts are rounded to the nearest cent; values that round to zero or exceed one trillion currency units, malformed amounts for the current week, and totals above that limit show “Check amounts” instead of an unreliable balance. Correct the feed to restore the balance. The daily estimate is rounded down to the nearest cent; balances and totals are shown to cents when needed (compact Lock Screen amounts may be abbreviated). This widget only does arithmetic on what you tell it. It gives no financial advice.
 
@@ -31,7 +31,9 @@ Then follow [docs/install.md](../../docs/install.md) to add it to your Home Scre
 
 ## Privacy
 
-Every amount and spend is marked private, so iOS hides it on a locked phone when Lock Screen Widgets is turned off in Settings > Face ID (or Touch ID) & Passcode. Your budget and spends stay in the widget on your phone. It never connects to a bank, and nothing is sent anywhere.
+The code uses privacy flags for sensitive display values; review Lock Screen access settings and verify visibility on your device before using real data. Your budget and feed spends are supplied through Claude; quick-button spends are kept in widget state. It never connects to a bank. The checked-in widget code makes no web requests.
+
+Information entered in Claude chat is handled under the host's privacy and retention policies. See [privacy and data handling](../../docs/privacy.md) for host-app behavior.
 
 ## Files
 

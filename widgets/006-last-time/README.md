@@ -33,7 +33,9 @@ To track your own things, add: "Change the items to ______, each with how often 
 
 ## Privacy
 
-The dates you tap are kept in the widget on your phone. Nothing is sent anywhere, and the widget starts with no dates filled in.
+The dates you tap are kept in widget state. The checked-in widget code makes no web requests, and the widget starts with no dates filled in.
+
+See [privacy and data handling](../../docs/privacy.md) for host-app behavior.
 
 ## Files
 

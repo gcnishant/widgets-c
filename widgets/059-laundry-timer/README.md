@@ -27,7 +27,9 @@ Then follow [docs/install.md](../../docs/install.md) to add it to your Home Scre
 
 ## Privacy
 
-Nothing leaves your phone. The widget keeps the two timers, your loads per day for two weeks and your last 8 loads.
+The checked-in widget code makes no web requests. The widget keeps the two timers, your loads per day for two weeks and your last 8 loads.
+
+See [privacy and data handling](../../docs/privacy.md) for host-app behavior.
 
 ## Files
 

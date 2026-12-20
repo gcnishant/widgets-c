@@ -1,4 +1,4 @@
-// Birthday List: the next birthdays, soonest first, from names and dates you tell Claude in chat (data.json). Names and dates are hidden on a locked iPhone when Lock Screen widgets are off.
+// Birthday List: the next birthdays, soonest first, from names and dates you tell Claude in chat (data.json). The code uses privacy flags for names and dates.
 // data.json: {"at": time, "people": [{"name": "Sam", "date": "MM-DD" or "YYYY-MM-DD"}]}. A year is never shown or used.
 const FULL = { maxWidth: "infinity", maxHeight: "infinity" };
 const system = ({ ground = { light: "#FFFFFF", dark: "#1F1F1F" }, well = { light: "#F4F4F4", dark: "#2C2C2C" }, ink = { light: "#1A1A1A", dark: "#EFEFEF" }, gray = { light: "#1A1A1AB3", dark: "#EFEFEFB3" }, accent = ink, muted = { light: "#1A1A1A9E", dark: "#EFEFEF8C" } } = {}) => {

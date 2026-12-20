@@ -23,7 +23,9 @@ Then follow [docs/install.md](../../docs/install.md) to add it to your Home Scre
 
 ## Privacy
 
-Nothing leaves your phone. The 113 words are built into the widget.
+The checked-in widget code makes no web requests. The 113 words are built into the widget.
+
+See [privacy and data handling](../../docs/privacy.md) for host-app behavior.
 
 ## Files
 

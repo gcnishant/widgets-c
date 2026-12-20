@@ -1,4 +1,4 @@
-// Payday Countdown: days until the next payday, worked out on this iPhone from a pay schedule. No amounts, nothing is sent anywhere.
+// Payday Countdown: days until the next payday, worked out on this iPhone from a pay schedule. No amounts or web requests.
 // SET UP HERE. Tell Claude your pay schedule and it fills this in. PAYDAY is one of:
 //   { every: "2 weeks", from: "2026-01-02" }   every 2 weeks, counted from any one payday you know (YYYY-MM-DD)
 //   { every: "week", from: "2026-01-02" }      every week, counted from any one payday you know

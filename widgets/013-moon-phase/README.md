@@ -26,7 +26,9 @@ Then follow [docs/install.md](../../docs/install.md) to add it to your Home Scre
 
 ## Privacy
 
-The widget makes no web requests and asks for no location, so nothing is sent anywhere.
+The checked-in widget code makes no web requests and does not request device location.
+
+See [privacy and data handling](../../docs/privacy.md) for host-app behavior.
 
 ## Data source
 

@@ -31,7 +31,9 @@ Then follow [docs/install.md](../../docs/install.md) to add it to your Home Scre
 
 ## Privacy
 
-The wording stays neutral ("Day 12", "Next in about 16 days"), and the colors are calm, so the widget doesn't say what it tracks. Every number and date is marked private, so iOS hides it on a locked phone when Lock Screen Widgets is turned off in Settings > Face ID (or Touch ID) & Passcode. Your dates stay in the widget on your phone, and nothing is sent anywhere.
+The wording stays neutral ("Day 12", "Next in about 16 days"), and the colors are calm, so the widget doesn't say what it tracks. The code uses privacy flags for sensitive display values; review Lock Screen access settings and verify visibility on your device before using real data. Your dates are supplied through Claude and used from the data feed. The checked-in widget code makes no web requests.
+
+Information entered in Claude chat is handled under the host's privacy and retention policies. See [privacy and data handling](../../docs/privacy.md) for host-app behavior.
 
 ## Files
 

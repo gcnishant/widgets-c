@@ -9,7 +9,7 @@ Tap on a day you spend nothing, and see your streak and the month as a stamp car
 - **Lock Screen:** your streak and this month's count.
 - **Control:** mark today from Control Center, the Lock Screen or the Action button.
 
-A day you haven't marked yet doesn't end the streak until it has passed. Tap again to take today back. The widget keeps only the dates you marked, on the phone, and no amounts.
+A day you haven't marked yet doesn't end the streak until it has passed. Tap again to take today back. The widget keeps only the dates you marked in widget state, and no amounts.
 
 ## Get it
 
@@ -27,7 +27,9 @@ Then follow [docs/install.md](../../docs/install.md) to add it to your Home Scre
 
 ## Privacy
 
-Nothing leaves your phone. What you tick stays in the widget on your phone.
+The checked-in widget code makes no web requests. What you tick stays in widget state.
+
+See [privacy and data handling](../../docs/privacy.md) for host-app behavior.
 
 ## Files
 
